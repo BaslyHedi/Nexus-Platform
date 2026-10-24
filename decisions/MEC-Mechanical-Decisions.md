@@ -1150,6 +1150,14 @@ return - goes up through it, between the buses. The rearward runs lie flat on pl
   - S9's pigtail enters the split's second port. Nothing is crimped on the switch tabs: the supplied socket harness is used, so BOM 3.17 (flag receptacles) is not needed.
   [`../tools/check-harness-clearance.py`](../tools/check-harness-clearance.py) fails if a part overlaps another, a wire runs through a part, two wires share space, or wires meet with no clip.
   Clips used: **3-port x 4** (split, S8, S9, S6), **5-port x 1** (S5), **2-port x 5** (S1, S2, S3, S4, S7). The positions of S8, S9 and S5 are stand-ins in the model; what must hold is the height over the motors (9 mm: no clip there, 8.5 mm + 1 mm of tape).
+- **Laid as a loom (2026-10-25).** The long runs follow straight lanes through the gaps between the taped parts, side by side, with
+  square bends (`L()` in `plate1.py`), instead of being pushed apart where they were drawn. Lanes along x lie on the face, lanes along
+  y one wire lower, and runs 05, 12b and the 6 V pair pass under the clip bodies, so every crossing is a level apart. One trunk runs
+  along y 71-84 from the opening to the rear; SW1's four wires go straight on to it, SW2's four down a lane over the motors.
+  To keep the bundles from crossing, some wires take a different port of the same bus or clip (the circuit is unchanged): the INA226
+  return takes (+) bus port 5 (was 1; ports 1, 3 and 4 spare); on the (−) bus the battery return takes port 1, S4 port 2, S5 port 4
+  and S7 port 5 (port 3 spare); S8 and S5 swap which port each of their wires takes. The cut table follows: the switch runs and the
+  6 V pair are 1-6 cm longer, the runs in the opening 2-3 cm shorter. The Bauer's black lead is modelled at 137 mm of its ~150.
 - The screw heads under plate 2 - carrier F1-F4 and board C's F5, F6 - against the taped parts. *Done for the tray's own six fixings in MEC-17 (2026-10-05); the direct-fixing scheme it replaces would have clashed.*
   F3 lands at the motor fuse's lid edge.
 - **Checked on the real parts (2026-10-11):** battery and driver are about 20 mm tall; the clips and fuse holders went in as designed and the wiring is clean. The layout stands unchanged.

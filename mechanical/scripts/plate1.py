@@ -195,7 +195,7 @@ def tires():
 
 
 def build():
-    for lst in (PARTS, RUNS, DROPS):         # a second build in one process starts clean
+    for lst in (PARTS, RUNS, DROPS, LAID):   # a second build in one process starts clean
         lst.clear()
     tires()
     # battery as fixed on the vehicle 2026-09-28 (photos): lengthwise right behind the
@@ -298,43 +298,72 @@ def build():
     zc = Z2 - 10                             # fuse wire axis
     F = 47.3                                 # wires lying flat on plate 2's lower face
     pz = T1 - 4.25                           # clip port height
-    P = lambda y: (106.6, y, pz)             # (+) bus ports
+    P = lambda y: (106.6, y, pz)             # (+) bus ports, port 1 at y 43 to port 5 at y 67
     M = lambda y: (134, y, pz)               # (-) bus ports
+    # The harness is laid like a loom (L): straight lanes through the gaps between the parts, wires side by side in each lane, square
+    # bends. Three levels keep crossings apart: lanes along x lie on the face (FH), lanes along y one wire lower (FV), and a few runs pass
+    # under the clip bodies (UZ). Bundles keep their order through every bend, so they nest instead of crossing.
+    FH, FV, UZ = F, 42.3, 36.8
     # --- drops: the only wires that cross between the decks, each with slack to fold
     W("run01a-pack-lead-plus", "wire_red", AWG22,
       [(85, 33, 12), (87.5, 21, 14), (88, 19, 26), (86, 18, 33), (86, 21, 36)])
     W("run04a-pack-lead-minus", "wire_black", AWG22,
       [(85, 35, 12), (89.5, 21, 14), (90, 19, 26), (90, 18, 33), (90, 21, 36)])
-    # --- plate 2 harness
+    # --- plate 2 harness. The opening between the buses (x 110-133) is the lane down to the bus ports and up to the INA226.
     W("run01b-sm2p-to-s1", "wire_red", AWG18, [(81, 37, 44), (81, 33, pz), (83, 33, pz)])
     W("run01c-s1-to-main-fuse", "wire_red", AWG16, [(83, 27, pz), (81, 26, 44), (84, 22, zc), main_in + (zc,)])
-    W("run02-main-fuse-to-ina226", "wire_red", AWG16,
-      [main_out + (zc,), (150, 26, F), (154, 34, F), (154, 76, F), (114, 76, F), (114, 77, pz), (114, 78, T1 - 7)])
-    W("run03-ina226-to-plus-bus", "wire_red", AWG18,
-      [(126, 78, T1 - 7), (126, 76, pz), (110, 74, F), (109, 43, F), (109, 43, pz), P(43)])
-    W("run04b-battery-minus-to-bus", "wire_black", AWG18,
-      [(95, 39, 44), (107, 39, F), (108, 66, F), (128, 67, F), (128, 67, pz), M(67)])
-    W("run08a-split-to-motor-fuse", "wire_orange", AWG16,
-      [(196.6, 54, pz), (203, 50, 45), (204, 25, 42), mot_in + (zc,)])
-    W("run08b-motor-fuse-to-s2", "wire_orange", AWG16,
-      [mot_out + (zc,), (150, 26, 44), (150, 38, pz), (157, 38, pz)])
+    L("run02-main-fuse-to-ina226", "wire_red", AWG16,
+      [main_out + (zc,), (147.6, 23, zc), (147.6, 28, FH), (147.6, 31.6, FH), (115, 31.6, FH), (115, 36, FV), (115, 75, FV),
+       (114, 77, pz), (114, 78, T1 - 7)])
+    L("run03-ina226-to-plus-bus", "wire_red", AWG18,
+      [(126, 78, T1 - 7), (126, 76, pz), (126, 67, pz), P(67)])
+    L("run04b-battery-minus-to-bus", "wire_black", AWG18,
+      [(95, 39, 44), (98, 38.2, FH), (132.2, 38.2, FH), (132.2, 43, pz), M(43)])
+    # (+) bus to S8 under the (-) bus, below its levers
+    L("run05-plus-bus-to-s8", "wire_red", AWG18,
+      [P(49), (109, 49, pz), (111.5, 51, UZ), (111.5, 54, UZ), (153.4, 54, UZ), (155.8, 54, pz), (157, 54, pz)])
     W("run08c-vm-plus-pigtail", "wire_orange", AWG18, [(155, 46, 44), (155, 44, pz), (157, 44, pz)])
-    W("run09a-split-to-ubec-fuse", "wire_orange", AWG16,
-      [(196.6, 66.4, pz), (203, 70, 45), (204, 95, 42), ub_in + (zc,)])
+    # the switch bundles: one trunk along x 134-219 between the clips and S5 / the UBEC fuse, then SW1's four wires straight on to the
+    # rear and SW2's four down a lane over the motors and across. Rows at the switch tabs: green 22.5, LED 27.5 high; the LED
+    # wires stay on the face 3 mm longer and drop over the green ones.
+    L("run06a-s8-to-sw1-com", "wire_green", AWG18,
+      [(157, 60.2, pz), (153.8, 60.2, pz), (153.8, 63, FV), (153.8, 79, FV), (153.8, 80.8, FH), (230, 80.8, FH),
+       (233, 80.8, F - 2.4), (236, 79.8, 22.5), (242.5, 79.8, 22.5), (248.3, 79.8, 22.5)])
+    L("run06b-s8-to-sw2-com", "wire_green", AWG18,
+      [(157, 66.4, pz), (155.8, 66.4, pz), (155.8, 69, pz), (155.8, 71.4, FH), (212, 71.4, FH), (212, 69, FV), (212, 39, FV),
+       (212, 36.8, FH), (230, 36.8, FH), (233, 36.8, F - 2.4), (236, 35.8, 22.5), (242.5, 35.8, 22.5), (248.3, 35.8, 22.5)])
+    L("run07a-sw1-green-to-s9", "wire_green", AWG18,
+      [(248.3, 84.8, 22.5), (242.5, 84.8, 22.5), (236, 84.8, 22.5), (233, 85.6, F - 2.4), (230, 85.6, FH), (201.6, 85.6, FH),
+       (201.6, 83, FV), (201.6, 50.5, FV), (201.6, 47.9, pz), (196.6, 47.9, pz)])
+    L("run07b-sw1-led-plus-to-s9", "wire_red", AWG22,
+      [(248.3, 79.8, 27.5), (242.5, 79.8, 27.5), (239, 79.8, 27.5), (236, 83.2, F), (204, 83.2, FH),
+       (204, 81, FV), (204, 44, FV), (204, 41.7, pz), (196.6, 41.7, pz)])
+    L("run07c-s9-to-split", "wire_orange", AWG18,
+      [(196.6, 35.5, pz), (199.2, 35.5, pz), (199.2, 38, FV), (199.2, 57.5, FV), (199.2, 60.2, pz), (196.6, 60.2, pz)])
+    L("run08a-split-to-motor-fuse", "wire_orange", AWG16,
+      [(196.6, 54, pz), (206.6, 54, pz), (206.6, 51, 42.8), (206.6, 26, 42.8), (206.6, 23, 42), mot_in + (zc,)])
+    L("run08b-motor-fuse-to-s2", "wire_orange", AWG16,
+      [mot_out + (zc,), (150.4, 23, zc), (150.4, 28, FV), (150.4, 35.5, FV), (150.4, 38, pz), (157, 38, pz)])
+    L("run09a-split-to-ubec-fuse", "wire_orange", AWG16,
+      [(196.6, 66.4, pz), (209.2, 66.4, pz), (209.2, 69, 42.8), (209.2, 94.5, 42.8), (209.2, 97, 42), ub_in + (zc,)])
+    # S3 hangs under S5: the UBEC fuse reaches it under S5's south end
     W("run09b-ubec-fuse-to-s3", "wire_orange", AWG16,
-      [ub_out + (zc,), (137, 100, pz), (137, 107, T1 - 14.25), (137.2, 107, T1 - 14.25)])
+      [ub_out + (zc,), (155, 97, 37.2), (136.6, 97, 37.2), (135.4, 99, 37), (135.4, 105, 35), (136, 107, T1 - 14.25),
+       (137.2, 107, T1 - 14.25)])
     W("run09c-ubec-plus-lead", "wire_orange", AWG18,
       [(135, 103, T1 - 2.5), (136, 112, T1 - 14.25), (137.2, 113, T1 - 14.25)])
-    W("run10a-ubec-6v-plus-to-board-a", "wire_teal", AWG18,
-      [(100, 103, T1 - 2.5), (97, 100, 46), (104, 78, 46), (112, 75, 44), (114, 72, 46), (114, 72, 58), (146, 20, 58),
-       (146, 1, 62), (146, 1, 67), (146, 6, 67)])
-    W("run10b-ubec-6v-minus-to-board-a", "wire_black", AWG18,
-      [(100, 109, T1 - 2.5), (95, 105, 46), (102, 79, 46), (116, 77, 44), (117, 75, 46), (117, 75, 58), (150, 22, 58),
-       (150, 1, 62), (150, 1, 67), (150, 6, 67)])
+    # the 6 V pair: under the trunk, then up through the opening and over plate 2 to board A
+    L("run10a-ubec-6v-plus-to-board-a", "wire_teal", AWG18,
+      [(100, 103, T1 - 2.5), (97, 103, 45), (97, 99, UZ), (97, 75.6, UZ), (122, 75.6, UZ), (122, 60, UZ), (122, 60, 58),
+       (146, 60, 58), (146, 20, 58), (146, 1, 62), (146, 1, 67), (146, 6, 67)])
+    L("run10b-ubec-6v-minus-to-board-a", "wire_black", AWG18,
+      [(100, 109, T1 - 2.5), (94.4, 109, 45), (94.4, 105, UZ), (94.4, 73.2, UZ), (119, 73.2, UZ), (119, 62.4, UZ), (119, 62.4, 58),
+       (150, 62.4, 58), (150, 22, 58), (150, 1, 62), (150, 1, 67), (150, 6, 67)])
     W("run11a-ubec-minus-lead", "wire_black", AWG18,
       [(135, 109, T1 - 2.5), (136, 113, 44), (137.2, 114, pz)])
-    W("run11b-s5-to-minus-bus", "wire_black", AWG18,
-      [(137.2, 108, pz), (137, 108, 44), (137, 76, 40), (130, 76, 42), (128, 61, 44), M(61)])
+    # S5's south port straight down the gap between the INA226 and S5, then into the opening
+    L("run11b-s5-to-minus-bus", "wire_black", AWG18,
+      [(137.2, 90, pz), (135.8, 89, 41.3), (135.8, 76, 41.3), (129.8, 76, 41.3), (129.8, 62.5, 41.3), (129.8, 61, pz), M(61)])
     W("run12a-vm-minus-pigtail", "wire_black", AWG18, [(155, 46, 36), (155, 44, T1 - 14.25), (157, 44, T1 - 14.25)])
     part("driver-vm-socket", "connector", box(176, 182, 19, 23, 7.6, 14))
 
@@ -350,47 +379,69 @@ def build():
       plug="vm", plugged=("closed",), tail=(1, 0, 0))
     D("drop-vm-minus", "wire_black", AWG18, (155, 48, 36), (180, 19, 11), (0, 0, -1), (0, -1, 0.3), 70,
       plug=None, plugged=("closed",), tail=(1, 0, 0))
-    W("run12b-s4-to-minus-bus", "wire_black", AWG18,
-      [(157, 38, T1 - 14.25), (155, 38, 37), (130, 38, 38), (128, 55, 44), M(55)])
+    # S4 hangs under S2: its run leaves low, under the (-) bus's levers
+    L("run12b-s4-to-minus-bus", "wire_black", AWG18,
+      [(157, 38, T1 - 14.25), (154, 38, 36.5), (129.8, 38, 36.5), (129.8, 41, FV), (129.8, 47, FV), (129.8, 49, pz), M(49)])
     # --- the switches (MEC-16, 2026-10-06): each has four wires - two green for the contact, red LED (+), black LED (-). One (+) bus port
     # feeds both contacts through S8; each switch's output and its LED (+) meet at S9 (SW1) or S6 (SW2); both LED (-) go to S5, the 5-port.
-    W("run05-plus-bus-to-s8", "wire_red", AWG18,
-      [P(49), (109, 49, F), (109, 72, F), (152, 72, F), (152, 66.4, pz), (157, 66.4, pz)])
-    W("run06a-s8-to-sw1-com", "wire_green", AWG18,
-      [(157, 60.2, pz), (153, 60.2, pz), (153, 74, F - 2.4), (200, 74, F - 2.4), (203, 62, F - 2.4), (233, 62, F - 2.4), (236, 79.8, 22.5), (242.5, 79.8, 22.5), (248.3, 79.8, 22.5)])
-    W("run06b-s8-to-sw2-com", "wire_green", AWG18,
-      [(157, 54, pz), (151, 54, pz), (151, 76, F - 2.4), (200, 76, F - 2.4), (203, 56.5, F - 2.4), (233, 56.5, F - 2.4), (236, 35.8, 22.5), (242.5, 35.8, 22.5), (248.3, 35.8, 22.5)])
-    W("run07a-sw1-green-to-s9", "wire_green", AWG18,
-      [(248.3, 84.8, 22.5), (242.5, 84.8, 22.5), (236, 84.8, 22.5), (233, 68, F - 2.4), (207, 68, F - 2.4), (204, 48, F - 2.4), (199, 47.9, pz), (196.6, 47.9, pz)])
-    W("run07b-sw1-led-plus-to-s9", "wire_red", AWG22,
-      [(248.3, 79.8, 27.5), (242.5, 79.8, 27.5), (236, 79.8, 27.5), (233, 65, F), (208, 65, F), (205, 42, F), (199, 41.7, pz), (196.6, 41.7, pz)])
-    W("run07c-s9-to-split", "wire_orange", AWG18,
-      [(196.6, 35.5, pz), (199.5, 36, pz), (199.5, 56, pz), (198, 60.2, pz), (196.6, 60.2, pz)])
-    W("run13a-sw1-led-minus-to-s5", "wire_black", AWG22,
-      [(248.3, 84.8, 27.5), (242.5, 84.8, 27.5), (236, 84.8, 27.5), (233, 78.5, F), (204, 78.5, F), (160, 80, F), (137, 83, F), (137, 90, pz), (137.2, 90, pz)])
-    W("run13b-sw2-led-minus-to-s5", "wire_black", AWG22,
-      [(248.3, 40.8, 27.5), (242.5, 40.8, 27.5), (236, 40.8, 27.5), (233, 59, F), (204, 59, F), (201, 79.2, F), (160, 81, F), (136, 84, F), (136, 96, pz), (137.2, 96, pz)])
-    W("run15a-sw2-green-to-s6", "wire_green", AWG18,
-      [(248.3, 40.8, 22.5), (242.5, 40.8, 22.5), (236, 40.8, 22.5), (233, 61.5, F - 2.4), (203, 61.5, F - 2.4), (200, 73, F), (126, 73, F), (100, 81, F), (78, 88, F),
-       (76.5, 92.5, 58), (66, 97, 60.5), (60.6, 99, 60.5)])
-    W("run15c-sw2-led-plus-to-s6", "wire_red", AWG22,
-      [(248.3, 35.8, 27.5), (242.5, 35.8, 27.5), (236, 35.8, 27.5), (233, 54, F), (204, 54, F), (201, 71.4, F), (128, 71.4, F), (102, 79.4, F), (81, 86.4, F),
-       (80.5, 89.5, 58), (66, 99, 60.5), (60.6, 105.2, 60.5)])
-    # the Bauer's red lead into S6, its black lead round the Bauer's rear (the 10.5 mm lane before board C) into S7
-    W("run15b-bauer-plus-lead", "wire_orange", AWG18, [(50, 91.6, 65.5), (50, 94.0, 64), (56, 102, 60.5), (60.6, 111.4, 60.5)])
-    W("run16a-bauer-minus-lead", "wire_black", AWG18,
-      [(46, 91.6, 65.5), (46, 93.5, 62), (78, 94, 57), (81, 92, 57), (81, 20, 57), (64, 15, 60.5), (60.6, 15, 60.5)])
-    W("run16b-s7-to-minus-bus", "wire_black", AWG18,
-      [(60.6, 21, 60.5), (64, 27.5, 60), (66, 31, 58), (66, 31, F), (70, 33, F), (70, 75, F), (123, 75, F), (123, 66, 46),
-       (128, 44, 45), (128, 43, pz), M(43)])
+    L("run13a-sw1-led-minus-to-s5", "wire_black", AWG22,
+      [(248.3, 84.8, 27.5), (242.5, 84.8, 27.5), (239, 84.8, 27.5), (236, 88, F), (199, 88, FH), (196, 83.2, FH), (140, 83.2, FH),
+       (135.8, 83.2, 45.8), (135.8, 94.5, 45.8), (135.8, 96, pz), (137.2, 96, pz)])
+    L("run13b-sw2-led-minus-to-s5", "wire_black", AWG22,
+      [(248.3, 40.8, 27.5), (242.5, 40.8, 27.5), (239, 40.8, 27.5), (236, 44, F), (219.2, 44, FH), (219.2, 46.5, FV),
+       (219.2, 76, FV), (219.2, 78.4, FH), (138, 78.4, FH), (135, 78.4, 43.5), (133.6, 79.5, FV), (133.6, 100, FV),
+       (135.6, 102, FV), (137.2, 102, pz)])
+    # SW2's output and LED (+) run the trunk to the front and go up the left tie slot to S6 on the carrier tray (MEC-17)
+    L("run15a-sw2-green-to-s6", "wire_green", AWG18,
+      [(248.3, 40.8, 22.5), (242.5, 40.8, 22.5), (236, 40.8, 22.5), (233, 41.6, F - 2.4), (230, 41.6, FH), (216.8, 41.6, FH),
+       (216.8, 44, FV), (216.8, 73.6, FV), (216.8, 76, FH), (78.5, 76, FH), (78.5, 78.5, FV), (78.5, 87, FV), (77, 91, 54),
+       (76.5, 92.5, 58), (76.5, 96.5, 60.5), (76.5, 99, 60.5), (60.6, 99, 60.5)])
+    L("run15c-sw2-led-plus-to-s6", "wire_red", AWG22,
+      [(248.3, 35.8, 27.5), (242.5, 35.8, 27.5), (239, 35.8, 27.5), (236, 39.2, F), (214.4, 39.2, FH), (214.4, 41.5, FV),
+       (214.4, 71.5, FV), (214.4, 73.8, FH), (81, 73.8, FH), (81, 76, FV), (81, 86, FV), (80.7, 88.5, 54), (80.5, 89.5, 58),
+       (80.5, 103, 60.5), (80.5, 105.2, 60.5), (60.6, 105.2, 60.5)])
+    # on the tray: the Bauer's red lead over S6's levers into S6, its black lead over the slot and down the 10.5 mm lane before board C into S7
+    L("run15b-bauer-plus-lead", "wire_orange", AWG18,
+      [(50, 91.6, 65.5), (50, 94, 66.5), (50, 96, 67.5), (64, 96, 67.5), (64, 108, 67.5), (64, 111.4, 62), (60.6, 111.4, 60.5)])
+    L("run16a-bauer-minus-lead", "wire_black", AWG18,
+      [(46, 91.6, 65.5), (46, 93.3, 63.8), (82, 93.3, 63.8), (82, 86, 57.2), (82, 15, 57.2), (64, 15, 59.5), (60.6, 15, 60.5)])
+    # S7 down the right tie slot, along the trunk's front edge and into the opening
+    L("run16b-s7-to-minus-bus", "wire_black", AWG18,
+      [(60.6, 21, 60.5), (66, 21, 59), (66, 31, 57.5), (66, 31, 52), (66, 31, FH), (66, 35, FV), (66, 69, FV), (66, 71.6, FH),
+       (129.6, 71.6, FH), (132.2, 71.6, 46), (132.2, 68.5, pz), (132.2, 67, pz), M(67)])
     finalize_runs()
 
 
 RUNS = []             # (name, material, diameter, polyline) - lengths come from these
 
 
+LAID = set()          # runs laid in the loom's lanes: rounded at the bends, never moved
+
+
 def W(name, mat, d, pts):
     RUNS.append((name, mat, d, pts))          # the route as drawn; finalize_runs() separates it from its neighbours and builds the mesh
+
+
+def L(name, mat, d, pts):
+    W(name, mat, d, _fillet(pts))             # a route laid in the lanes: it stays exactly where it is drawn, the others keep clear of it
+    LAID.add(name)
+
+
+def _fillet(pts, R=4.0, n=6):
+    """Round every bend of a polyline with a quadratic arc, R mm back along each leg (half the leg at most)."""
+    out = [tuple(pts[0])]
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        la, lc = math.dist(a, b), math.dist(b, c)
+        r = min(R, la / 2, lc / 2)
+        if r < 0.3:
+            out.append(tuple(b))
+            continue
+        p1 = tuple(b[j] + (a[j] - b[j]) * r / la for j in range(3))
+        p2 = tuple(b[j] + (c[j] - b[j]) * r / lc for j in range(3))
+        out += [tuple((1 - t) ** 2 * p1[j] + 2 * (1 - t) * t * b[j] + t * t * p2[j] for j in range(3))
+                for t in (i / n for i in range(n + 1))]
+    out.append(tuple(pts[-1]))
+    return [q for i, q in enumerate(out) if i == 0 or math.dist(q, out[i - 1]) > 1e-6]
 
 
 def _dense(pts, step=3.0):
@@ -406,7 +457,7 @@ def _dense(pts, step=3.0):
 def finalize_runs(iters=1500):
     """Push every run off its neighbours and off the parts, so no two wires or wire and clip share space.
 
-    Each run is resampled every 3 mm. The ends (the first and last 9 mm, where a wire meets its clip, terminal or tab) stay put; the rest
+    Runs laid with L() are fixed: they only push the others. Each run is resampled every 3 mm. The ends (the first and last 9 mm, where a wire meets its clip, terminal or tab) stay put; the rest
     is pulled towards the route that was drawn, smoothed, and pushed apart wherever two wires, or a wire and a part, are closer than
     their radii. Over the motors the wires stay in the 9 mm between the motor cans (z 41) and plate 2's face. Plain Python (a 6 mm
     grid finds the neighbours), so the script still needs nothing but the standard library.
@@ -420,7 +471,7 @@ def finalize_runs(iters=1500):
     for name, mat, d, pts in RUNS:
         dn = [list(q) for q in _dense(pts)]
         n = len(dn)
-        runs.append(dict(r=d / 2, home=[q[:] for q in dn], p=dn, fixed=[i < 3 or i >= n - 3 for i in range(n)]))
+        runs.append(dict(r=d / 2, home=[q[:] for q in dn], p=dn, fixed=[name in LAID or i < 3 or i >= n - 3 for i in range(n)]))
     flat = [(k, i) for k, R in enumerate(runs) for i in range(len(R["p"]))]
     rad = [runs[k]["r"] for k, i in flat]
     near = []                                              # the parts each sample can ever reach: those within 25 mm of where it started

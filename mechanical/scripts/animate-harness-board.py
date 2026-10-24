@@ -1,14 +1,15 @@
 """Assembly animation of the harness-board sandwich (MEC-16), rendered by Blender.
 
     python3 plate1.py && python3 make-assembly.py      # the model it animates
-    blender -b -P animate-harness-board.py                   # -> ../renders/harness-board-animation.mp4, about 1 min at 1080p
+    blender -b -P animate-harness-board.py                   # -> ../renders/harness-board-animation.mp4, about 30 s at 1080p
     blender -b -P animate-harness-board.py -- --preview      # quarter size, every 4th frame
+    blender -b -P animate-harness-board.py -- --still 40     # one PNG at script second 40, for checking a moment
 
 It follows MEC-16's build steps: plate 2 lies upside down beside the chassis, its parts
-go on one by one and the wires grow run by run, the lower fascia panel with the
-switches joins it, plate 2 flips over, lowers onto its standoffs, the two plugs go in,
-and plate 3 closes the stack. Every part and every wire run has its own caption (what it
-is, which connector it ends in), and the camera goes to where it is. Parts are the assembly's own groups (P1_* from plate1.py,
+go on one by one, the lower fascia panel with the switches joins it, the whole
+harness goes on in one take, plate 2 flips over, lowers onto its standoffs, the two plugs go in,
+and plate 3 closes the stack. Every part has its own caption; the camera stays wide enough
+to keep plate 2 and the chassis in view. Parts are the assembly's own groups (P1_* from plate1.py,
 the chassis from Hiwonder's CAD); the two wires that cross between the decks come from
 plate1/states/, one mesh per position.
 
@@ -25,8 +26,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CAD = os.path.join(HERE, "..", "cad")
 OBJ = os.path.join(CAD, "chassis-3deck-fascia.obj")
 STATES = os.path.join(CAD, "plate1", "states")
-OUT = os.path.join(HERE, "..", "renders", "harness-board-animation.mp4")
-PREVIEW = "--preview" in sys.argv
+RENDERS = os.path.join(HERE, "..", "renders")
+OUT = os.path.join(RENDERS, "harness-board-animation.mp4")
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+PREVIEW = "--preview" in ARGS
+STILL = float(ARGS[ARGS.index("--still") + 1]) if "--still" in ARGS else None
 PIVOT = Vector((-85.0, 0.0, 50.56))
 LIFT = 60.0
 
@@ -49,46 +53,10 @@ PARTS = [("P1_bus-", 3.0), ("P1_fuse-main", 4.4), ("P1_fuse-motor", 5.6), ("P1_f
 # the carrier, they are simply there from the start.
 DROP_IN = S(0.8) - 1         # how long a part takes to settle onto the face
 
-# the wire runs, in building order: key, where the camera goes (layout x, y), then two caption lines.
-# Names after the BOM / MEC-16: "bus" is a genuine WAGO 221-415, "splice" and "split" are DOMAXWILL
-# lever clips (the 221 look-alike kit, BOM 3.13), "tab" is a 4.8 mm flag receptacle on the switch.
-RUN_SEQ = [
-    ("run01b", (90, 30), "Wire 1  SM-2P male (+)  to  splice S1", "18 AWG red  -  DOMAXWILL 2-port lever clip"),
-    ("run01c", (90, 28), "Wire 2  S1  to  main fuse (7.5 A)", "the holder's own 16 AWG lead, into the same 2-port clip"),
-    ("run02",  (125, 55), "Wire 3  main fuse  to  INA226 VIN+", "16 AWG red  -  ferrule, screw terminal"),
-    ("run03",  (120, 60), "Wire 4  INA226 VIN-  to  (+) bus, port 1", "18 AWG red  -  ferrule at the module, WAGO 221-415 lever"),
-    ("run04b", (115, 50), "Wire 5  SM-2P male (-)  to  (-) bus, port 5", "18 AWG black  -  WAGO 221-415 lever"),
-    ("run05",  (150, 62), "Wire 6  (+) bus, port 2  to  S8, the switch feed", "18 AWG red  -  WAGO lever, DOMAXWILL 3-port clip toward the rear"),
-    ("run06a", (170, 66), "Wire 7  S8  to  SW1 contact", "the switch's own green wire  -  3-port clip"),
-    ("run06b", (170, 66), "Wire 8  S8  to  SW2 contact", "the switch's own green wire  -  same 3-port clip"),
-    ("run07a", (205, 55), "Wire 9  SW1 contact out (green)  to  S9", "3-port clip beside the SW1 split"),
-    ("run07b", (205, 50), "Wire 10  SW1 LED (+) (red)  to  S9", "thin LED wire, same clip: it is live only when SW1 is on"),
-    ("run07c", (190, 50), "Wire 11  S9  to  the SW1 split", "18 AWG orange  -  into the split's second port"),
-    ("run08a", (190, 45), "Wire 12  split  to  motor fuse (5 A)", "16 AWG orange  -  the holder's lead, 3-port clip"),
-    ("run08b", (170, 35), "Wire 13  motor fuse  to  splice S2", "16 AWG orange  -  DOMAXWILL 2-port lever clip"),
-    ("run08c", (160, 40), "Wire 14  driver VM (+) lead  to  S2", "18 AWG orange  -  second wire in the same 2-port clip"),
-    ("run12a", (160, 40), "Wire 15  driver VM (-) lead  to  splice S4", "18 AWG black  -  DOMAXWILL 2-port lever clip"),
-    ("run12b", (145, 45), "Wire 16  S4  to  (-) bus, port 3", "18 AWG black  -  WAGO 221-415 lever"),
-    ("run09a", (190, 85), "Wire 17  split  to  UBEC fuse (5 A)", "16 AWG orange  -  the holder's lead, 3-port clip"),
-    ("run09b", (150, 105), "Wire 18  UBEC fuse  to  splice S3", "16 AWG orange  -  DOMAXWILL 2-port lever clip, under S5"),
-    ("run09c", (140, 108), "Wire 19  UBEC (+) input lead  to  S3", "18 AWG orange  -  second wire in the same 2-port clip"),
-    ("run11a", (140, 108), "Wire 20  UBEC (-) input lead  to  S5", "18 AWG black  -  DOMAXWILL 5-port clip"),
-    ("run11b", (140, 85), "Wire 21  S5  to  (-) bus, port 4", "18 AWG black  -  WAGO 221-415 lever"),
-    ("run13a", (150, 92), "Wire 22  SW1 LED (-) (black)  to  S5", "thin LED wire  -  the 5-port clip, with the UBEC return"),
-    ("run13b", (150, 92), "Wire 23  SW2 LED (-) (black)  to  S5", "thin LED wire  -  same clip: one more (-) bus port stays free"),
-    ("run10a", (110, 80), "Wire 24  UBEC 6 V (+)  to  carrier board A", "18 AWG teal  -  up through plate 2's opening, screw terminal"),
-    ("run10b", (110, 80), "Wire 25  UBEC 6 V (-)  to  carrier board A", "18 AWG black  -  up through plate 2's opening, screw terminal"),
-    ("run15a", (90, 85), "Wire 26  SW2 contact out (green)  to  S6", "to the tray: up the left slot, 3-port clip beside the Bauer"),
-    ("run15c", (80, 95), "Wire 27  SW2 LED (+) (red)  to  S6", "thin LED wire  -  same clip: live only when SW2 is on"),
-    ("run15b", (60, 100), "Wire 28  Bauer red lead  to  S6", "18 AWG orange  -  third wire in the 3-port clip"),
-    ("run16a", (60, 40), "Wire 29  Bauer black lead  to  splice S7", "18 AWG black  -  DOMAXWILL 2-port lever clip"),
-    ("run16b", (110, 40), "Wire 30  S7  to  (-) bus, port 1", "18 AWG black  -  WAGO 221-415 lever"),
-]
-WIRE_SEC = 2.2               # time each run takes, script seconds
-W0 = 28.0                    # wiring starts
-W1 = W0 + WIRE_SEC * len(RUN_SEQ)
-WIRES = (S(W0), S(W1))       # every run grows in this window, in run order
-GROW = S(1.6) - 1
+W0 = 25.0                    # the whole harness goes on in one take: every run grows at once
+W1 = W0 + 4.0
+WIRES = (S(W0), S(W1))
+GROW = WIRES[1] - WIRES[0]
 FLIP = (S(W1 + 3), S(W1 + 9))            # over the top, lifting LIFT mm
 LOWER = (S(W1 + 10.5), S(W1 + 14))       # held a moment at the top, then down onto the standoffs
 PLUGS = S(W1 + 15.5)
@@ -165,13 +133,12 @@ for o in meshes:
             o.keyframe_insert("location", frame=f + DROP_IN)
             break
 
-# ---- wires grow, run by run, in RUN_SEQ order
-by_key = {o.name[3:].split('-')[0]: o for o in meshes if o.name.startswith("P1_run") and on_plate2(o)}
-assert set(by_key) == {k for k, *_ in RUN_SEQ}, set(by_key) ^ {k for k, *_ in RUN_SEQ}
-for i, (key, *_r) in enumerate(RUN_SEQ):
-    mod = by_key[key].modifiers.new("grow", 'BUILD')
-    mod.frame_start = S(W0 + i * WIRE_SEC)
-    mod.frame_duration = GROW
+# ---- wires grow, all together
+runs = [o for o in meshes if o.name.startswith("P1_run") and on_plate2(o)]
+assert len(runs) == 30, len(runs)
+for o in runs:
+    mod = o.modifiers.new("grow", 'BUILD')
+    mod.frame_start, mod.frame_duration = WIRES[0], GROW
 
 # ---- the two crossing wires: tails while open, hanging while lowering, plugged when closed
 for o in meshes:
@@ -222,12 +189,12 @@ def bench(lx, ly, d=1.0):
     return (t[0] + 30 * d, t[1] - 150 * d, t[2] + 165 * d), t
 
 
-KEYS = [(0, (-140, -430, 390), (-95, 5, 25)), (2.0, *bench(150, 60, 1.3))]
-KEYS += [(W0 + i * WIRE_SEC - 0.4, *bench(*(xy), 0.75)) for i, (_k, xy, *_r) in enumerate(RUN_SEQ)]
-KEYS += [(T_FLIP - 0.5, *bench(150, 60, 1.3)),
-         (T_FLIP + 1.5, (-140, -430, 390), (-95, 5, 25)),
-         (T_FLIP + 6, (-420, -330, 300), (-40, 0, 60)),
-         (T_LOWER_END + 1.5, (-330, -300, 180), (0, 10, 50))]
+WIDE = bench(155, 60, 2.2)                  # all of plate 2 and the chassis beside it
+LOOM = bench(175, 58, 1.8)                  # closer, still edge to edge, once the harness is on
+KEYS = [(0, (-140, -430, 390), (-95, 5, 25)), (2.5, *WIDE), (W0 - 0.5, *WIDE), (W1 + 1.5, *LOOM), (T_FLIP - 0.5, *LOOM),
+        (T_FLIP + 1.5, (-140, -430, 390), (-95, 5, 25)),
+        (T_FLIP + 6, (-420, -330, 300), (-40, 0, 60)),
+        (T_LOWER_END + 1.5, (-330, -300, 180), (0, 10, 50))]
 for sec, c, t in KEYS:
     f = S(sec)
     cam.location, target.location = c, t
@@ -262,12 +229,11 @@ CAPTIONS = [((0, 3), "Plate 2 upside down beside the chassis", "pack and driver 
             ((16.8, 17.6), "13  Splice S8: a 3-port clip toward the rear", "one (+) bus port feeds both switches"),
             ((17.6, 20.5), "14  Splice S9: a 3-port clip beside the SW1 split", "S6 (3-port) and S7 for the Bauer already sit on the carrier tray (MEC-17)"),
             ((20.5, 23.5), "15  The lower rear panel, with SW1 and SW2, held to plate 2", "a temporary M3 x 8 into each captive nut (MEC-07)"),
-            ((23.5, W0), "16  Wire the whole harness on the bench", "30 runs; each one ends in a clip, a terminal or a plug - no wire is joined to another without one"),
+            ((23.5, T_FLIP - 0.5), "16  Wire the whole harness on the bench", "30 runs laid in lanes, side by side; each ends in a clip, a terminal or a plug, never in another wire"),
             ((T_FLIP - 0.5, T_FLIP + 7), "17  Flip plate 2 and the panel over", "nothing crosses the decks yet except the two plugs"),
             ((T_FLIP + 7, T_PLUGS), "18  Lower onto the standoffs", "check nothing is pinched against the pack"),
             ((T_PLUGS, T_DECK3), "19  From the right side: driver VM plug, fuses in, SM-2P last", "the battery connector is the disconnect (HW-08)"),
             ((T_DECK3, T_DECK3 + 13), "20  Plate 3 and the upper panel close the stack", "MEC-16")]
-CAPTIONS += [((W0 + i * WIRE_SEC, W0 + (i + 1) * WIRE_SEC), l1, l2) for i, (_k, _xy, l1, l2) in enumerate(RUN_SEQ)]
 band_mat = bpy.data.materials.new("caption-band")
 band_mat.diffuse_color = (0.02, 0.02, 0.03, 0.88)
 bpy.ops.mesh.primitive_plane_add(size=1)
@@ -301,6 +267,14 @@ sh.show_cavity = sh.show_object_outline = True
 sh.background_type = 'VIEWPORT'
 sh.background_color = (0.16, 0.17, 0.19)
 sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+if STILL is not None:
+    sc.frame_set(S(STILL))
+    sc.render.resolution_percentage = 60 if "--small" in ARGS else 100
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.filepath = os.path.join(RENDERS, f"harness-board-still-{STILL:g}.png")
+    bpy.ops.render.render(write_still=True)
+    print("wrote", sc.render.filepath)
+    sys.exit(0)
 if PREVIEW:
     sc.render.resolution_percentage = 50
     sc.frame_step = 4
