@@ -39,18 +39,19 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cad")) 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # plate1.py sits beside this script
 sys.dont_write_bytecode = True
 import plate1  # noqa: E402
+from render_look import PALETTE  # noqa: E402
 
 # Hiwonder's object names end in a colour word; the plates are anodised black
 # sheet, drawn dark grey here so black wires stay visible against them.
-CHASSIS_MATS = [("黑色钣金", "chassis_plate", (0.30, 0.32, 0.36, 1)),
+CHASSIS_MATS = [("黑色钣金", "chassis_plate", PALETTE["plate"]),
                 ("黑色螺丝", "chassis_black_screw", (0.15, 0.15, 0.15, 1)),
                 ("螺丝", "chassis_screw", (0.62, 0.62, 0.64, 1)),
-                ("铜色", "chassis_brass", (0.78, 0.55, 0.22, 1)),
+                ("铜色", "chassis_brass", PALETTE["brass"]),
                 ("银色", "chassis_silver", (0.72, 0.72, 0.75, 1)),
                 ("白色", "chassis_white", (0.95, 0.95, 0.95, 1)),
                 ("红色", "chassis_red", (0.80, 0.10, 0.10, 1)),
                 ("黑色", "chassis_black", (0.14, 0.14, 0.14, 1))]
-EXTRA_MATS = {"fascia": (0.62, 0.66, 0.70, 1), "chassis_default": (0.30, 0.32, 0.36, 1)}
+EXTRA_MATS = {"fascia": (0.62, 0.66, 0.70, 1), "chassis_default": PALETTE["plate"]}
 
 
 def chassis_mat(group):

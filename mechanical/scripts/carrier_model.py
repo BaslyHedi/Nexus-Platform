@@ -14,6 +14,7 @@ Blender is right-handed with Z up, and the layout's y runs the wrong way, so a p
 """
 import bpy, importlib.util, math, os
 from mathutils import Vector
+import render_look as R                       # the colours every animation shares
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("carrier", os.path.join(HERE, "..", "..", "hardware", "scripts", "stm32-carrier.py"))
@@ -34,13 +35,13 @@ def hexc(h, a=1.0):
 def mat(name, colour, a=1.0):
     if name not in MATS:
         m = bpy.data.materials.new(name)
-        m.diffuse_color = hexc(colour, a) if isinstance(colour, str) else colour
+        m.diffuse_color = hexc(colour, a) if isinstance(colour, str) else tuple(colour[:3]) + (a,)
         MATS[name] = m
     return MATS[name]
 
 
 for _n, _c in [('fr4', '#1f7a3a'), ('pad', '#c9ccd1'), ('hole', '#0b0f0d'), ('black', '#16181c'), ('solder', '#f1f5f9'),
-               ('gold', '#d4a52c'), ('brass', '#c8a24a'), ('term2', '#2563eb'), ('term3', '#16a34a'),
+               ('gold', '#d4a52c'), ('brass', R.PALETTE['brass']), ('term2', '#2563eb'), ('term3', '#16a34a'),
                ('screw', '#9ca3af'), ('res', '#d8c28c'), ('band', '#7c2d12'), ('capsleeve', '#1e293b'),
                ('capstripe', '#94a3b8'), ('captop', '#cbd5e1'), ('module', '#1d4ed8'), ('chip', '#111111'),
                ('mterm', '#15803d'), ('jumper', '#dc2626'), ('mark', '#ef4444'), ('silk', '#f8fafc'),

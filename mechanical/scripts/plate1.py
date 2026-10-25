@@ -26,6 +26,7 @@ nothing hangs over them; the harness to the switches lies flat on plate 2's lowe
 over them.
 """
 import math, os, struct
+from render_look import PALETTE              # the colours every animation shares
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "cad", "plate1")      # generated, untracked
@@ -43,9 +44,8 @@ MATERIALS = {
     "tie":          (0.97, 0.97, 0.97, 1), "tape": (0.55, 0.55, 0.60, 1), "ubec":         (0.95, 0.80, 0.10, 1),
     "switch":       (0.75, 0.75, 0.78, 1), "bezel_red":    (0.85, 0.10, 0.10, 1),
     "bezel_green":  (0.10, 0.70, 0.20, 1), "placeholder":  (0.85, 0.20, 0.25, 0.55),
-    "pcb_carrier":  (0.10, 0.60, 0.30, 0.45), "tire": (0.08, 0.08, 0.09, 1),
-    "wire_red":     (0.90, 0.08, 0.08, 1), "wire_orange":  (1.00, 0.55, 0.00, 1),
-    "wire_black":   (0.03, 0.03, 0.03, 1), "wire_teal":    (0.00, 0.62, 0.58, 1), "wire_green": (0.10, 0.62, 0.25, 1),
+    "pcb_carrier":  PALETTE["fr4"][:3] + (0.45,), "tire": (0.08, 0.08, 0.09, 1),
+    **{w: PALETTE[w] for w in ("wire_red", "wire_orange", "wire_black", "wire_teal", "wire_green")},
 }
 
 AWG18, AWG16, AWG22 = 2.4, 2.9, 1.6          # silicone insulation OD, mm

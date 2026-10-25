@@ -4,6 +4,7 @@
     blender -b -P animate-compute-tray.py                   # -> ../renders/compute-tray-animation.mp4  (1080p)
     blender -b -P animate-compute-tray.py -- --preview      # half size, every 4th frame
     blender -b -P animate-compute-tray.py -- --still 20     # one PNG at 20 s, for checking a moment
+    blender -b -P animate-compute-tray.py -- --check        # build and key the scene, render nothing
 
 The order of work (a PROPOSAL, MEC-18). The tray is built up at a bench: a nut into each of the 14 pockets, the FRDM on its
 six metal standoffs, four screws from below through the counterbores, then (a later phase) the Pi 5 on four standoffs. The unit
@@ -19,7 +20,8 @@ The layout's y runs the wrong way for a right-handed frame, so a point goes to B
 """
 import bpy, bmesh, math, os, re, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blender_compat import fcurves, mp4                              # noqa: E402
+from blender_compat import fcurves                                   # noqa: E402
+import render_look as R                                              # noqa: E402
 from mathutils import Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -33,8 +35,6 @@ CAD = os.path.join(HERE, "..", "cad")
 RENDERS = os.path.join(HERE, "..", "renders")
 OUT = os.path.join(RENDERS, "compute-tray-animation.mp4")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-PREVIEW = "--preview" in ARGS
-STILL = float(ARGS[ARGS.index("--still") + 1]) if "--still" in ARGS else None
 
 FPS = 24
 S = lambda sec: int(round(sec * FPS)) + 1
@@ -103,7 +103,7 @@ CAPTIONS = [
 
 # ---------------------------------------------------------------- materials
 sc = bpy.context.scene
-for n, c, a in [('plate', '#8793a1', 1), ('plate1', '#64748b', 0.35), ('plate2', '#8793a1', 0.55), ('standoff', '#cbd5e1', 1), ('tray', '#eceff3', 1),
+for n, c, a in [('plate', R.PALETTE['plate'], 1), ('plate1', R.PALETTE['plate'], 0.35), ('plate2', R.PALETTE['plate'], 0.55), ('standoff', R.PALETTE['brass'], 1), ('tray', R.PALETTE['tray'], 1),
                 ('steel', '#a3aab4', 1), ('brass', '#c8a24a', 1), ('nut', '#f2c230', 1), ('screwc', '#9aa3ad', 1), ('recess', '#2b3038', 1),
                 ('washer', '#c7ccd3', 1), ('blk', '#111827', 1), ('rail', '#475569', 1), ('block', '#64748b', 1),
                 ('pcb', '#171c26', 1), ('pcb_g', '#1e7f45', 1), ('hdr', '#2f5bd3', 1), ('hdr_k', '#1c1f26', 1), ('pin', '#d9b24a', 1),
@@ -507,107 +507,36 @@ grow(c1, T_J1, 4.0)
 grow(c2, T_J11, 4.0)
 grow(c3, T_J7, 4.0)
 
-# ---------------------------------------------------------------- camera
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-cam.data.clip_end = 5000
-cam.data.lens = 32
-sc.collection.objects.link(cam)
-sc.camera = cam
-target = bpy.data.objects.new("target", None)
-sc.collection.objects.link(target)
-tc = cam.constraints.new('TRACK_TO')
-tc.target = target
-tc.track_axis = 'TRACK_NEGATIVE_Z'
-tc.up_axis = 'UP_Y'
+# ---------------------------------------------------------------- camera: shots framed on what they show (render_look.frame)
+kids = lambda root: [root] + list(root.children_recursive)
+ALL = [o for o in sc.objects if o.type in ('MESH', 'CURVE')]
+UNIT, FRDM = kids(ROOT), kids(FB)
+P3_UNIT = UNIT + kids(P3)
+CAM, TGT = R.camera(sc)
+over = lambda objs, a, b: R.points_over(objs, range(S(a), S(b) + 1, 6))     # a subject that moves stays in the picture all the way
+R.shots(CAM, TGT, [
+    (S(0), S(5.5), ALL, 100, 32, 0.86, (10, 0.05)),                      # the vehicle, the tray on its bench beside it
+    (S(6.3), S(13.6), UNIT, 108, 48, 0.9, (-12, 0.05)),                  # a nut into each pocket
+    (S(14.2), S(18.0), over(FRDM, 14, 18.4), 66, 32, 0.8, (6, 0.04)),    # the FRDM on its standoffs
+    (S(18.6), S(23.6), FRDM, 90, -34, 0.8, (8, 0.04)),                   # its screws from below
+    (S(24.3), S(26.0), UNIT, 96, 50, 0.9, (3, 0.03)),                    # the Pi 5's standoffs
+    (S(26.5), S(28.2), UNIT, 90, -34, 0.9, (3, 0.03)),                   # and their screws from below
+    (S(28.8), S(33.6), over(UNIT, 28.5, 34), 112, 46, 0.9, (-10, 0.04)),  # the Pi 5 lowers on
+    (S(34.6), S(38.2), over(ALL, 34, 41.5), 112, 34, 0.9, (6, 0.0)),     # carried across to plate 3
+    (S(38.8), S(41.4), P3_UNIT, 92, 74, 0.9, (4, 0.04)),                 # every hole on a plate hole
+    (S(42.4), S(47.5), P3_UNIT, 100, -18, 0.9, (-14, 0.03)),             # fourteen screws from below
+    (S(48.2), S(54.4), P3_UNIT, 72, -18, 0.9, (-10, 0.03)),
+    (S(55.4), S(61.0), over(ALL, 55, 61.5), 120, 30, 0.9, (6, 0.03)),    # the blocks out, plate 3 lowers
+    (S(62.2), S(66.8), [c1] + FRDM, 106, 40, 0.84, (6, 0.05)),            # J1 power
+    (S(67.8), S(72.0), [c2] + FRDM, 74, 34, 0.84, (6, 0.05)),             # J11 console
+    (S(72.8), S(77.2), [c3] + FRDM, 58, 40, 0.84, (6, 0.05)),             # J7 CAN
+])
+R.orbit(CAM, TGT, S(ORBIT), END, ALL, -30, -338, 34, 28, 0.88, n=12)
 
-BEN = (132.0, BENCH_Y - 60.0, LIFT + 126.0)                        # the tray on the bench (Blender coordinates)
-K = []
-K += [(0.0, (110.0, 470.0, 300.0), (135.0, 50.0, 125.0)), (5.5, (390.0, 400.0, 300.0), (135.0, 50.0, 125.0))]
-K += [(6.5, (60.0, BENCH_Y + 150.0, LIFT + 270.0), BEN), (13.5, (180.0, BENCH_Y + 140.0, LIFT + 250.0), BEN)]
-K += [(14.2, (300.0, BENCH_Y + 110.0, LIFT + 225.0), (216.0, BENCH_Y - 55.0, LIFT + 128.0)), (18.0, (300.0, BENCH_Y + 110.0, LIFT + 225.0), (216.0, BENCH_Y - 55.0, LIFT + 128.0))]
-K += [(18.4, (216.0, BENCH_Y + 80.0, LIFT + 40.0), (216.0, BENCH_Y - 35.0, LIFT + 126.0)), (23.6, (216.0, BENCH_Y + 80.0, LIFT + 40.0), (216.0, BENCH_Y - 35.0, LIFT + 126.0))]
-K += [(24.3, (110.0, BENCH_Y + 130.0, LIFT + 250.0), (115.0, BENCH_Y - 60.0, LIFT + 130.0)), (25.9, (110.0, BENCH_Y + 130.0, LIFT + 250.0), (115.0, BENCH_Y - 60.0, LIFT + 130.0))]
-K += [(26.4, (122.0, BENCH_Y + 100.0, LIFT + 30.0), (122.0, BENCH_Y - 45.0, LIFT + 126.0)), (28.2, (122.0, BENCH_Y + 100.0, LIFT + 30.0), (122.0, BENCH_Y - 45.0, LIFT + 126.0))]
-K += [(28.8, (60.0, BENCH_Y + 170.0, LIFT + 250.0), BEN), (33.6, (-10.0, BENCH_Y + 160.0, LIFT + 240.0), BEN)]
-K += [(34.6, (-80.0, 330.0, LIFT + 280.0), (140.0, 70.0, LIFT + 100.0)), (38.0, (-80.0, 330.0, LIFT + 280.0), (140.0, 70.0, LIFT + 100.0))]
-K += [(38.6, (140.0, 90.0, LIFT + 400.0), (135.0, -58.0, LIFT + 126.0)), (41.4, (140.0, 90.0, LIFT + 400.0), (135.0, -58.0, LIFT + 126.0))]
-K += [(42.4, (60.0, 170.0, 125.0), (80.0, -60.0, LIFT + 120.0)), (47.5, (200.0, 170.0, 125.0), (180.0, -60.0, LIFT + 120.0))]
-K += [(48.5, (255.0, 120.0, 135.0), (225.0, -60.0, LIFT + 122.0)), (54.4, (255.0, 120.0, 135.0), (225.0, -60.0, LIFT + 122.0))]
-K += [(55.4, (-70.0, 250.0, 190.0), (130.0, -58.0, 120.0)), (60.8, (-70.0, 250.0, 190.0), (130.0, -58.0, 120.0))]
-K += [(62.2, (60.0, 80.0, 190.0), (130.0, -22.0, 105.0)), (66.8, (180.0, 60.0, 200.0), (160.0, -30.0, 125.0))]
-K += [(67.8, (290.0, 190.0, 200.0), (232.0, -90.0, 112.0)), (72.0, (260.0, 190.0, 210.0), (235.0, -100.0, 118.0))]
-K += [(72.8, (320.0, 30.0, 200.0), (240.0, -73.0, 120.0)), (77.0, (330.0, 40.0, 215.0), (245.0, -72.0, 124.0))]
-for sec, c, t in K:
-    f = S(sec)
-    cam.location, target.location = c, t
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
-for i in range(0, 12):                                    # orbit the finished plate
-    f = S(ORBIT) + i * S(0.5)
-    a = math.radians(-30 - i * 28)
-    cam.location = (135 + 330 * math.cos(a), -58 + 330 * math.sin(a), 190 - i * 4)
-    target.location = (135, -58, 118)
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
-
-# ---- captions: above the player's controls, scaled with the lens so they stay one size on screen
-holder = empty("caption-holder", cam)
-band_mat = bpy.data.materials.new("caption-band")
-band_mat.diffuse_color = (0.02, 0.02, 0.03, 0.78)
-bpy.ops.mesh.primitive_plane_add(size=1)
-bo = bpy.context.active_object
-bo.name = "caption-band"
-bo.data.materials.append(band_mat)
-bo.parent = holder
-bo.location = (0, -4.85, -20.05)
-bo.scale = (24, 1.3, 1)
-white = mat('caption', (0.97, 0.97, 0.97, 1))
-for (a, b), body in CAPTIONS:
-    a, b = S(a), min(S(b), END + 1)
-    cu = bpy.data.curves.new("cap", 'FONT')
-    cu.body = body
-    cu.size = 0.42
-    t = bpy.data.objects.new("cap", cu)
-    t.data.materials.append(white)
-    sc.collection.objects.link(t)
-    t.parent = holder
-    t.location = (-10.4, -4.95, -20)
-    show(t, [(a, b)])
+# ---- captions, riding with the camera
+R.captions(sc, CAM, [((S(a), min(S(b), END + 1)), body) for (a, b), body in CAPTIONS], show)
 
 # ---------------------------------------------------------------- render
 sc.frame_start, sc.frame_end = 1, END
-sc.render.fps = FPS
-sc.render.engine = 'BLENDER_WORKBENCH'
-sh = sc.display.shading
-sh.color_type, sh.light = 'MATERIAL', 'STUDIO'
-sh.studio_light = ARGS[ARGS.index("--light") + 1] if "--light" in ARGS else 'paint.sl'      # lights the undersides too; the default studio light leaves them black
-sh.show_cavity = True
-sh.cavity_type = 'BOTH'
-sh.cavity_ridge_factor, sh.cavity_valley_factor = 1.2, 1.0
-sh.show_shadows = True
-sh.shadow_intensity = 0.32
-sc.display.render_aa = '8'
-sh.show_object_outline = True
-sh.object_outline_color = (0.06, 0.07, 0.08)
-sh.show_specular_highlight = True
-sh.use_world_space_lighting = False
-sh.background_type = 'VIEWPORT'
-sh.background_color = (0.24, 0.26, 0.29)
-sc.world = bpy.data.worlds.new("bench")
-sc.world.color = (0.24, 0.26, 0.29)
-sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
-if STILL is not None:
-    sc.frame_set(S(STILL))
-    sc.render.resolution_percentage = 60 if "--small" in ARGS else 100
-    sc.render.image_settings.file_format = 'PNG'
-    sc.render.filepath = os.path.join(RENDERS, f"compute-tray-still-{STILL:g}.png")
-    bpy.ops.render.render(write_still=True)
-    print("wrote", sc.render.filepath)
-    sys.exit(0)
-if PREVIEW:
-    sc.render.resolution_percentage = 50
-    sc.frame_step = 4
-mp4(sc)
-sc.render.filepath = OUT
-bpy.ops.render.render(animation=True)
-print("wrote", OUT)
+R.look(sc)
+R.output(sc, ARGS, OUT, "compute-tray", S)

@@ -4,12 +4,13 @@
     blender -b -P animate-harness-board.py                   # -> ../renders/harness-board-animation.mp4, about 30 s at 1080p
     blender -b -P animate-harness-board.py -- --preview      # quarter size, every 4th frame
     blender -b -P animate-harness-board.py -- --still 40     # one PNG at script second 40, for checking a moment
+    blender -b -P animate-harness-board.py -- --check        # build and key the scene, render nothing
 
 It follows MEC-16's build steps: plate 2 lies upside down beside the chassis, its parts
 go on one by one, the lower fascia panel with the switches joins it, the whole
 harness goes on in one take, plate 2 flips over, lowers onto its standoffs, the two plugs go in,
-and plate 3 closes the stack. Every part has its own caption; the camera stays wide enough
-to keep plate 2 and the chassis in view. Parts are the assembly's own groups (P1_* from plate1.py,
+and plate 3 closes the stack. Every part has its own caption. Each shot is framed on what it
+shows (render_look.py), so plate 2 and the chassis stay centred side by side. Parts are the assembly's own groups (P1_* from plate1.py,
 the chassis from Hiwonder's CAD); the two wires that cross between the decks come from
 plate1/states/, one mesh per position.
 
@@ -19,7 +20,8 @@ never passes through the chassis.
 """
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blender_compat import fcurves, mp4                              # noqa: E402
+from blender_compat import fcurves                                   # noqa: E402
+import render_look as R                                              # noqa: E402
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,8 +31,6 @@ STATES = os.path.join(CAD, "plate1", "states")
 RENDERS = os.path.join(HERE, "..", "renders")
 OUT = os.path.join(RENDERS, "harness-board-animation.mp4")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-PREVIEW = "--preview" in ARGS
-STILL = float(ARGS[ARGS.index("--still") + 1]) if "--still" in ARGS else None
 PIVOT = Vector((-85.0, 0.0, 50.56))
 LIFT = 60.0
 
@@ -170,49 +170,23 @@ for o in meshes:
         o.location = (0, 0, 0)
         o.keyframe_insert("location", frame=DECK3_IN[1])
 
-# ---- camera: over the bench, then round the car
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-cam.data.clip_end = 5000
-cam.data.lens = 32
-sc.collection.objects.link(cam)
-sc.camera = cam
-target = bpy.data.objects.new("target", None)
-sc.collection.objects.link(target)
-tc = cam.constraints.new('TRACK_TO')
-tc.target = target
-tc.track_axis = 'TRACK_NEGATIVE_Z'
-tc.up_axis = 'UP_Y'
-def bench(lx, ly, d=1.0):
-    """Camera and target over a spot of plate 2's lower face while it lies open beside the chassis
-    (the hinge turns layout (x, y, z) into assembly (-112.2 - y, x - 138.4, 72 - z))."""
-    t = (-112.2 - ly, lx - 138.4 - 28 * d, 24)       # a little toward the camera, so the subject sits above the caption band
-    return (t[0] + 30 * d, t[1] - 150 * d, t[2] + 165 * d), t
-
-
-WIDE = bench(155, 60, 2.2)                  # all of plate 2 and the chassis beside it
-LOOM = bench(175, 58, 1.8)                  # closer, still edge to edge, once the harness is on
-KEYS = [(0, (-140, -430, 390), (-95, 5, 25)), (2.5, *WIDE), (W0 - 0.5, *WIDE), (W1 + 1.5, *LOOM), (T_FLIP - 0.5, *LOOM),
-        (T_FLIP + 1.5, (-140, -430, 390), (-95, 5, 25)),
-        (T_FLIP + 6, (-420, -330, 300), (-40, 0, 60)),
-        (T_LOWER_END + 1.5, (-330, -300, 180), (0, 10, 50))]
-for sec, c, t in KEYS:
-    f = S(sec)
-    cam.location, target.location = c, t
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
-for i in range(0, 17):                      # orbit from the front-right round the rear
-    f = S(T_DECK3) + i * S(0.75)
-    a = math.radians(-130 + i * 11)
-    cam.location = (360 * math.cos(a), 360 * math.sin(a), 210 - i * 2)
-    target.location = (0, 10, 55)
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
+# ---- camera: shots framed on what they show (render_look.frame), plate 2 and the chassis side by side while it lies open
+scene_objs = [o for o in sc.objects if o.type == 'MESH']
+plate2 = [o for o in scene_objs if on_plate2(o)]
+CAM, TGT = R.camera(sc)
+F = lambda sec: S(sec)
+R.shots(CAM, TGT, [
+    (F(0), F(1.5), scene_objs, -112, 42, 0.78, (6, 0.05)),                      # establishing: the open plate beside the chassis
+    (F(3.0), F(20.0), scene_objs, -98, 55, 0.95, (8, 0.05)),                    # the parts go on; both stay in the picture
+    (F(21.0), F(24.5), scene_objs, -90, 55, 0.95, (3, 0.03)),                   # the panel with the switches joins
+    (F(25.5), F(T_FLIP - 1), plate2, -84, 60, 0.92, (10, 0.06)),               # the harness, in one take, then a slow push
+    (F(T_FLIP + 0.3), F(T_FLIP + 6.5), R.points_over(scene_objs, range(FLIP[0], FLIP[1] + 1, 6)), -62, 32, 0.9, (6, 0.0)),
+    (F(T_FLIP + 7.5), F(T_PLUGS - 0.3), scene_objs, -48, 24, 0.9, (6, 0.04)),   # down onto the standoffs
+    (F(T_PLUGS + 0.5), F(T_DECK3 - 0.5), scene_objs, -150, 22, 0.88, (-8, 0.04)),  # the plugs, from the vehicle's right side
+])
+R.orbit(CAM, TGT, F(T_DECK3), END, R.points_over(scene_objs, (DECK3_IN[0], DECK3_IN[1], END)), -160, 20, 26, 20, 0.9, n=14)
 
 # ---- captions, riding with the camera: a heading line and a detail line
-white = bpy.data.materials.new("caption")
-white.diffuse_color = (0.95, 0.95, 0.95, 1)
-grey = bpy.data.materials.new("caption-detail")
-grey.diffuse_color = (0.72, 0.84, 1.0, 1)
 CAPTIONS = [((0, 3), "Plate 2 upside down beside the chassis", "pack and driver already on plate 1; the two buses, fuses and splices come from the BOM"),
             ((3.0, 4.4), "1  Both WAGO 221-415 buses, levers down", "(+) bus uses 2 of 5 ports, (-) bus 4 of 5 - the star ground (HW-06)"),
             ((4.4, 5.6), "2  Main fuse holder, 7.5 A", "flat on the face, lid to the side, 3M foam tape"),
@@ -234,51 +208,9 @@ CAPTIONS = [((0, 3), "Plate 2 upside down beside the chassis", "pack and driver 
             ((T_FLIP + 7, T_PLUGS), "18  Lower onto the standoffs", "check nothing is pinched against the pack"),
             ((T_PLUGS, T_DECK3), "19  From the right side: driver VM plug, fuses in, SM-2P last", "the battery connector is the disconnect (HW-08)"),
             ((T_DECK3, T_DECK3 + 13), "20  Plate 3 and the upper panel close the stack", "MEC-16")]
-band_mat = bpy.data.materials.new("caption-band")
-band_mat.diffuse_color = (0.02, 0.02, 0.03, 0.88)
-bpy.ops.mesh.primitive_plane_add(size=1)
-band = bpy.context.active_object
-band.name = "caption-band"
-band.data.materials.append(band_mat)
-band.parent = cam
-band.location = (0, -5.3, -20.05)           # just behind the text, across the frame
-band.scale = (24, 2.0, 1)
-for (a, b), head, detail in CAPTIONS:
-    a, b = S(a), min(S(b), END + 1)
-    for text, size, y, mat in ((head, 0.52, -4.95, white), (detail, 0.4, -5.85, grey)):
-        cu = bpy.data.curves.new("cap", 'FONT')
-        cu.body = text
-        cu.size = size
-        t = bpy.data.objects.new("cap", cu)
-        t.data.materials.append(mat)
-        sc.collection.objects.link(t)
-        t.parent = cam
-        t.location = (-10.8, y, -20)          # 20 mm in front of the lens: nothing gets closer
-        show(t, [(a, b)])
+R.captions(sc, CAM, [((S(a), min(S(b), END + 1)), head, detail) for (a, b), head, detail in CAPTIONS], show)
 
 # ---- render
 sc.frame_start, sc.frame_end = 1, END
-sc.render.fps = FPS
-sc.render.engine = 'BLENDER_WORKBENCH'
-sh = sc.display.shading
-sh.color_type, sh.light = 'MATERIAL', 'STUDIO'
-sh.studio_light = 'paint.sl'                                  # lights the undersides too; the default studio light leaves them black
-sh.show_cavity = sh.show_object_outline = True
-sh.background_type = 'VIEWPORT'
-sh.background_color = (0.16, 0.17, 0.19)
-sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
-if STILL is not None:
-    sc.frame_set(S(STILL))
-    sc.render.resolution_percentage = 60 if "--small" in ARGS else 100
-    sc.render.image_settings.file_format = 'PNG'
-    sc.render.filepath = os.path.join(RENDERS, f"harness-board-still-{STILL:g}.png")
-    bpy.ops.render.render(write_still=True)
-    print("wrote", sc.render.filepath)
-    sys.exit(0)
-if PREVIEW:
-    sc.render.resolution_percentage = 50
-    sc.frame_step = 4
-mp4(sc)
-sc.render.filepath = OUT
-bpy.ops.render.render(animation=True)
-print("wrote", OUT)
+R.look(sc)
+R.output(sc, ARGS, OUT, "harness-board", S)

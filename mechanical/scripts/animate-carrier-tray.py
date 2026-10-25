@@ -4,6 +4,7 @@
     blender -b -P animate-carrier-tray.py                   # -> ../renders/carrier-tray-animation.mp4
     blender -b -P animate-carrier-tray.py -- --preview      # half size, every 4th frame
     blender -b -P animate-carrier-tray.py -- --still 20     # one PNG at 20 s, for checking a moment
+    blender -b -P animate-carrier-tray.py -- --check        # build and key the scene, render nothing
 
 Two steps, as MEC-17 places it. First the carrier is built on the tray at a jig: nuts into the pockets, the
 boards A, B and C on their standoffs, the screws from below, the splices, the Bauer in its rim. Then the tray goes
@@ -20,7 +21,8 @@ The layout's y runs the wrong way for a right-handed frame, so a point goes to B
 """
 import bpy, bmesh, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blender_compat import fcurves, mp4                              # noqa: E402
+from blender_compat import fcurves                                   # noqa: E402
+import render_look as LOOK                                            # noqa: E402
 from mathutils import Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)           # before carrier_model, which creates the materials
@@ -36,8 +38,6 @@ RENDERS = os.path.join(HERE, "..", "renders")
 SVG = os.path.join(HERE, "..", "..", "hardware", "renders", "chassis-layout.svg")
 OUT = os.path.join(RENDERS, "carrier-tray-animation.mp4")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-PREVIEW = "--preview" in ARGS
-STILL = float(ARGS[ARGS.index("--still") + 1]) if "--still" in ARGS else None
 
 FPS = 24
 S = lambda sec: int(round(sec * FPS)) + 1
@@ -97,7 +97,7 @@ CAPTIONS = [
 
 # ---------------------------------------------------------------- scene
 sc = bpy.context.scene
-for n, c, a in [('plate', '#8793a1', 1), ('plate1', '#64748b', 0.35), ('standoff', '#cbd5e1', 1), ('tray', '#eceff3', 1),
+for n, c, a in [('plate', LOOK.PALETTE['plate'], 1), ('plate1', LOOK.PALETTE['plate'], 0.35), ('standoff', LOOK.PALETTE['brass'], 1), ('tray', LOOK.PALETTE['tray'], 1),
                 ('nylon', '#f4f6f8', 1), ('steel', '#a3aab4', 1), ('nut', '#f2c230', 1), ('splice', '#f97316', 1),
                 ('red', '#dc2626', 1), ('blk', '#111827', 1), ('harness', '#b69668', 0.22), ('fuse', '#c2410c', 0.22),
                 ('rail', '#475569', 1), ('block', '#64748b', 1), ('bauer', '#2f353d', 1), ('bauerfin', '#4a525d', 1),
@@ -536,119 +536,36 @@ bgm = Mesh(ID)
 bgm.box(-60, 60, 25, 28, -40, 50, 'sec_bg')
 show(bgm.make("section-backdrop", SEC), [(S(SECTION[0]), S(SECTION[1]))])
 
-# ---------------------------------------------------------------- camera
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-cam.data.clip_end = 5000
-cam.data.lens = 32
-sc.collection.objects.link(cam)
-sc.camera = cam
-target = bpy.data.objects.new("target", None)
-sc.collection.objects.link(target)
-tc = cam.constraints.new('TRACK_TO')
-tc.target = target
-tc.track_axis = 'TRACK_NEGATIVE_Z'
-tc.up_axis = 'UP_Y'
+# ---------------------------------------------------------------- camera: shots framed on what they show (render_look.frame)
+kids = lambda root: [root] + list(root.children_recursive)
+SEC_OBJS = set(kids(SEC))
+ALL = [o for o in sc.objects if o.type in ('MESH', 'CURVE') and o not in SEC_OBJS]
+UNIT, BAU, PAD = kids(ROOT), kids(bau), kids(pad_root) + [o for o in sc.objects if o.name.startswith("pad-fix")]
+P2_UNIT = UNIT + kids(P2)
+CAM, TGT = LOOK.camera(sc)
+over = lambda objs, a, b: LOOK.points_over(objs, range(S(a), S(b) + 1, 6))     # a subject that moves stays in the picture all the way
+LOOK.shots(CAM, TGT, [
+    (S(0), S(3.6), UNIT, 118, 46, 0.84, (6, 0.05)),                      # the tray on its jig
+    (S(4.2), S(7.2), UNIT, 104, 54, 0.9, (5, 0.04)),                     # nuts into the pockets
+    (S(7.9), S(10.0), over(BAU, 7.4, 10.3), 150, 38, 0.62, (6, 0.04)),   # the Bauer into its rim
+    (S(10.7), S(13.6), over(UNIT, 10.3, 14.4), 104, 48, 0.9, (5, 0.04)),  # boards on their standoffs
+    (S(14.3), S(18.6), UNIT, 96, -24, 0.9, (6, 0.03)),                   # screws from below
+    (S(19.3), S(22.0), UNIT, 112, 50, 0.9, (4, 0.04)),                   # the splices
+    (S(22.8), S(28.6), over(ALL, 22.5, 29), 122, 36, 0.9, (8, 0.0)),     # carried across onto plate 2
+    (S(29.2), S(32.0), P2_UNIT, 100, 74, 0.9, (4, 0.04)),                # wires up the slots
+    (S(32.7), S(36.6), P2_UNIT, 92, -26, 0.9, (6, 0.03)),                # T1 to T6 from below
+    (S(37.4), S(40.2), over(PAD, 37, 41), -34, 36, 0.6, (6, 0.04)),      # the rear pad goes on
+    (S(40.7), S(44.8), PAD, 56, -18, 0.6, (6, 0.04)),                    # its screws from below
+    (S(46.0), S(50.4), list(SEC_OBJS), 98, 14, 0.82, (4, 0.04)),         # the section through one fixing
+    (S(51.2), S(55.4), over(ALL, 51, 56), 114, 34, 0.9, (6, 0.03)),      # down onto the chassis standoffs
+    (S(56.0), S(59.6), ALL, 104, 40, 0.92, (4, 0.04)),                   # the Discovery plugs on
+])
+LOOK.orbit(CAM, TGT, S(ORBIT), END, ALL, 125, -139, 34, 28, 0.88, n=12)
 
-JIG = (105.0, BENCH_Y - 58.0, LIFT + 60.0)                # the tray on the jig, centre (Blender coordinates)
-JIG_U = (105.0, BENCH_Y - 58.0, LIFT + 50.0)              # looking up at its underside
-PL2 = (105.0, -58.0, LIFT + 60.0)
-SECC = (SEC_AT[0] - 9.0, -SEC_AT[1], SEC_AT[2] + 3.0)   # a little to the right of the stack, so the labels fit
-KEYS = [(0.0, (-60.0, BENCH_Y + 150.0, LIFT + 250.0), JIG),
-        (4.0, (60.0, BENCH_Y + 175.0, LIFT + 230.0), JIG),
-        (7.2, (60.0, BENCH_Y + 175.0, LIFT + 230.0), JIG),
-        (7.9, (-25.0, 5.0, LIFT + 130.0), (50.0, BENCH_Y - 62.0, LIFT + 66.0)),
-        (10.2, (-25.0, 5.0, LIFT + 130.0), (50.0, BENCH_Y - 62.0, LIFT + 66.0)),
-        (10.9, (60.0, BENCH_Y + 175.0, LIFT + 230.0), JIG),
-        (13.5, (60.0, BENCH_Y + 175.0, LIFT + 230.0), JIG),
-        (14.2, (100.0, BENCH_Y + 150.0, LIFT - 60.0), JIG_U),
-        (18.6, (100.0, BENCH_Y + 150.0, LIFT - 60.0), JIG_U),
-        (19.6, (60.0, BENCH_Y + 175.0, LIFT + 230.0), JIG),
-        (22.0, (60.0, BENCH_Y + 175.0, LIFT + 230.0), JIG),
-        (23.4, (-80.0, 290.0, LIFT + 250.0), (110.0, 35.0, LIFT + 60.0)),
-        (27.2, (-80.0, 290.0, LIFT + 250.0), (110.0, 35.0, LIFT + 60.0)),
-        (28.0, (100.0, -20.0, LIFT + 330.0), (105.0, -58.0, LIFT + 54.0)),
-        (29.4, (100.0, -20.0, LIFT + 330.0), (105.0, -58.0, LIFT + 54.0)),
-        (30.4, (85.0, 110.0, 20.0), (85.0, -53.0, 108.0)),
-        (36.6, (85.0, 110.0, 20.0), (85.0, -53.0, 108.0)),
-        (37.2, (340.0, -135.0, LIFT + 150.0), (224.0, -60.0, LIFT + 56.0)),
-        (40.0, (340.0, -135.0, LIFT + 150.0), (224.0, -60.0, LIFT + 56.0)),
-        (40.6, (330.0, 115.0, 62.0), (224.0, -60.0, LIFT + 50.0)),
-        (44.8, (330.0, 115.0, 62.0), (224.0, -60.0, LIFT + 50.0)),
-        (46.0, (SECC[0] - 6.0, SECC[1] + 44.0, SECC[2] + 10.0), SECC),
-        (50.4, (SECC[0] - 6.0, SECC[1] + 44.0, SECC[2] + 10.0), SECC),
-        (51.2, (-20.0, 190.0, 190.0), (110.0, -58.0, 85.0)),
-        (55.4, (10.0, 205.0, 215.0), (115.0, -58.0, 62.0)),
-        (58.8, (10.0, 205.0, 215.0), (115.0, -58.0, 62.0))]
-for sec, c, t in KEYS:
-    f = S(sec)
-    cam.location, target.location = c, t
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
-for i in range(0, 12):                                    # orbit the finished carrier
-    f = S(ORBIT) + i * S(0.55)
-    a = math.radians(125 - i * 24)
-    cam.location = (115 + 260 * math.cos(a), -58 + 260 * math.sin(a), 150 - i * 3)
-    target.location = (115, -58, 62)
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
-
-# ---- captions: above the player's controls, scaled with the lens so they stay one size on screen
-holder = empty("caption-holder", cam)
-for sec, lens in [(29.6, 32.0), (30.4, 24.0), (36.6, 24.0), (37.0, 32.0), (45.6, 32.0)]:
-    cam.data.lens = lens
-    cam.data.keyframe_insert("lens", frame=S(sec))
-    holder.scale = (32.0 / lens, 32.0 / lens, 1.0)
-    holder.keyframe_insert("scale", frame=S(sec))
-band_mat = bpy.data.materials.new("caption-band")
-band_mat.diffuse_color = (0.02, 0.02, 0.03, 0.78)
-bpy.ops.mesh.primitive_plane_add(size=1)
-bo = bpy.context.active_object
-bo.name = "caption-band"
-bo.data.materials.append(band_mat)
-bo.parent = holder
-bo.location = (0, -4.85, -20.05)
-bo.scale = (24, 1.3, 1)
-white = mat('caption', (0.97, 0.97, 0.97, 1))
-for (a, b), text in CAPTIONS:
-    a, b = S(a), min(S(b), END + 1)
-    cu = bpy.data.curves.new("cap", 'FONT')
-    cu.body = text
-    cu.size = 0.5
-    t = bpy.data.objects.new("cap", cu)
-    t.data.materials.append(white)
-    sc.collection.objects.link(t)
-    t.parent = holder
-    t.location = (-10.7, -4.95, -20)
-    show(t, [(a, b)])
+# ---- captions, riding with the camera
+LOOK.captions(sc, CAM, [((S(a), min(S(b), END + 1)), text) for (a, b), text in CAPTIONS], show)
 
 # ---------------------------------------------------------------- render
 sc.frame_start, sc.frame_end = 1, END
-sc.render.fps = FPS
-sc.render.engine = 'BLENDER_WORKBENCH'
-sh = sc.display.shading
-sh.color_type, sh.light = 'MATERIAL', 'STUDIO'
-sh.studio_light = 'paint.sl'                                  # lights the undersides too; the default studio light leaves them black
-sh.show_cavity = False
-sh.show_object_outline = True
-sh.object_outline_color = (0.08, 0.09, 0.1)
-sh.show_specular_highlight = False
-sh.use_world_space_lighting = False
-sh.background_type = 'VIEWPORT'
-sh.background_color = (0.17, 0.18, 0.2)
-sc.world = bpy.data.worlds.new("bench")
-sc.world.color = (0.17, 0.18, 0.2)
-sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
-if STILL is not None:
-    sc.frame_set(S(STILL))
-    sc.render.image_settings.file_format = 'PNG'
-    sc.render.filepath = os.path.join(RENDERS, f"carrier-tray-still-{STILL:g}.png")
-    bpy.ops.render.render(write_still=True)
-    print("wrote", sc.render.filepath)
-    sys.exit(0)
-if PREVIEW:
-    sc.render.resolution_percentage = 50
-    sc.frame_step = 4
-mp4(sc)
-sc.render.filepath = OUT
-bpy.ops.render.render(animation=True)
-print("wrote", OUT)
+LOOK.look(sc)
+LOOK.output(sc, ARGS, OUT, "carrier-tray", S)

@@ -2,7 +2,8 @@
 
     blender -b -P animate-stm32-carrier.py                   # -> ../renders/stm32-carrier-animation.mp4, 47 s
     blender -b -P animate-stm32-carrier.py -- --preview      # half size, every 4th frame
-    blender -b -P animate-stm32-carrier.py -- --still 40     # one PNG at 40 s, for checking a moment
+    blender -b -P animate-stm32-carrier.py -- --still 40     # one PNG at script second 40, for checking a moment
+    blender -b -P animate-stm32-carrier.py -- --check        # build and key the scene, render nothing
 
 Nothing is read from disk but ../../hardware/scripts/stm32-carrier.py, which owns every hole, part and
 wire; this script only gives them bodies. It follows the drawing's build order: the sockets
@@ -22,15 +23,14 @@ sit behind a login and are not ours to commit.
 """
 import bpy, importlib.util, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blender_compat import fcurves, mp4                              # noqa: E402
+from blender_compat import fcurves                                   # noqa: E402
+import render_look as R                                              # noqa: E402
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RENDERS = os.path.join(HERE, "..", "renders")
 OUT = os.path.join(RENDERS, "stm32-carrier-animation.mp4")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-PREVIEW = "--preview" in ARGS
-STILL = float(ARGS[ARGS.index("--still") + 1]) if "--still" in ARGS else None
 
 spec = importlib.util.spec_from_file_location("carrier", os.path.join(HERE, "..", "..", "hardware", "scripts", "stm32-carrier.py"))
 C = importlib.util.module_from_spec(spec)
@@ -117,7 +117,7 @@ def mat(name, colour):
 FR4, PAD, HOLE, BLACK = '#1f7a3a', '#c9ccd1', '#0b0f0d', '#16181c'
 DISCO_PCB = '#243b63'            # a guess - set to the board on the desk
 for n, c in [('fr4', FR4), ('pad', PAD), ('hole', HOLE), ('black', BLACK), ('solder', '#f1f5f9'),
-             ('gold', '#d4a52c'), ('brass', '#c8a24a'), ('term2', '#2563eb'), ('term3', '#16a34a'),
+             ('gold', '#d4a52c'), ('brass', R.PALETTE['brass']), ('term2', '#2563eb'), ('term3', '#16a34a'),
              ('screw', '#9ca3af'), ('res', '#d8c28c'), ('band', '#7c2d12'), ('capsleeve', '#1e293b'),
              ('capstripe', '#94a3b8'), ('captop', '#cbd5e1'), ('module', '#1d4ed8'), ('chip', '#111111'),
              ('mterm', '#15803d'), ('jumper', '#dc2626'), ('mark', '#ef4444'), ('silk', '#f8fafc'),
@@ -644,94 +644,27 @@ flip(car, *FLIP2B)
 flip(cr, *C_FLIP, lift=35)
 flip(cr, *C_FLIPB, lift=35)
 
-# ---------------------------------------------------------------- camera
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-cam.data.clip_end = 5000
-cam.data.lens = 32
-sc.collection.objects.link(cam)
-sc.camera = cam
-target = bpy.data.objects.new("target", None)
-sc.collection.objects.link(target)
-tc = cam.constraints.new('TRACK_TO')
-tc.target = target
-tc.track_axis = 'TRACK_NEGATIVE_Z'
-tc.up_axis = 'UP_Y'
-# written in drawing coordinates: the camera stands on B's side (+Y), as the drawing's reader does
-AB, CC = (-15, 29, 0), (OXc + 29.2, OYc + 11.4, 0)
-KEYS = [(0, (-20, 250, 250), (-15, 0, 0)),
-        (3.6, (-22, 180, 165), (-15, 38, 0)),
-        (10.6, (-22, 180, 165), (-15, 38, 0)),
-        (11.4, (-22, 150, 140), (-15, 32, 12)),
-        (19.4, (-22, 150, 140), (-15, 32, 12)),
-        (21.2, (-25, 170, 160), (-15, 38, 0)),
-        (31.8, (-25, 170, 160), (-15, 38, 0)),
-        (34.6, (-18, 135, 132), (-15, 37, 0)),
-        (56.0, (-18, 135, 132), (-15, 37, 0)),
-        (58.6, (-125, 170, 115), (-15, 36, 6)),
-        (66.8, (-125, 170, 115), (-15, 36, 6)),
-        (68.0, (CC[0] - 4, CC[1] + 62, 125), (CC[0], CC[1] + 4, 0)),
-        (83.6, (CC[0] - 4, CC[1] + 62, 125), (CC[0], CC[1] + 4, 0))]
-for sec, c, t in KEYS:
-    f = S(sec)
-    cam.location, target.location = mirror(c), mirror(t)
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
-for i in range(0, 15):                      # orbit the finished pair
-    f = S(ORBIT) + i * S(0.7)
-    a = math.radians(100 - i * 14)
-    cam.location = mirror((-15 + 260 * math.cos(a), 5 + 260 * math.sin(a), 175 - i * 3))
-    target.location = mirror((-15, 5, 4))
-    cam.keyframe_insert("location", frame=f)
-    target.keyframe_insert("location", frame=f)
+# ---------------------------------------------------------------- camera: shots framed on what they show (render_look.frame)
+kids = lambda root: [root] + list(root.children_recursive)
+AB_OBJS, C_OBJS = kids(car), kids(cr)
+BOTH = AB_OBJS + C_OBJS
+CAM, TGT = R.camera(sc)
+over = lambda objs, a, b: R.points_over(objs, range(S(a), S(b) + 1, 4))      # a subject that moves stays in the picture all the way
+R.shots(CAM, TGT, [
+    (S(0), S(3.4), BOTH, -104, 40, 0.84, (6, 0.05)),                       # A and B, C beside them
+    (S(4.2), S(10.6), over(AB_OBJS, 4, 11), -96, 50, 0.9, (5, 0.04)),     # sockets, the Discovery as the jig
+    (S(11.2), S(19.4), over(AB_OBJS, 11, 19.4), -78, 36, 0.86, (6, 0.03)),  # turned over for the joints
+    (S(20.4), S(31.8), over(AB_OBJS, 19.6, 32), -96, 50, 0.92, (8, 0.05)),  # the parts go in
+    (S(32.4), S(56.0), over(AB_OBJS, 32, 56), -88, 58, 0.94, (12, 0.06)),   # the solder side, run by run
+    (S(57.0), S(66.8), over(AB_OBJS, 56, 67), -124, 32, 0.88, (8, 0.04)),   # module, standoffs, the Discovery drops on
+    (S(67.6), S(83.4), over(C_OBJS, 67.4, 83.4), -98, 48, 0.9, (8, 0.05)),  # board C
+])
+R.orbit(CAM, TGT, S(ORBIT), END, BOTH, -100, 96, 34, 26, 0.86, n=14)
 
 # ---- captions, riding with the camera
-band_mat = bpy.data.materials.new("caption-band")
-band_mat.diffuse_color = (0.02, 0.02, 0.03, 0.72)
-MATS['caption-band'] = band_mat
-bpy.ops.mesh.primitive_plane_add(size=1)
-bo = bpy.context.active_object
-bo.name = "caption-band"
-bo.data.materials.append(band_mat)
-bo.parent = cam
-bo.location = (0, -5.62, -20.05)
-bo.scale = (24, 1.25, 1)
-white = mat('caption', (0.95, 0.95, 0.95, 1))
-for (a, b), text in CAPTIONS:
-    a, b = S(a), min(S(b), END + 1)
-    cu = bpy.data.curves.new("cap", 'FONT')
-    cu.body = text
-    cu.size = 0.46
-    t = bpy.data.objects.new("cap", cu)
-    t.data.materials.append(white)
-    sc.collection.objects.link(t)
-    t.parent = cam
-    t.location = (-10.6, -5.8, -20)
-    show(t, [(a, b)])
+R.captions(sc, CAM, [((S(a), min(S(b), END + 1)), text) for (a, b), text in CAPTIONS], show)
 
 # ---------------------------------------------------------------- render
 sc.frame_start, sc.frame_end = 1, END
-sc.render.fps = FPS
-sc.render.engine = 'BLENDER_WORKBENCH'
-sh = sc.display.shading
-sh.color_type, sh.light = 'MATERIAL', 'STUDIO'
-sh.studio_light = 'paint.sl'                                  # lights the undersides too; the default studio light leaves them black
-sh.show_cavity = sh.show_object_outline = True
-sh.background_type = 'VIEWPORT'
-sh.background_color = (0.16, 0.17, 0.19)
-sc.world = bpy.data.worlds.new("bench")      # the render reads the world, not the viewport
-sc.world.color = (0.16, 0.17, 0.19)
-sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
-if STILL is not None:
-    sc.frame_set(S(STILL))
-    sc.render.image_settings.file_format = 'PNG'
-    sc.render.filepath = os.path.join(RENDERS, f"stm32-carrier-still-{STILL:g}.png")
-    bpy.ops.render.render(write_still=True)
-    print("wrote", sc.render.filepath)
-    sys.exit(0)
-if PREVIEW:
-    sc.render.resolution_percentage = 50
-    sc.frame_step = 4
-mp4(sc)
-sc.render.filepath = OUT
-bpy.ops.render.render(animation=True)
-print("wrote", OUT)
+R.look(sc)
+R.output(sc, ARGS, OUT, "stm32-carrier", S)
