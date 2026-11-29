@@ -702,8 +702,10 @@ rejects) and no `ld` suffix (`K`, which C rejects).
   committed. The `-L` order of `memory_map.ld` still applies to the generated copy.
 - The linker scripts keep their `ASSERT`s, to check the layout itself: no overlap, the application inside bank 2, the
   vector table and the version record in place.
-- The preprocessor reads the whole linker script: `/* */` comments are fine, a line starting with `#` or an unbalanced
-  quote in a comment is not.
+- The preprocessor reads the whole linker script: `/* */` comments are fine, apostrophes in them included (comments
+  go before the quotes are read). A line starting with `#`, or an unbalanced quote outside a comment, is not.
+  `arm-none-eabi-gcc` predefines no macro outside the reserved `__` names, so no word of the script is replaced by
+  surprise (checked with `-dM -E` on GCC 14.2).
 - `VERSION_SIZE` moves into the header too. `cmake/version.cmake` still has its own `NEXUS_RECORD_SIZE`, which is checked
   against the record at the link (`fbl.ld`); bringing it under the header is left for later.
 
