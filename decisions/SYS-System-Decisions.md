@@ -115,9 +115,10 @@ It becomes a decision when it is merged; until then nothing in the repositories 
   moves: this entry fixes how the two halves link.
 - **One file per repository, `docs/requirements.md`**, with one section per element the repository implements, headed by
   the element ID. `Nexus-STM32-FBL` and `Nexus-STM32-App` already have one.
-- **A coverage table per section**, `| Parent | Topic | Verification | SWR |`: one row per requirement of the element, none
-  missing. *Topic* is a short label, never the statement (Nexus-Enabling-R003 cites, it does not restate). *Verification*
-  is the parent's reference. *SWR* lists the software requirements derived from the row, empty until they are written.
+- **A coverage table per section**, `| Parent | Topic | SWR |`: one row per requirement of the element, none missing.
+  *Topic* is a short label, never the statement (Nexus-Enabling-R003 cites, it does not restate). *SWR* lists the
+  software requirements derived from the row, empty until they are written. The parent's verification stays here and is
+  not repeated in the table.
 - **The software requirements as blocks**, in the format of this repository's requirement files
   ([`../requirements/README.md`](../requirements/README.md#a-file)), so one parser and one set of writing rules serve both:
 
@@ -147,7 +148,6 @@ What the check reports, for each repository named:
 |---|---|
 | A section for each element the configuration table assigns to the repository, and none for another | error |
 | Each requirement of the element is a *Parent* row, and each *Parent* row is a requirement of the element | error |
-| A row's *Verification* is its parent's | error |
 | Each block: the ID's form and prefix, unique; *Derived-from* names *Parent* rows of the file; the EARS clause and one "shall" | error |
 | Each block is listed in the *SWR* cell of each parent it derives from, and each *SWR* cell names existing blocks only | error |
 | A `Test` verification names a path that exists in the clone | error |
@@ -163,8 +163,8 @@ What the check reports, for each repository named:
   the reason SYS-03 gives for rejecting YAML.
 - **Read back rather than imported**, so facts still travel one way, out of this repository: the repositories cite, this
   repository checks, nothing is copied back.
-- **The cost to the two existing repositories is small.** Their coverage tables are already this table; the *SWR* column
-  is renamed, and the blocks are added as the design is written.
+- **The cost to the two existing repositories is small.** Their coverage tables are already this table, less the
+  *Verification* column; the *SWR* column is renamed, and the blocks are added as the design is written.
 
 **Rejected.**
 
@@ -187,7 +187,5 @@ What the check reports, for each repository named:
 
 **To confirm.**
 
-- Whether the *Verification* column of the coverage table earns its place. It repeats the parent's reference, which the
-  check then has to compare; without it, the table is *Parent*, *Topic* and *SWR*.
 - Whether a software requirement may derive from requirements of two elements of the same repository (the FBL's two),
   or stays within one section.
