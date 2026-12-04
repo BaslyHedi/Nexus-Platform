@@ -113,14 +113,16 @@ It becomes a decision when it is merged; until then nothing in the repositories 
   The repository that implements an element, per the configuration table of
   [`Nexus-Enabling`](../requirements/system/Nexus-Enabling.md), holds the software requirements derived from them. Nothing
   moves: this entry fixes how the two halves link.
-- **One file per repository, `docs/requirements.md`**, with one section per element the repository implements, headed by
-  the element ID. `Nexus-STM32-FBL` and `Nexus-STM32-App` already have one.
+- **One file per repository, `docs/requirements.md`**: one coverage section per element the repository implements, headed
+  by the element ID, then one section *Software requirements* for the whole file. `Nexus-STM32-FBL` and `Nexus-STM32-App`
+  already have the coverage sections.
 - **A coverage table per section**, `| Parent | Topic | SWR |`: one row per requirement of the element, none missing.
   *Topic* is a short label, never the statement (Nexus-Enabling-R003 cites, it does not restate). *SWR* lists the
   software requirements derived from the row, empty until they are written. The parent's verification stays here and is
   not repeated in the table.
-- **The software requirements as blocks**, in the format of this repository's requirement files
-  ([`../requirements/README.md`](../requirements/README.md#a-file)), so one parser and one set of writing rules serve both:
+- **The software requirements as blocks**, all in the one section at the end, in the format of this repository's
+  requirement files ([`../requirements/README.md`](../requirements/README.md#a-file)), so one parser and one set of
+  writing rules serve both:
 
   ```markdown
   ### APP-SWR-001
@@ -132,9 +134,10 @@ It becomes a decision when it is merged; until then nothing in the repositories 
   - Realised-by: SW
   ```
 
-  The fields are *Statement* (EARS, [`../requirements/rules.md`](../requirements/rules.md)), *Derived-from* (requirements
-  of the elements in the same file), *Verification* (`Test` with a path in the repository, `Inspection`, `Analysis` or
-  `Demo`) and *Realised-by*. No *Function*, *Allocated-to* or *Phase*: the parent carries them.
+  The fields are *Statement* (EARS, [`../requirements/rules.md`](../requirements/rules.md)), *Derived-from* (one or more
+  requirements of the elements of the file, from one element or from several), *Verification* (`Test` with a path in
+  the repository, `Inspection`, `Analysis` or `Demo`) and *Realised-by*. No *Function*, *Allocated-to* or *Phase*: the
+  parent carries them.
 - **IDs are `<prefix>-SWR-nnn`**, the prefix one per repository, in a new *Prefix* column of the configuration table:
   `FBL` for `Nexus-STM32-FBL` (both of its elements), `APP` for `Nexus-STM32-App`, the others named when their
   repository is created. Numbers are never reused, as here.
@@ -163,6 +166,10 @@ What the check reports, for each repository named:
   the reason SYS-03 gives for rejecting YAML.
 - **Read back rather than imported**, so facts still travel one way, out of this repository: the repositories cite, this
   repository checks, nothing is copied back.
+- **One block may serve several elements.** Code shared by two elements of one repository, such as the image CRC of
+  the bootloader (Nexus-Physical-01-04-R004) and of the FBL-Updater (Nexus-Physical-01-05-R003), gets one software
+  requirement with both parents, listed in both rows. One block per element would repeat the text and let the copies
+  drift apart. That is why the blocks sit in one section for the file, not under an element.
 - **The cost to the two existing repositories is small.** Their coverage tables are already this table, less the
   *Verification* column; the *SWR* column is renamed, and the blocks are added as the design is written.
 
@@ -185,7 +192,4 @@ What the check reports, for each repository named:
   stay open, and this entry leaves them so: the check reads the working tree it is given, and a `Test` verification names
   a test, not its result.
 
-**To confirm.**
-
-- Whether a software requirement may derive from requirements of two elements of the same repository (the FBL's two),
-  or stays within one section.
+**To confirm.** Nothing yet: the format is checked when the first software requirements are written against it.
