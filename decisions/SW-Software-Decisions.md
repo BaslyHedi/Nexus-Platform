@@ -857,6 +857,8 @@ and their names start with `test_`.
 
 **Consequences.**
 
+- **T2.3 checks the echo**, and the requirements are on the application (Nexus-Physical-01-06) and the heartbeat program
+  (Nexus-Physical-02-04). An echo answers one request, so a lost message shows.
 - The messages that drive are still decided in Phase 2 (SW-01), and the test messages are then removed or replaced.
 - The names are used in the matrix and in new text. The existing documents say "STM32 node" and "FRDM node", which mean the same.
 - `yakut` listens without a node ID, so it can watch the bus while the flashing client uses the ID of the Tester. To send, it needs
@@ -866,4 +868,3 @@ and their names start with `test_`.
 
 - The two `reg.udral` types have version 0.1, which may still change. The matrix names the commit they come from.
 - How the flashing client and the heartbeat program share the one node ID of the Linux-ECU, once both run there.
-- The requirements on the application and on the Linux program for the test messages, and their place in T2.3.

@@ -47,5 +47,7 @@ A term in a requirement means exactly what this file says.
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
 | **Software element** | A system element made of software, handed over to the team that implements it |
+| **Test message** | A message of the CAN matrix whose name starts with `test_`, for the bus test between the RT-ECU and the Linux-ECU (SW-15) |
+| **Test request** | A test message that the FRDM node sends: the readiness command, the speed or the steering angle. The STM32 node answers the readiness command with its **test state**, the other two with an echo |
 | **Version record** | The 64 bytes at a fixed offset of each STM32 image that hold its version string (SW-08, SW-11) |
 | **Version registers** | The two Cyphal registers that report the version records of the bootloader and the application (SW-13) |

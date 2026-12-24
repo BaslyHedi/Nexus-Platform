@@ -195,3 +195,36 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-02-R007, Nexus-Physical-01-02-R008
 - Decisions: HW-14, HW-19
+
+### Nexus-Physical-01-R019
+
+**Statement.** When the node receives a speed or steering test request, the node shall send the received value back to the FRDM node.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-06-R009, Nexus-Physical-01-06-R010
+- Decisions: SW-15
+
+### Nexus-Physical-01-R020
+
+**Statement.** The node shall publish the test state at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-06-R011, Nexus-Physical-01-06-R012, Nexus-Physical-01-06-R013
+- Decisions: SW-15
+
+### Nexus-Physical-01-R021
+
+**Statement.** When the node receives a test request of the CAN matrix, the node shall keep the motor commands and the servo command unchanged.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-06-R014
+- Decisions: SW-15

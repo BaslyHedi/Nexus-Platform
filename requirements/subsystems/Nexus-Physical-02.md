@@ -143,3 +143,36 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-05-R005
 - Decisions: SW-01
+
+### Nexus-Physical-02-R014
+
+**Statement.** The node shall publish each test request of the CAN matrix at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R004, Nexus-Physical-02-04-R005, Nexus-Physical-02-04-R006
+- Decisions: SW-15
+
+### Nexus-Physical-02-R015
+
+**Statement.** The node shall check each value that the STM32 node sends back against the value sent.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R007, Nexus-Physical-02-04-R008
+- Decisions: SW-15
+
+### Nexus-Physical-02-R016
+
+**Statement.** When the node receives the test state from the STM32 node, the node shall log the test state.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R009
+- Decisions: SW-15

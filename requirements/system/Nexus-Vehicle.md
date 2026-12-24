@@ -265,3 +265,15 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Allocated-to: Nexus-Physical-02
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-R010, Nexus-Physical-02-R011
+
+### Nexus-Vehicle-R024
+
+**Statement.** The vehicle shall show continuously on the diagnostic port the signals that the on-board programs exchange.
+
+- Need: T2.3
+- Function: Nexus-Logical-401-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-04, Nexus-Physical-01, Nexus-Physical-02
+- Phase: 1
+- Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R019, Nexus-Physical-01-R020, Nexus-Physical-01-R021, Nexus-Physical-02-R014, Nexus-Physical-02-R015, Nexus-Physical-02-R016
+- Decisions: SW-15

@@ -2,7 +2,7 @@
 
 Software element, level 2, handed over: the repository in the [configuration table](../../system/Nexus-Enabling.md) derives its own software requirements from these and cites their IDs. Written to [../system/method.md](../../../system/method.md) and [rules.md](../../rules.md).
 
-- **Purpose and boundary.** The minimal Zephyr application the bootloader loads: LED pattern, Cyphal heartbeat, shows what it hears.
+- **Purpose and boundary.** The minimal Zephyr application the bootloader loads: LED pattern, Cyphal heartbeat, shows what it hears, answers the test messages (SW-15).
 - **Interfaces.** Started by the bootloader [01-04](Nexus-Physical-01-04.md); the bus through CAN1; the CAN matrix by a pinned tag; the user LED of the MCU board [01-01](Nexus-Physical-01-01.md) and the LED stick [01-07](Nexus-Physical-01-07.md) through PC12.
 - **Allocated functions.** 401 F1, 503 F4, 504 F1.
 - **Modes.** Running.
@@ -102,3 +102,75 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.1
 - Realised-by: SW
 - Decisions: SW-13
+
+### Nexus-Physical-01-06-R009
+
+**Statement.** When a test_speed_request message arrives, the application shall publish the received speed in a test_speed_echo message within the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R019
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-15
+
+### Nexus-Physical-01-06-R010
+
+**Statement.** When a test_steering_request message arrives, the application shall publish the received steering angle in a test_steering_echo message within the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R019
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-15
+
+### Nexus-Physical-01-06-R011
+
+**Statement.** The application shall publish the test_state message at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R020
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-15
+
+### Nexus-Physical-01-06-R012
+
+**Statement.** When started, the application shall set the readiness of the test_state message to STANDBY.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R020
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-15
+
+### Nexus-Physical-01-06-R013
+
+**Statement.** When a test_readiness_command message arrives, the application shall set the readiness of the test_state message to the received readiness.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R020
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-15
+
+### Nexus-Physical-01-06-R014
+
+**Statement.** When a test message of the CAN matrix arrives, the application shall keep the motor commands and the servo command unchanged.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R021
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-15
