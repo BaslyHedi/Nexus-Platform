@@ -73,13 +73,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R007
 
-**Statement.** When the node has received an image, the node shall program the image into the application region.
+**Statement.** While the node receives an image, the node shall program the image into the application region.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Vehicle-R012, Nexus-Vehicle-R013
 - Allocated-to: Nexus-Physical-01-04
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-04-R003
+- Verification: Integration Nexus-Physical-01-04-R003, Nexus-Physical-01-04-R021
 
 ### Nexus-Physical-01-R008
 
