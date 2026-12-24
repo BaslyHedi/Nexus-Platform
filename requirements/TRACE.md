@@ -111,8 +111,8 @@ Which systems hold requirements on each function, from the `Function` fields.
     - **Nexus-Physical-01-02-R003**: The carrier shall connect PB13 to the transmit input of the transceiver module.
     - **Nexus-Physical-01-02-R004**: The carrier shall carry no CAN termination resistor.
     - **Nexus-Physical-01-03-R001**: The transceiver module shall translate between the CAN bus and the 3.3 V logic of the STM…
-    - **Nexus-Physical-01-04-R001**: The bootloader shall operate CAN1 at the bit rate of the CAN matrix.
-    - **Nexus-Physical-01-06-R001**: The application shall operate CAN1 at the bit rate of the CAN matrix.
+    - **Nexus-Physical-01-04-R001**: The bootloader shall operate FDCAN2 at the bit rate of the CAN matrix.
+    - **Nexus-Physical-01-06-R001**: The application shall operate FDCAN2 at the bit rate of the CAN matrix.
   - **Nexus-Physical-01-R003**: The node shall terminate the bus at the RT-Node end.
     - **Nexus-Physical-01-03-R002**: The transceiver module shall terminate the bus with the 120 Ω resistor of the module.
   - **Nexus-Physical-01-R004**: The node shall publish a heartbeat at the rate set in the CAN matrix.

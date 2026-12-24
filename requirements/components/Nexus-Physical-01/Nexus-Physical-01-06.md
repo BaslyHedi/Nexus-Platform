@@ -3,7 +3,7 @@
 Software element, level 2, handed over: the repository in the [configuration table](../../system/Nexus-Enabling.md) derives its own software requirements from these and cites their IDs. Written to [../system/method.md](../../../system/method.md) and [rules.md](../../rules.md).
 
 - **Purpose and boundary.** The minimal Zephyr application the bootloader loads: LED pattern, Cyphal heartbeat, shows what it hears, answers the test messages (SW-15).
-- **Interfaces.** Started by the bootloader [01-04](Nexus-Physical-01-04.md); the bus through CAN1; the CAN matrix by a pinned tag; the user LED of the MCU board [01-01](Nexus-Physical-01-01.md) and the LED stick [01-07](Nexus-Physical-01-07.md) through PC12.
+- **Interfaces.** Started by the bootloader [01-04](Nexus-Physical-01-04.md); the bus through FDCAN2; the CAN matrix by a pinned tag; the user LED of the MCU board [01-01](Nexus-Physical-01-01.md) and the LED stick [01-07](Nexus-Physical-01-07.md) through PC12.
 - **Allocated functions.** 401 F1, 503 F4, 504 F1.
 - **Modes.** Running.
 
@@ -11,7 +11,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-06-R001
 
-**Statement.** The application shall operate CAN1 at the bit rate of the CAN matrix.
+**Statement.** The application shall operate FDCAN2 at the bit rate of the CAN matrix.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Physical-01-R002
