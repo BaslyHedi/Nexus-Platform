@@ -1056,17 +1056,17 @@ submodule and fails when the version of the matrix is not the one pinned in the 
 **Why.**
 
 - **The tag is part of the commit**, like the other pinned code, and a clone gets it with one command.
-- **The file attached to a release cannot be downloaded without a login**, because the repository is private.
+- **The build needs no download step**: the generator and the matrix are in the clone, so it also works offline.
 
 **Rejected.**
 
-- **Downloading the header of the release**, for that reason.
+- **Downloading the header of the release** (SW-14). It adds a network access and a checksum to the build. It also needed a login while `Nexus-CAN-Utils` was private.
 - **A committed copy of the header.** Nothing would show that it differs from the tag.
 
 **Consequences.**
 
 - The build needs Python with PyYAML.
-- **`Nexus-STM32-FBL` is public and `Nexus-CAN-Utils` is private**: nobody else can build the bootloader until the second one is public too.
+- **`Nexus-CAN-Utils` is public**, since 2026-12-24, so that anyone can build the public `Nexus-STM32-FBL`.
 - The application is a west workspace. It can pin the same tag in its manifest instead of a submodule.
 
 ---
