@@ -21,6 +21,9 @@ generates two views that must stay in step with the files:
 ```bash
 python3 tools/check-requirements.py            # fails on any problem, and when a generated view is stale
 python3 tools/check-requirements.py --write    # regenerates TRACE.md and renders/traceability.html
+
+# also checks the software requirements of the clones named, and prints what is derived from each requirement
+python3 tools/check-requirements.py --downstream Nexus-STM32-FBL=<path> Nexus-STM32-App=<path>
 ```
 
 ## The files
@@ -87,10 +90,46 @@ one block per requirement:
 | **Realised-by** | `HW`, `SW` or `SYS` (a procedure), several allowed. Required where nothing is derived below; absent elsewhere | |
 | **Decisions** | Optional; the `HW-`, `MEC-`, `SYS-` or `SW-` entries that shaped it | |
 
+## Software requirements, in their repository
+
+The software requirements derived from a software element are not here. They are in `docs/requirements.md` of the repository
+that implements the element ([SYS-04](../decisions/SYS-System-Decisions.md)). This section owns their format; the
+repositories link to it. They follow the same writing rules, [section 6](rules.md#6-software-requirements) included.
+
+The file opens with a short introduction naming its elements, then has one block per software requirement, for all the
+elements of the repository together:
+
+```markdown
+### APP-SWR-001
+
+**Statement.** While the application runs, the LED pattern shall ...
+
+- Derived-from: Nexus-Physical-01-06-R005
+- Allocated-to: app/src/pattern.hpp
+- Design: docs/led-pattern.md
+- Verification: Test T1.3
+```
+
+| Field | Rule |
+|---|---|
+| **ID** | `<prefix>-SWR-nnn`, the prefix from the configuration table in [Nexus-Enabling](system/Nexus-Enabling.md); numbers never reused |
+| **Statement** | One sentence in an EARS pattern, on one line |
+| **Derived-from** | One or more requirements of the elements the repository implements. The only place the link is written |
+| **Allocated-to** | The files or folders of the repository that realise it, as paths from its root; `-` until the design says |
+| **Verification** | `Test` and a path in the repository or a phase test (`T1.3`), or `Inspection`, `Analysis` or `Demo` and the reference |
+| **Design** | Optional; the design notes, as paths from the root of the repository |
+| **Decisions** | Optional; the Nexus-Platform decisions that shaped it |
+
+*Function*, *Phase* and *Realised-by* are not used: the parent carries the first two, and the last is always software.
+
+`--downstream` fails on a broken link, format or rule. It only warns about a path in `Allocated-to` or `Verification` that
+is not there yet, since a requirement may be written before its code and its test. It lists each element requirement with
+what is derived from it, or as not derived.
+
 ## Open points
 
 Recorded on 2026-10-11 after the Phase 1 requirements were written. Each group is a topic for its own session. The open
-questions of the method itself (status, baselines, change impact, downstream trace) are in
+questions of the method itself (status, baselines, change impact) are in
 [`../system/method.md`](../system/method.md#open-questions-of-the-method).
 
 **1. Missing requirements on the STM32 update path.** T1.1 runs the update while the application runs, and nothing says:
