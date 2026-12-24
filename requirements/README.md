@@ -2,7 +2,7 @@
 
 The requirements of NEXUS, written to the method in [`../system/method.md`](../system/method.md) and the rules in
 [rules.md](rules.md), with the terms of [glossary.md](glossary.md): **one file per system-of-interest or system element**, named
-by its ID. Phase 1 is written in full: 161 requirements in 22 files: 39 system, 57 subsystem, 65 component. Each
+by its ID. Phase 1 is written in full: 166 requirements in 22 files: 39 system, 57 subsystem, 70 component. Each
 statement is in an EARS pattern.
 
 **Checked and traced by one tool**, [`../tools/check-requirements.py`](../tools/check-requirements.py). It checks the format,
@@ -132,8 +132,7 @@ Recorded on 2026-10-11 after the Phase 1 requirements were written. Each group i
 questions of the method itself (status, baselines, change impact) are in
 [`../system/method.md`](../system/method.md#open-questions-of-the-method).
 
-**1. Missing requirements on the STM32 update path.** T1.1 runs the update while the application runs, and nothing says:
-- how the application hands over to the bootloader when a software-update request arrives;
+**1. Missing requirements on the STM32 update path.** Nothing says:
 - what the bootloader does at power-up: start a valid application, or stay;
 - how a valid image is recognised (header, CRC, version), beyond "the CRC matches".
 

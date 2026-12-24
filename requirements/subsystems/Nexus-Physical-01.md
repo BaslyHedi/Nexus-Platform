@@ -47,9 +47,9 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
-- Allocated-to: Nexus-Physical-01-06
+- Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-06-R002
+- Verification: Integration Nexus-Physical-01-04-R014, Nexus-Physical-01-04-R015, Nexus-Physical-01-05-R006, Nexus-Physical-01-06-R002
 
 ### Nexus-Physical-01-R005
 
@@ -67,9 +67,9 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Vehicle-R012, Nexus-Vehicle-R013
-- Allocated-to: Nexus-Physical-01-04
+- Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-06
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-04-R002
+- Verification: Integration Nexus-Physical-01-04-R002, Nexus-Physical-01-04-R013, Nexus-Physical-01-06-R007
 
 ### Nexus-Physical-01-R007
 

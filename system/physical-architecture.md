@@ -28,7 +28,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-102-F03` Expose controls & service access | Rear fascia | 06 |
 | `Nexus-Logical-201-F01` Produce drive torque, rear wheels | Fitted and supplied, not driven | 07; 01 (01-01, 01-02) provides the command interface |
 | `Nexus-Logical-202-F01` Set front wheel angle | Fitted and supplied, not driven | 08; 01 (01-01, 01-02) provides the command interface |
-| `Nexus-Logical-401-F01` Exchange signals between nodes | Cyphal heartbeat and update transfer at 500 kbit/s | 04; 01 (01-01 to 01-04, 01-06); 02 (02-01, 02-03, 02-04) |
+| `Nexus-Logical-401-F01` Exchange signals between nodes | Cyphal heartbeat and update transfer at 500 kbit/s | 04; 01 (01-01 to 01-06); 02 (02-01, 02-03, 02-04) |
 | `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage | 02 (02-01, 02-02, 02-03) |
 | `Nexus-Logical-501-F02` Emergency stop & safe stop | SW1 cuts the drive | 05, 06 |
 | `Nexus-Logical-503-F03` Log & replay bus and sensor data | `candump` on board | 02 (02-03) |

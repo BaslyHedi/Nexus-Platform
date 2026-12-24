@@ -4,7 +4,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 - **Purpose and boundary.** The resident flash bootloader: bare-metal and small by design ([phases.md](../../../system/phases.md)), unsigned and unencrypted in Phase 1.
 - **Interfaces.** The bus through CAN1; the application [01-06](Nexus-Physical-01-06.md) and the FBL-Updater [01-05](Nexus-Physical-01-05.md) through the memory map; the CAN matrix by a pinned tag; the user LED of the MCU board [01-01](Nexus-Physical-01-01.md) and the LED stick [01-07](Nexus-Physical-01-07.md) through PC12.
-- **Allocated functions.** 503 F4, 504 F1 to F3.
+- **Allocated functions.** 401 F1, 503 F4, 504 F1 to F3.
 - **Modes.** Idle; receiving.
 
 ## Requirements
@@ -143,3 +143,39 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 1
 - Verification: Test T1.1
 - Realised-by: SW
+
+### Nexus-Physical-01-04-R013
+
+**Statement.** When the application hands over a software-update request, the bootloader shall pull the image from the host that sent the request by Cyphal file transfer.
+
+- Function: Nexus-Logical-504-F01
+- Derived-from: Nexus-Physical-01-R006
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-01, SW-10
+
+### Nexus-Physical-01-04-R014
+
+**Statement.** While running, the bootloader shall publish a Cyphal heartbeat at the rate set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R004
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-01
+
+### Nexus-Physical-01-04-R015
+
+**Statement.** While running, the bootloader shall report the software-update mode in the heartbeat.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Physical-01-R004
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-01

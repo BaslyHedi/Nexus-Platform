@@ -77,3 +77,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 1
 - Verification: Test T1.1
 - Realised-by: SW
+
+### Nexus-Physical-01-06-R007
+
+**Statement.** When a software-update request arrives, the application shall hand the request over to the bootloader.
+
+- Function: Nexus-Logical-504-F01
+- Derived-from: Nexus-Physical-01-R006
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-01, SW-10
