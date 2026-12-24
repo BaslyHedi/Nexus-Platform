@@ -19,9 +19,10 @@ Format, and how to add one: [README](README.md).
 | **SW-11** | The FBL still runs from the SRAM; the H533 vector table is 596 bytes, so the version record moves to 0x400 |
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
 | **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
+| **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
-*Decided in Phase 1*: the CAN matrix and its tooling, the Zephyr board port, the
+*Decided in Phase 1*: the bus timing beyond the bit rate, the Zephyr board port, the
 repository and CI template, and how the STM32 reports a fault to the i.MX 91. Related hardware constraints are
 [HW-10](HW-Electrical-Decisions.md) (I²C pins) and [SYS-01](SYS-System-Decisions.md) (over-discharge protection).
 
@@ -764,3 +765,56 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 - The software type of the FBL-Updater in its record. SW-08 has `FBL` and `APP` only.
 - The size the two services add to the FBL.
 - That `yakut` reads and lists the registers, on the bench.
+
+---
+
+## SW-14 · The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node
+
+**Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-CAN-Utils`. A Python
+generator in the same repository checks it and produces the two forms that are read:
+
+- **A C header**, for the STM32 programs and the Linux programs. It is not committed: the CI generates it and attaches it to
+  the release of each tag.
+- **A Markdown table**, `docs/can-matrix.md`, committed. The CI fails when it differs from the YAML file.
+
+The values live in the YAML file only. The choices behind them:
+
+- **Node IDs are fixed in the matrix.** The STM32 node has **one ID, shared by the bootloader, the FBL-Updater and the
+  application**. The FRDM has its own. The flashing client and `yakut` have one each of the two IDs, 126 and 127, that the
+  standard reserves for diagnostic tools.
+- **The heartbeat period is the longest that the standard allows**, 1 s.
+- **Phase 1 scope:** flashing, heartbeat and version, with standard Cyphal types only. The application messages are Phase 2
+  (SW-01).
+
+**Why.**
+
+- **Each consumer reads the same numbers.** The matrix is shared by two computers, a bench PC and several languages, so it
+  needs a source that belongs to none of them.
+- **The generator is released with the matrix**, so one tag always names a matching pair. This repository holds no code.
+- **One ID for the STM32**, because its three programs are one node on the bus and never run together. The flashing client
+  follows the node through the update by that ID.
+- **A header at the release** spares the consumers Python and the generator.
+
+**Rejected.**
+
+- **The C header as the source.** It cannot be checked for a duplicate ID or a value out of range, and it suits C and C++ only.
+- **A DBC file.** It describes the signals of single frames, not Cyphal transfers and services.
+- **DSDL files for the matrix.** DSDL describes data types. It joins the matrix when NEXUS has a type of its own, and it does
+  not carry node IDs or rates.
+- **Plug-and-play node IDs**, given out by an allocator on the bus. Two nodes do not need them, and the bootloader would depend
+  on another node to start.
+
+**Consequences.**
+
+- **The hand-off record does not carry the ID of the STM32** (SW-10): the bootloader takes it from the matrix, as the
+  application does. This closes the open question of SW-06. The record still carries the ID of the requesting node.
+- The header carries the version of the matrix, so a consumer can compare it with the tag it pins and fail its build
+  (Nexus-Enabling-R011).
+- The CI of `Nexus-CAN-Utils` runs on GitHub Actions. The CI of the other repositories is not decided here.
+
+**To confirm.**
+
+- **The bit timing**: the sample point and the oscillator tolerance, from the FDCAN of the STM32 and the FlexCAN of the i.MX 91.
+  The matrix gives the bit rate only.
+- How each consumer takes the header of a tag. It is decided in the repository of the consumer.
+- The release step of the CI, which first runs on the first tag.

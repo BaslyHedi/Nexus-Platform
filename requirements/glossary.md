@@ -35,7 +35,7 @@ A term in a requirement means exactly what this file says.
 | **Application region** | The part of the STM32 flash that holds the application, fixed by the memory map of the STM32 node |
 | **Bootloader**, **FBL** | The flash bootloader of the STM32 node, software element `Nexus-Physical-01-04` |
 | **Bootloader region** | The part of the STM32 flash that holds the bootloader, fixed by the same memory map |
-| **CAN matrix** | The definition of the bus: bit rate, node IDs, Cyphal subjects and services, and rates. Released by tag in `Nexus-CAN-Utils` |
+| **CAN matrix** | The definition of the bus: bit rate, node IDs, Cyphal subjects and services, and rates. Released by tag in `Nexus-CAN-Utils` (SW-14) |
 | **Configuration table** | The table in `Nexus-Enabling.md` that names the repository and build target implementing each software element |
 | **Drive branch** | The circuit SW1 switches: the motor driver and the steering UBEC (HW-08, HW-14) |
 | **FBL-Updater** | Software element `Nexus-Physical-01-05`: an image whose only job is to rewrite the bootloader region. Built from the same repository as the bootloader |

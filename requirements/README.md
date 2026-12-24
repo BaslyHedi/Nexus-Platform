@@ -139,7 +139,7 @@ questions of the method itself (status, baselines, change impact) are in
 These are the FBL entry rules and the valid-app rule that [phases.md](../system/phases.md) leaves to Phase 1.
 
 **2. Values cited but not yet fixed**, each waiting for its decision:
-- heartbeat rate, Cyphal node IDs, subjects and services: the CAN matrix (deliverable 1.2), checked against the Cyphal specification (SW-01 "to confirm");
+- the bit timing of the bus beyond the bit rate: the CAN matrix (deliverable 1.2, SW-14 "to confirm"). The heartbeat rate, node IDs, subjects and services are written there since 2026-12-24, not released yet;
 - the memory map and the LED patterns: the bootloader and application repositories;
 - flashing-client language, CI service, repository template, how a consumer pins a tag: `SW-nn` entries;
 - the repository names of the heartbeat program and the test applications.
