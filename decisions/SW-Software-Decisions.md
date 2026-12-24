@@ -20,7 +20,7 @@ Format, and how to add one: [README](README.md).
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
 | **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
 | **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
-| **SW-15** | The nodes are the RT-Node, the Linux-Node and the Tester; Cyphal test messages between the first two join Phase 1 |
+| **SW-15** | The nodes are the RT-Node, the Linux-Node, the Linux-Flasher and the Tester; Cyphal test messages between the first two join Phase 1 |
 | **SW-16** | The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
@@ -782,8 +782,8 @@ generator in the same repository checks it and produces the two forms that are r
 The values live in the YAML file only. The choices behind them:
 
 - **Node IDs are fixed in the matrix.** The STM32 node has **one ID, shared by the bootloader, the FBL-Updater and the
-  application**. The FRDM has two, one for each of its programs that is a node (SW-15). The PC tools share one, from the two that the standard reserves for diagnostic tools
-  (126 and 127), so one of them uses it at a time.
+  application**. The FRDM has two, one for each of its programs that is a node (SW-15). The PC tools
+  share one, from the two that the standard reserves for diagnostic tools (126 and 127), so one of them uses it at a time.
 - **The bit timing is in the matrix**: 16 time quanta, sample point 87.5 %, jump width 2. Both controllers reach it with a
   whole prescaler, from 24 MHz on the STM32 and 40 MHz on the i.MX 91.
 - **Each node has a name**, reported in its node info: `nexus.` and the node. The standard advises a reversed Internet domain, which
@@ -828,12 +828,12 @@ The values live in the YAML file only. The choices behind them:
 
 ---
 
-## SW-15 · The nodes are the RT-Node, the Linux-Node and the Tester; Cyphal test messages between the first two join Phase 1
+## SW-15 · The nodes are the RT-Node, the Linux-Node, the Linux-Flasher and the Tester; Cyphal test messages between the first two join Phase 1
 
-**Decision (2026-12-24).** The bus has these nodes: the **RT-Node** (the STM32), the **Linux-Node** (the FRDM) and the **Tester**
-(the PC). [The glossary](../requirements/glossary.md) is the one place that defines them, and the CAN matrix gives each its node ID (SW-14).
+**Decision (2026-12-24).** The bus has these nodes: the **RT-Node** (the STM32), the **Linux-Node** (the FRDM), the **Linux-Flasher**
+(the flashing client on the FRDM) and the **Tester** (the PC). [The glossary](../requirements/glossary.md) is the one place that defines them, and the CAN matrix gives each its node ID (SW-14).
 The names use "node", the word of the Cyphal standard for whatever has a node ID. The Linux-Node drives the
-RT-Node. The Tester flashes the RT-Node now, and the Linux-Node does later.
+RT-Node. The Tester flashes the RT-Node now, and the Linux-Flasher does later.
 
 **Six test messages** between the RT-Node and the Linux-Node are added to the matrix for Phase 1. The Linux-Node sends a readiness command, a speed and a
 steering angle. The RT-Node sends back its state and the speed and the angle that it received. **The RT-Node moves nothing on them**,
@@ -849,7 +849,6 @@ There it is a node of its own, the **Linux-Flasher**, with its own node ID besid
 - **Cyphal has the types already.** The speed and the angle are standard SI types (`uavcan.si.unit`). The readiness and the state are
   the types of UDRAL (`reg.udral`), the public set of the Cyphal project for drives. Each fits in one CAN frame.
 - **The direction is the one of the vehicle**: the Linux-Node asks, the RT-Node acts and reports.
-
 - **One node ID is one program.** Two programs with one ID would publish two heartbeats that contradict each other and count their
   transfers separately, so that a receiver drops valid messages as duplicates.
 
