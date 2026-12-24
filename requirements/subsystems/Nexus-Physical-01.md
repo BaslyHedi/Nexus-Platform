@@ -1,4 +1,4 @@
-# Nexus-Physical-01 - RT-ECU: real-time control
+# Nexus-Physical-01 - RT-Node: real-time control
 
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
@@ -32,7 +32,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R003
 
-**Statement.** The node shall terminate the bus at the RT-ECU end.
+**Statement.** The node shall terminate the bus at the RT-Node end.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -53,7 +53,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R005
 
-**Statement.** When the node receives a heartbeat from the Linux-ECU, the node shall indicate the reception on an LED.
+**Statement.** When the node receives a heartbeat from the Linux-Node, the node shall indicate the reception on an LED.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -198,7 +198,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R019
 
-**Statement.** When the node receives a speed or steering test request, the node shall send the received value back to the Linux-ECU.
+**Statement.** When the node receives a speed or steering test request, the node shall send the received value back to the Linux-Node.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R024

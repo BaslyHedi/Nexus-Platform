@@ -1,4 +1,4 @@
-# Nexus-Physical-02 - Linux-ECU: high-level compute
+# Nexus-Physical-02 - Linux-Node: high-level compute
 
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
@@ -33,7 +33,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R003
 
-**Statement.** The node shall terminate the bus at the Linux-ECU end.
+**Statement.** The node shall terminate the bus at the Linux-Node end.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -54,7 +54,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R005
 
-**Statement.** When the node receives a heartbeat from the RT-ECU, the node shall log the heartbeat.
+**Statement.** When the node receives a heartbeat from the RT-Node, the node shall log the heartbeat.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -64,7 +64,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R006
 
-**Statement.** When the bootloader of the RT-ECU requests an image, the node shall serve the image.
+**Statement.** When the bootloader of the RT-Node requests an image, the node shall serve the image.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Vehicle-R013
@@ -135,7 +135,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R013
 
-**Statement.** When an update is started on the console, the node shall send a software-update request to the RT-ECU.
+**Statement.** When an update is started on the console, the node shall send a software-update request to the RT-Node.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Vehicle-R013
@@ -157,7 +157,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R015
 
-**Statement.** The node shall check each value that the RT-ECU sends back against the value sent.
+**Statement.** The node shall check each value that the RT-Node sends back against the value sent.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R024
@@ -168,7 +168,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R016
 
-**Statement.** When the node receives the test state from the RT-ECU, the node shall log the test state.
+**Statement.** When the node receives the test state from the RT-Node, the node shall log the test state.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R024

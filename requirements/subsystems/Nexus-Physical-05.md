@@ -11,7 +11,7 @@ System element, level 1. Realised in hardware; the recursion stops here. Written
 
 ### Nexus-Physical-05-R001
 
-**Statement.** The element shall supply 5 V to the RT-ECU and to the Linux-ECU from one converter, split on board C.
+**Statement.** The element shall supply 5 V to the RT-Node and to the Linux-Node from one converter, split on board C.
 
 - Function: Nexus-Logical-101-F05
 - Derived-from: Nexus-Vehicle-R001

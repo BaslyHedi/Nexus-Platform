@@ -20,7 +20,7 @@ Format, and how to add one: [README](README.md).
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
 | **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
 | **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
-| **SW-15** | The nodes are the RT-ECU, the Linux-ECU and the Tester; Cyphal test messages between the two ECUs join Phase 1 |
+| **SW-15** | The nodes are the RT-Node, the Linux-Node and the Tester; Cyphal test messages between the first two join Phase 1 |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -824,18 +824,18 @@ The values live in the YAML file only. The choices behind them:
 
 ---
 
-## SW-15 · The nodes are the RT-ECU, the Linux-ECU and the Tester; Cyphal test messages between the two ECUs join Phase 1
+## SW-15 · The nodes are the RT-Node, the Linux-Node and the Tester; Cyphal test messages between the first two join Phase 1
 
-**Decision (2026-12-24).** Three nodes are on the bus: the **RT-ECU** (the STM32), the **Linux-ECU** (the FRDM) and the **Tester**
+**Decision (2026-12-24).** Three nodes are on the bus: the **RT-Node** (the STM32), the **Linux-Node** (the FRDM) and the **Tester**
 (the PC). [The glossary](../requirements/glossary.md) is the one place that defines them, and the CAN matrix gives each its node ID (SW-14).
-"Node" stays the general term for whatever has a node ID: the Tester is a node and not an ECU. The Linux-ECU drives the
-RT-ECU. The Tester flashes the RT-ECU now, and the Linux-ECU does later.
+The names use "node", the word of the Cyphal standard for whatever has a node ID. The Linux-Node drives the
+RT-Node. The Tester flashes the RT-Node now, and the Linux-Node does later.
 
-**Six test messages** between the ECUs are added to the matrix for Phase 1. The Linux-ECU sends a readiness command, a speed and a
-steering angle. The RT-ECU sends back its state and the speed and the angle that it received. **The RT-ECU moves nothing on them**,
+**Six test messages** between the RT-Node and the Linux-Node are added to the matrix for Phase 1. The Linux-Node sends a readiness command, a speed and a
+steering angle. The RT-Node sends back its state and the speed and the angle that it received. **The RT-Node moves nothing on them**,
 and their names start with `test_`.
 
-**The Cyphal code of the flashing client is written once**, for Linux, and moves from the Tester to the Linux-ECU unchanged.
+**The Cyphal code of the flashing client is written once**, for Linux, and moves from the Tester to the Linux-Node unchanged.
 
 **Why.**
 
@@ -843,7 +843,7 @@ and their names start with `test_`.
   long the round trip takes.
 - **Cyphal has the types already.** The speed and the angle are standard SI types (`uavcan.si.unit`). The readiness and the state are
   the types of UDRAL (`reg.udral`), the public set of the Cyphal project for drives. Each fits in one CAN frame.
-- **The direction is the one of the vehicle**: the Linux-ECU asks, the RT-ECU acts and reports.
+- **The direction is the one of the vehicle**: the Linux-Node asks, the RT-Node acts and reports.
 
 **Rejected.**
 
@@ -865,4 +865,4 @@ and their names start with `test_`.
 **To confirm.**
 
 - The two `reg.udral` types have version 0.1, which may still change. The matrix names the commit they come from.
-- How the flashing client and the heartbeat program share the one node ID of the Linux-ECU, once both run there.
+- How the flashing client and the heartbeat program share the one node ID of the Linux-Node, once both run there.

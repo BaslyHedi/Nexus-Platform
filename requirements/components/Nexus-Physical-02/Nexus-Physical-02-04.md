@@ -2,7 +2,7 @@
 
 Software element, level 2, handed over: the repository in the [configuration table](../../system/Nexus-Enabling.md) derives its own software requirements from these and cites their IDs. Written to [../system/method.md](../../../system/method.md) and [rules.md](../../rules.md).
 
-- **Purpose and boundary.** The Linux program that publishes the Linux-ECU's heartbeat and logs the RT-ECU's. It also sends the test messages and checks the echoes (SW-15).
+- **Purpose and boundary.** The Linux program that publishes the Linux-Node's heartbeat and logs the RT-Node's. It also sends the test messages and checks the echoes (SW-15).
 - **Interfaces.** The bus through SocketCAN; the CAN matrix by a pinned tag.
 - **Allocated functions.** 401 F1, 503 F4.
 - **Modes.** Running.
@@ -23,7 +23,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-04-R002
 
-**Statement.** When the heartbeat program receives a heartbeat from the RT-ECU, the heartbeat program shall log the heartbeat.
+**Statement.** When the heartbeat program receives a heartbeat from the RT-Node, the heartbeat program shall log the heartbeat.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Physical-02-R005
