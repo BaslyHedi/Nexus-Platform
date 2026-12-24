@@ -138,7 +138,7 @@ valid image is recognised. Both are decided since 2026-12-24 (SW-17, SW-18) and 
 
 **2. Values cited but not yet fixed**, each waiting for its decision:
 - the bit timing, heartbeat rate, node IDs, subjects and services: written in the CAN matrix since 2026-12-24 (deliverable 1.2, SW-14), released as `v0.1.0`. The bit timing is confirmed between the STM32 and the USB adapter (2026-12-24, SW-19);
-- the memory map and the LED patterns: the bootloader and application repositories;
+- the LED patterns: the bootloader and application repositories. The memory map is written in `Nexus-Common` (SW-12, SW-22);
 - flashing-client language, CI service, repository template: `SW-nn` entries;
 - the repository names of the heartbeat program and the test applications.
 

@@ -164,7 +164,7 @@ Which systems hold requirements on each function, from the `Function` fields.
     - **Nexus-Physical-01-04-R005**: When the CRC of the programmed image matches, the bootloader shall jump to the applicatio…
     - **Nexus-Physical-01-06-R004**: The application shall be linked for the application region of the memory map of the node.
   - **Nexus-Physical-02-R006**: When the bootloader of the RT-Node requests an image, the node shall serve the image.
-    - **Nexus-Physical-02-03-R006**: The Linux image shall include the flashing client of a tagged Nexus-CAN-Utils release.
+    - **Nexus-Physical-02-03-R006**: The Linux image shall include the flashing client of a tagged Nexus-Common release.
     - **Nexus-Physical-02-05-R001**: When a node requests an image, the flashing client shall serve the image as a Cyphal file…
     - **Nexus-Physical-02-05-R002**: The flashing client shall run on Linux.
     - **Nexus-Physical-02-05-R003**: The flashing client shall log each download with the image version and the result.

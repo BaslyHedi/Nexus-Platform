@@ -24,9 +24,10 @@ when the repository gets its `docs/requirements.md`, `-` until then.
 | [Nexus-Physical-01-06](../components/Nexus-Physical-01/Nexus-Physical-01-06.md) Application | `Nexus-STM32-App` | the application | `APP` |
 | [Nexus-Physical-02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md) Linux image | `Nexus-IMX91S-Yocto` | the image | - |
 | [Nexus-Physical-02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md) Heartbeat program | its own repository, named when created | the program | - |
-| [Nexus-Physical-02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md) Flashing client | `Nexus-CAN-Utils` | the flashing client | `CAN` |
+| [Nexus-Physical-02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md) Flashing client | `Nexus-Common` | the flashing client | `CAN` |
 | [Nexus-Physical-02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md) Test applications | one repository each, named when created | one program each | - |
-| The CAN matrix, an interface definition and not an element | `Nexus-CAN-Utils` | the matrix release and its generated bindings | - |
+| The CAN matrix, an interface definition and not an element | `Nexus-Common` | the matrix release and its generated bindings | - |
+| The Cyphal stack and the STM32 contract, shared parts and not elements (SW-22) | `Nexus-Common` | header-only, no target of their own | - |
 
 ## Requirements
 
@@ -113,7 +114,7 @@ when the repository gets its `docs/requirements.md`, `-` until then.
 
 ### Nexus-Enabling-R010
 
-**Statement.** Each consumer of the CAN matrix shall build against a pinned Nexus-CAN-Utils tag.
+**Statement.** Each consumer of the CAN matrix shall build against a pinned Nexus-Common tag.
 
 - Need: Deliverable 1.2
 - Phase: 1

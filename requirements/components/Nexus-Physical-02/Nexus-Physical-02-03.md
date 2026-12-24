@@ -66,7 +66,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-03-R006
 
-**Statement.** The Linux image shall include the flashing client of a tagged Nexus-CAN-Utils release.
+**Statement.** The Linux image shall include the flashing client of a tagged Nexus-Common release.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Physical-02-R006
