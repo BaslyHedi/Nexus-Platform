@@ -19,14 +19,16 @@ Format, and how to add one: [README](README.md).
 | **SW-11** | The FBL still runs from the SRAM; the H533 vector table is 596 bytes, so the version record moves to 0x400 |
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
 | **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
-| **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
+| **SW-14** | The CAN matrix is one YAML file in `Nexus-Common`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
 | **SW-15** | The nodes are the RT-Node, the Linux-Node, the Linux-Flasher and the Tester; Cyphal test messages between the first two join Phase 1 |
 | **SW-16** | The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat |
 | **SW-17** | An image carries its length and its CRC-32 in its version record; the bootloader starts an image only when both match |
 | **SW-18** | At reset the bootloader updates on a handed-over request, else starts a valid application, else stays; an update ends with a reset |
 | **SW-19** | The bootloader clocks its CAN from the 24 MHz crystal, keeps the core on the internal oscillator and polls the bus |
-| **SW-20** | The STM32 repositories take `Nexus-CAN-Utils` as a git submodule at a tag, and generate the header in their build |
+| **SW-20** | The STM32 repositories take `Nexus-Common` as a git submodule at a tag, and generate the header in their build |
 | **SW-21** | The logic of the bootloader is tested on the PC with doctest, against fakes of the hardware |
+| **SW-22** | What the programs share is in one repository, `Nexus-Common`: the CAN matrix, the Cyphal stack and the STM32 contract. The application does not use the FBL's repository |
+| **SW-23** | The application is written in C++17, without exceptions, RTTI and heap |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -42,7 +44,7 @@ repository and CI template, and how the STM32 reports a fault to the i.MX 91. Re
 **Decision (2026-10-11).** The STM32 flash bootloader (FBL) receives its application image over
 **Cyphal/CAN** (OpenCyphal v1) on the 500 kbit/s classic-CAN bus. The host sends a software-update command to
 the node, and the bootloader then **pulls** the image from a file server block by block, verifies it and jumps
-to it. The FBL stays **bare-metal and small**. The host side is a file server in `Nexus-CAN-Utils`, which must
+to it. The FBL stays **bare-metal and small**. The host side is a file server in `Nexus-Common`, which must
 run on Linux so it works from the PC adapter now and from the i.MX 91 later.
 
 **Why.**
@@ -70,7 +72,7 @@ run on Linux so it works from the PC adapter now and from the i.MX 91 later.
 
 **Consequences.**
 
-- `Nexus-CAN-Utils` ships a **Cyphal file server** as the flashing client, and the Linux side needs a Cyphal stack
+- `Nexus-Common` ships a **Cyphal file server** as the flashing client, and the Linux side needs a Cyphal stack
   (libcanard in C, libcyphal in C++, or `pycyphal` for tooling). The language choice is still open.
 - The bootloader needs a **node ID** and a fixed set of subjects and services. Its identifiers, and any ID ranges
   the application uses, are part of the CAN matrix.
@@ -91,14 +93,14 @@ run on Linux so it works from the PC adapter now and from the i.MX 91 later.
 
 ## SW-02 · The FBL's Cyphal stack is written in-house, not taken from libcanard
 
-**Updated by SW-13** (2026-12-24): the scope also has the register services, `uavcan.register.Access` and `uavcan.register.List`.
+**Updated by SW-13** (2026-12-24): the scope also has the register services, `uavcan.register.Access` and `uavcan.register.List`. **Updated by SW-22** (2026-12-25): the stack has moved to `Nexus-Common`, and the application uses it too.
 
 **Decision (2026-10-11).** The FBL carries its own implementation of Cyphal/CAN: the CAN identifier layout, the
 tail byte, segmentation and reassembly of multi-frame transfers, the transfer CRC and transfer-ID handling, and the
 serialization of the standard types it uses. **The scope is what the download needs and nothing more:** publish
 `uavcan.node.Heartbeat`, serve `uavcan.node.GetInfo` and `uavcan.node.ExecuteCommand`, and act as a client of
 `uavcan.file.Read`. The stack lives in its own folder and build target inside `Nexus-STM32-FBL`, with no dependency
-on the rest of the bootloader. Whether it then moves out and is shared, with the App, `Nexus-CAN-Utils` or the
+on the rest of the bootloader. Whether it then moves out and is shared, with the App, `Nexus-Common` or the
 Linux programs, is decided once the FBL works, not now. `libcanard` and Kocherga stay as design references.
 
 **Why.**
@@ -128,7 +130,7 @@ Linux programs, is decided once the FBL works, not now. `libcanard` and Kocherga
   its own: the multi-frame and error paths need their own tests.
 - **The four standard `uavcan` types are serialized by hand.** They belong to the Cyphal specification, not to the
   NEXUS CAN matrix, so the rule that nothing hand-copies a matrix definition ([`phases.md`](../system/phases.md),
-  *Repositories*) still holds. Any NEXUS-specific type the FBL needs comes from a `Nexus-CAN-Utils` release.
+  *Repositories*) still holds. Any NEXUS-specific type the FBL needs comes from a `Nexus-Common` release.
 - **SW-01's footprint question moves to the in-house code.** The size budget is measured on this stack, with
   Kocherga's footprint still the yardstick.
 - **The Linux side's stack is still open** (SW-01). The in-house stack becomes one more candidate, which is part
@@ -684,6 +686,8 @@ for the STM32H533:
 
 ## SW-12 · The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it
 
+**Updated by SW-22** (2026-12-25): the header is now `stm32/include/nexus_stm32/memory_map.h` of `Nexus-Common`, still the only place where the values are written. The template of the linker script stays in the FBL, in `linker/`.
+
 **Decision (2026-11-15).** The addresses and sizes of the STM32 memory map (SW-09, SW-10, SW-11) are written **once**, as
 plain macros in a C header of `interface/include/nexus_fbl/` in `Nexus-STM32-FBL`. The C++ code includes the header. The
 linker script `memory_map.ld` is no longer written by hand: the build runs it through the C preprocessor
@@ -747,7 +751,7 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 - **`uavcan.register.List` 1.0 (service 385) is served too**, so a generic tool such as `yakut` finds the registers.
 - **`uavcan.node.GetInfo` follows the standard.** Its software version is the major and minor version of the application, also
   when the bootloader answers, and zeros without a valid application.
-- **The register names belong to the CAN matrix**, in `Nexus-CAN-Utils`.
+- **The register names belong to the CAN matrix**, in `Nexus-Common`.
 
 **Why.**
 
@@ -777,11 +781,11 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 
 ---
 
-## SW-14 · The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node
+## SW-14 · The CAN matrix is one YAML file in `Nexus-Common`, with a generator beside it; fixed node IDs, one for the whole STM32 node
 
-**Updated by SW-20** (2026-12-24): the STM32 repositories take the tag as a submodule and generate the header, instead of downloading it from the release.
+**Updated by SW-20** (2026-12-24): the STM32 repositories take the tag as a submodule and generate the header, instead of downloading it from the release. **Updated by SW-22** (2026-12-25): the repository, `Nexus-CAN-Utils` until then, is `Nexus-Common`; the version of the matrix is the version of the whole repository.
 
-**Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-CAN-Utils`. A Python
+**Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-Common`. A Python
 generator in the same repository checks it and produces the two forms that are read:
 
 - **A C header**, for the STM32 programs and the Linux programs. It is not committed: the CI generates it and attaches it to
@@ -827,11 +831,11 @@ The values live in the YAML file only. The choices behind them:
   (Nexus-Enabling-R011).
 - **The STM32 must clock its CAN from the 24 MHz crystal.** The bit tolerates an oscillator error of 0.485 %, and the internal
   oscillator (HSI) can be off by more than 1 % over temperature. The FBL starts the crystal before it uses the bus.
-- The CI of `Nexus-CAN-Utils` runs on GitHub Actions. The CI of the other repositories is not decided here.
+- The CI of `Nexus-Common` runs on GitHub Actions. The CI of the other repositories is not decided here.
 
 **To confirm.**
 
-- The bit timing on the bench, with the Tester on the bus. The calculation is in `docs/bus-timing.md` of `Nexus-CAN-Utils`.
+- The bit timing on the bench, with the Tester on the bus. The calculation is in `docs/bus-timing.md` of `Nexus-Common`.
 - How each consumer takes the header of a tag. It is decided in the repository of the consumer.
 
 ---
@@ -959,7 +963,7 @@ reset handler is inside the image. The bootloader applies the same rule at reset
 **To confirm.**
 
 - ~~That the Zephyr application can leave the slot free.~~ Checked on the NUCLEO-H533RE (2026-12-24): a build with the record at `0x08040400` was
-  downloaded over CAN and started. The change is described in the MVP of `Nexus-STM32-App`.
+  downloaded over CAN and started. The change is described in `docs/design.md` of `Nexus-STM32-App`.
 
 ---
 
@@ -1048,9 +1052,11 @@ through only the services addressed to the node. No interrupt is used for the bu
 
 ---
 
-## SW-20 · The STM32 repositories take `Nexus-CAN-Utils` as a git submodule at a tag, and generate the header in their build
+## SW-20 · The STM32 repositories take `Nexus-Common` as a git submodule at a tag, and generate the header in their build
 
-**Decision (2026-12-24).** `Nexus-STM32-FBL` holds `Nexus-CAN-Utils` as a git submodule at a tag. Its build runs the generator of the
+**Updated by SW-22** (2026-12-25): the submodule also brings the Cyphal stack and the STM32 contract. The application pins the same repository in its west manifest.
+
+**Decision (2026-12-24).** `Nexus-STM32-FBL` holds `Nexus-Common` as a git submodule at a tag. Its build runs the generator of the
 submodule and fails when the version of the matrix is not the one pinned in the project settings. The generated header is not committed.
 
 **Why.**
@@ -1060,13 +1066,13 @@ submodule and fails when the version of the matrix is not the one pinned in the 
 
 **Rejected.**
 
-- **Downloading the header of the release** (SW-14). It adds a network access and a checksum to the build. It also needed a login while `Nexus-CAN-Utils` was private.
+- **Downloading the header of the release** (SW-14). It adds a network access and a checksum to the build. It also needed a login while `Nexus-Common` was private.
 - **A committed copy of the header.** Nothing would show that it differs from the tag.
 
 **Consequences.**
 
 - The build needs Python with PyYAML.
-- **`Nexus-CAN-Utils` is public**, since 2026-12-24, so that anyone can build the public `Nexus-STM32-FBL`.
+- **`Nexus-Common` is public**, since 2026-12-24, so that anyone can build the public `Nexus-STM32-FBL`.
 - The application is a west workspace. It can pin the same tag in its manifest instead of a submodule.
 
 ---
@@ -1085,3 +1091,79 @@ compiler of the PC and its address and undefined-behaviour sanitizers. The flash
 
 - **GoogleTest**: a library to build, with a mocking framework that is not needed.
 - **`static_assert` only**: enough for a CRC, not for a sequence of a thousand steps.
+
+---
+
+## SW-22 · What the programs share is in one repository, `Nexus-Common`: the CAN matrix, the Cyphal stack and the STM32 contract; the application does not use the FBL's repository
+
+**Decision (2026-12-25).** `Nexus-CAN-Utils` is renamed **`Nexus-Common`** and holds each thing that two NEXUS programs share:
+
+| Folder | Holds | Came from |
+|---|---|---|
+| `matrix/`, `generator/` | the CAN matrix and its generator (SW-14) | - |
+| `cyphal/` | the in-house Cyphal stack (SW-02), header-only | `Nexus-STM32-FBL` |
+| `stm32/` | the contract between the bootloader and the application: the memory map (SW-12), the version record (SW-17), the hand-off record (SW-18), the tool that stamps an image | `Nexus-STM32-FBL` |
+
+The flashing client is written there too, as before (SW-01).
+
+- **The application never pins the FBL's repository.** Each of the two pins `Nexus-Common` at a tag, and neither has the code of the other.
+- **One version covers the whole repository.** It is the `version` of the matrix, and the build of each consumer checks it (SW-20).
+- **A change that a consumer has to follow is a breaking version**: the minor number while the major one is 0, the major number after
+  that. The bootloader and the application then move to the new tag together.
+- **The hand-off record is tested against reference records**, two records byte by byte in `Nexus-Common`. The application checks that it
+  writes them, the bootloader that it reads them.
+
+**Why.**
+
+- **The application needs the contract, not the bootloader.** It pinned a commit of the whole FBL for three headers, the stack and a script, so
+  each change of the FBL looked like a change of the application's dependencies.
+- **The second user of the stack exists.** SW-02 left the move open until the FBL works. It does (SW-19), and the application runs on the
+  same stack.
+- **The contract belongs to neither side.** In the FBL, the application could only follow it.
+
+**Rejected.**
+
+- **A repository of its own for the STM32 contract.** The scope is cleaner, but it is one more repository, tag and pin for three headers and a script.
+- **The name `Nexus-CAN-Utils` kept.** A flash map is not about CAN.
+- **A version for each part.** Two schemes of tags in one repository, and each consumer uses more than one part.
+- **The FBL still pinned for the test of the hand-off record**, which compiled the FBL's own reader. The reference records replace it.
+
+**Consequences.**
+
+- **Nothing in a build shows that the FBL and the application on a board pin different contracts.** The rule of the breaking version is what
+  prevents it. A change of the memory map or of the hand-off record also needs both images flashed.
+- A fix of the stack raises the version of the matrix, also when no identifier changed.
+- The tests of the stack run in the CI of `Nexus-Common`. The FBL has no CI yet.
+- The Linux programs get the STM32 headers with the tag and do not use them. Whether they use the stack is still open (SW-01).
+- **Only what two programs share goes there**, so that it does not become a place for everything.
+
+**To confirm.**
+
+- ~~That the move changes nothing in the programs.~~ Checked by building both before and after it (2026-12-25): the image of the FBL, in
+  both variants, and the image of the application are identical byte for byte.
+
+---
+
+## SW-23 · The application is written in C++17, without exceptions, RTTI and heap
+
+**Decision (2026-12-25).** The code of `Nexus-STM32-App` is **C++17**, as the bootloader (SW-03): no exceptions, no RTTI, no heap. It takes the
+headers of the toolchain's C++ library (`CONFIG_REQUIRES_FULL_LIBCPP`), and of these only the ones that need no run-time support, such
+as `<type_traits>` and `<cstdint>`. A Zephyr driver of our own is written in C, as Zephyr's drivers are.
+
+**Why.**
+
+- **The shared stack is C++17** (SW-02, SW-22), and the application is its user.
+- **The logic is written the same way in both programs**: the hardware is a template parameter, checked at compile time, and tested on the PC (SW-21).
+- **Zephyr supports it** as an option. Its default is C++11, which the stack does not compile with.
+
+**Rejected.**
+
+- **C**, the language of Zephyr. It would need a second Cyphal stack or a C layer over this one.
+- **Zephyr's minimal C++ library.** It has no `<type_traits>`.
+- **C++20 now.** It is the planned later step of SW-03, and the shared stack ties the two programs together.
+
+**Consequences.**
+
+- A later move to C++20 starts with `Nexus-Common`, which has to build in each consumer.
+- Unlike the bootloader, the application links the C library and Zephyr. The rule on exceptions and RTTI is held by Zephyr's configuration, the
+  one on the heap by review.

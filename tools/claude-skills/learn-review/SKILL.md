@@ -28,7 +28,7 @@ One file per language, `ladder-<language>.md` next to this file. Today: [`ladder
 2. **Build.** With the repository's own build command, from its `README.md` or `cmake/README.md` (for the FBL: `cmake --build --preset fbl 2>&1`). Group the errors by root cause: one mistake often gives five messages, and several build variants repeat it. The same error in two variants counts once.
 3. **Read the code** against:
    - the exercise or the goal of the session, when one was set;
-   - the repository's conventions: its `CLAUDE.md`, its file-header rules when it has them (fields filled in, not left from the template), and the README of the folder (for example `cyphal/` in the FBL depends on nothing else in its repository);
+   - the repository's conventions: its `CLAUDE.md`, its file-header rules when it has them (fields filled in, not left from the template), and the README of the folder (for example `cyphal/` in `Nexus-Common` depends on nothing else in its repository);
    - correctness in the language: for C++, types and integral promotion, `const`, object lifetime, what is evaluated at compile time and what is not, undefined behaviour;
    - the embedded side, where it applies: no heap, no exceptions, size, `volatile` and registers.
 4. **Write the review** in the format below.

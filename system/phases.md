@@ -49,7 +49,7 @@ criteria are met and the evidence named in it exists, and not before.
 | # | Deliverable | Done when |
 |---|---|---|
 | 1.1 | **Assembled vehicle** | Everything in [`../bom/BOM.md`](../bom/BOM.md) marked Phase 1 is fitted per [`../hardware/README.md`](../hardware/README.md); powers up from the battery with the harness checks passed; the fascia is on |
-| 1.2 | **CAN IDs for flashing** | The bus bit rate and timing (500 kbit/s, classic CAN) and the identifiers the bootloader uses (Cyphal node IDs, subjects and services for update, heartbeat and node info, and the version registers of SW-13) are written down and **tagged as a release** in `Nexus-CAN-Utils`. A few test messages between the RT-Node and the Linux-Node are part of it ([SW-15](../decisions/SW-Software-Decisions.md)). **The messages that drive are not part of Phase 1**: their layer and content are decided in Phase 2 |
+| 1.2 | **CAN IDs for flashing** | The bus bit rate and timing (500 kbit/s, classic CAN) and the identifiers the bootloader uses (Cyphal node IDs, subjects and services for update, heartbeat and node info, and the version registers of SW-13) are written down and **tagged as a release** in `Nexus-Common`. A few test messages between the RT-Node and the Linux-Node are part of it ([SW-15](../decisions/SW-Software-Decisions.md)). **The messages that drive are not part of Phase 1**: their layer and content are decided in Phase 2 |
 | 1.3 | **Bench demo** | The tests below pass |
 | 1.4 | **STM32 FBL** (flash bootloader) | A small bare-metal resident bootloader that, on request over CAN, receives an image by Cyphal file transfer, erases, writes and verifies it, then jumps to it. A broken or absent image leaves the FBL reachable. Unsigned and unencrypted: security is Phase 3 |
 | 1.5 | **STM32 app and FBL-Updater** | Two images the FBL can download: a **minimal app** (Zephyr: LED pattern, Cyphal heartbeat, shows what it hears) and an **FBL-Updater**, an image (toolchain decided when it is written) whose only job is to rewrite the FBL's own flash region, since a bootloader cannot overwrite itself while running |
@@ -106,17 +106,17 @@ Every repository below carries a short `README.md` and a `CLAUDE.md`, a CI workf
 | Repository | Owns | Produces | Consumes |
 |---|---|---|---|
 | **Nexus-Platform** (exists) | Definition: system, decisions, hardware, mechanical, BOM, phases | Decision IDs | |
-| **Nexus-STM32-FBL** | The flash bootloader: **bare-metal, small by design** (no RTOS, no HAL beyond what the CAN and flash drivers need), its memory map and its protocol implementation | `fbl.elf` | CAN-Utils release (bootloader frames) |
-| **Nexus-CAN-Utils** | **The CAN matrix** (document, ID plan, and the Cyphal data types and subject/service IDs that carry it), its **generators** (C and Linux bindings, which will keep moving), and the **Cyphal flashing client**: a file server that offers an app image to the FBL, which pulls it ([SW-01](../decisions/SW-Software-Decisions.md)). The client is Linux-portable, so it runs from the PC adapter now and from the i.MX 91 later. Capture/replay and the bench-demo runner start here too, and can be split out if they grow | **Tagged releases** `vMAJOR.MINOR.PATCH`; the flasher binary | Decision IDs |
-| **Nexus-STM32-App** | The Zephyr application the FBL loads (west workspace, own board definition for the carrier) | `app.bin` | CAN-Utils release, the FBL's memory map |
+| **Nexus-STM32-FBL** | The flash bootloader: **bare-metal, small by design** (no RTOS, no HAL beyond what the CAN and flash drivers need) and its update sequence | `fbl.elf` | Nexus-Common release |
+| **Nexus-Common** (`Nexus-CAN-Utils` until SW-22) | What the programs share. **The CAN matrix** (document, ID plan, and the Cyphal data types and subject/service IDs that carry it), its **generators** (C and Linux bindings, which will keep moving), the **in-house Cyphal stack** (SW-02), the **STM32 contract** between the bootloader and the application (memory map, version record, hand-off record), and the **Cyphal flashing client**: a file server that offers an app image to the FBL, which pulls it ([SW-01](../decisions/SW-Software-Decisions.md)). The client is Linux-portable, so it runs from the PC adapter now and from the i.MX 91 later. Capture/replay and the bench-demo runner start here too, and can be split out if they grow | **Tagged releases** `vMAJOR.MINOR.PATCH`; the flasher binary | Decision IDs |
+| **Nexus-STM32-App** | The Zephyr application the FBL loads (west workspace, own board definition for the carrier) | `app.bin` | Nexus-Common release, and nothing from the FBL's repository (SW-22) |
 | **Nexus-IMX91S-Yocto** | The Yocto layer `meta-nexus`, the build manifest, the image recipe, kernel and device-tree changes | Bootable image | NXP BSP, apps by tag |
-| **One repository per Linux app** (`Nexus-<AppName>`, names as they are made) | One program each, with **its own CI, versioning and releases** (C++ first, Rust where it earns its place). Phase 1 has two throwaway name-printing apps and the heartbeat program (T2.1, T2.3) | A release artifact per tag | CAN-Utils release, where it speaks CAN |
+| **One repository per Linux app** (`Nexus-<AppName>`, names as they are made) | One program each, with **its own CI, versioning and releases** (C++ first, Rust where it earns its place). Phase 1 has two throwaway name-printing apps and the heartbeat program (T2.1, T2.3) | A release artifact per tag | Nexus-Common release, where it speaks CAN |
 
 Three relationships carry the whole structure:
 
 - **Matrix to everyone.** The matrix is one shared artifact with its own repository, because the interface it
   generates will keep changing. Nothing hand-copies a message definition: the STM32 App, the FBL and the Linux
-  programs each **pin a CAN-Utils tag** and build against what it generates. A matrix change that breaks a consumer
+  programs each **pin a Nexus-Common tag** and build against what it generates. A matrix change that breaks a consumer
   shows in the consumer's CI.
 - **Open: how a consumer takes the tag.** A git submodule, a pinned fetch in the build (for Linux, a Yocto recipe
   that fetches the release and generates bindings at build time), or a published release artifact. It can differ
@@ -125,7 +125,7 @@ Three relationships carry the whole structure:
   versioned on its own and the image only assembles it. This is the pattern Phase 3's containers and OTA will
   extend.
 
-**Decided already (2026-10-11):** the FBL is bare-metal, to keep it small and fast; the CAN matrix and the flashing client share one repository, `Nexus-CAN-Utils`; the Yocto build is driven by `kas`. The flash protocol is **OpenCyphal** ([SW-01](../decisions/SW-Software-Decisions.md)). The FBL is written in **C++17** with an **in-house Cyphal stack** (SW-02, SW-03), with the flash map of the STM32 and its RAM and FPU use fixed (SW-09, SW-10). The others get their `SW-` entry when written down.
+**Decided already (2026-10-11):** the FBL is bare-metal, to keep it small and fast; the CAN matrix and the flashing client share one repository, `Nexus-Common`; the Yocto build is driven by `kas`. The flash protocol is **OpenCyphal** ([SW-01](../decisions/SW-Software-Decisions.md)). The FBL is written in **C++17** with an **in-house Cyphal stack** (SW-02, SW-03), with the flash map of the STM32 and its RAM and FPU use fixed (SW-09, SW-10). The others get their `SW-` entry when written down.
 
 **Decided in Phase 1, recorded as `SW-nn` as each one is made:** the flashing IDs and bus timing, the language of the
 flashing client (it must run on Linux, which points at C++ or Rust), and how each consumer takes a release; the

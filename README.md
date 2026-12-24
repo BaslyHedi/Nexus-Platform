@@ -44,7 +44,7 @@ Started repositories are public; the ones not started yet are still private, so 
 | ![active](https://img.shields.io/badge/status-active-brightgreen) **Nexus-Platform** (this one) | Definition: system, decisions, hardware, mechanical, BOM, phase plan |
 | ![started](https://img.shields.io/badge/status-started-blue) [Nexus-STM32-FBL](https://github.com/BaslyHedi/Nexus-STM32-FBL) | Bare-metal flash bootloader for the STM32, updated over CAN with Cyphal |
 | ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-STM32-App** | The Zephyr application the bootloader loads |
-| ![started](https://img.shields.io/badge/status-started-blue) [Nexus-CAN-Utils](https://github.com/BaslyHedi/Nexus-CAN-Utils) | The CAN matrix, its generators and the flashing client |
+| ![started](https://img.shields.io/badge/status-started-blue) [Nexus-Common](https://github.com/BaslyHedi/Nexus-Common) | What the programs share: the CAN matrix and its generators, the Cyphal stack, the STM32 contract (memory map, records); and the flashing client |
 | ![started](https://img.shields.io/badge/status-started-blue) [Nexus-IMX91S-Yocto](https://github.com/BaslyHedi/Nexus-IMX91S-Yocto) | The Yocto build (`kas`) of the Linux image for the FRDM-IMX91S |
 
 Each Linux application will get its own repository, with its own CI and releases.
