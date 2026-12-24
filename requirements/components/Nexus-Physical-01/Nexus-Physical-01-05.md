@@ -55,7 +55,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-05-R005
 
-**Statement.** When asked over the bus, the FBL-Updater shall report the FBL-Updater version in the node info.
+**Statement.** When asked over the bus, the FBL-Updater shall report the version record of each image on the node in the version registers of the CAN matrix.
 
 - Function: Nexus-Logical-503-F04
 - Derived-from: Nexus-Physical-01-R014
@@ -63,6 +63,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 1
 - Verification: Test T1.2
 - Realised-by: SW
+- Decisions: SW-08, SW-13
 
 ### Nexus-Physical-01-05-R006
 
@@ -75,3 +76,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.2
 - Realised-by: SW
 - Decisions: SW-01
+
+### Nexus-Physical-01-05-R007
+
+**Statement.** When asked for the node info, the FBL-Updater shall report the FBL-Updater version as the software version.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R014
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.2
+- Realised-by: SW
+- Decisions: SW-13

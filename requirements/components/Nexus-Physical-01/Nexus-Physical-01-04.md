@@ -135,7 +135,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-04-R012
 
-**Statement.** When asked over the bus, the bootloader shall report the bootloader version in the node info.
+**Statement.** When asked over the bus, the bootloader shall report the version record of each image on the node in the version registers of the CAN matrix.
 
 - Function: Nexus-Logical-503-F04
 - Derived-from: Nexus-Physical-01-R014
@@ -143,6 +143,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 1
 - Verification: Test T1.1
 - Realised-by: SW
+- Decisions: SW-08, SW-13
 
 ### Nexus-Physical-01-04-R013
 
@@ -179,3 +180,27 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.1
 - Realised-by: SW
 - Decisions: SW-01
+
+### Nexus-Physical-01-04-R016
+
+**Statement.** If the application region holds no valid image, then the bootloader shall report a zero-length string in the application version register.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R014
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-13
+
+### Nexus-Physical-01-04-R017
+
+**Statement.** When asked for the node info, the bootloader shall report the version of the image in the application region as the software version.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R014
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-13

@@ -69,7 +69,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-06-R006
 
-**Statement.** When asked over the bus, the application shall report the application version in the node info.
+**Statement.** When asked over the bus, the application shall report the version record of each image on the node in the version registers of the CAN matrix.
 
 - Function: Nexus-Logical-503-F04
 - Derived-from: Nexus-Physical-01-R014
@@ -77,6 +77,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 1
 - Verification: Test T1.1
 - Realised-by: SW
+- Decisions: SW-08, SW-13
 
 ### Nexus-Physical-01-06-R007
 
@@ -89,3 +90,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.1
 - Realised-by: SW
 - Decisions: SW-01, SW-10
+
+### Nexus-Physical-01-06-R008
+
+**Statement.** When asked for the node info, the application shall report the application version as the software version.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R014
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-13

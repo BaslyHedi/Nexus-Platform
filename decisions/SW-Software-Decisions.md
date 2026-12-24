@@ -18,6 +18,7 @@ Format, and how to add one: [README](README.md).
 | **SW-10** | The FBL uses SRAM1 only and no FPU; the hand-off record is in the 2 KB backup SRAM |
 | **SW-11** | The FBL still runs from the SRAM; the H533 vector table is 596 bytes, so the version record moves to 0x400 |
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
+| **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the CAN matrix and its tooling, the Zephyr board port, the
@@ -81,6 +82,8 @@ run on Linux so it works from the PC adapter now and from the i.MX 91 later.
 ---
 
 ## SW-02 · The FBL's Cyphal stack is written in-house, not taken from libcanard
+
+**Updated by SW-13** (2026-12-24): the scope also has the register services, `uavcan.register.Access` and `uavcan.register.List`.
 
 **Decision (2026-10-11).** The FBL carries its own implementation of Cyphal/CAN: the CAN identifier layout, the
 tail byte, segmentation and reassembly of multi-frame transfers, the transfer CRC and transfer-ID handling, and the
@@ -420,7 +423,7 @@ instruction, constant or vector is fetched from the flash. The constructor table
 
 ## SW-08 · Every image carries a 64-byte version record at a fixed offset
 
-**Updated by SW-11** (2026-11-01): on the STM32H533 the record is at offset `0x400`, not `0x200`. The vector table is 596 bytes there.
+**Updated by SW-11** (2026-11-01): on the STM32H533 the record is at offset `0x400`, not `0x200`. The vector table is 596 bytes there. **Updated by SW-13** (2026-12-24): the programs on the STM32 read the records and report them over the bus.
 
 **Decision (2026-10-14).** Every image of the STM32 (the FBL, the application, the FBL-Updater) carries a **64-byte version
 record at offset `0x200` from the start of its flash region**, after the vector table and before the first code. For the
@@ -714,3 +717,50 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 - That the application's Zephyr build can take the header and its own preprocessed linker script without fighting
   Zephyr's linker generator. Checked when the application is linked for `0x08040000`.
 
+---
+
+## SW-13 · The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers
+
+**Decision (2026-12-24).** The version of an image is reported over the bus as the **full string of its version record**
+(SW-08), such as `FBL_Nexus_v1_00-01-00`, up to its NUL. Two read-only registers carry it, read with
+`uavcan.register.Access` 1.0 (service 384):
+
+| Register | Content | The same in UDS |
+|---|---|---|
+| `nexus.version.bootloader` | The record of the bootloader region | DID `F180` |
+| `nexus.version.application` | The record of the application region | DID `F181` |
+
+- **Each program on the STM32 serves both**: the bootloader, the application and the FBL-Updater. Each reads the two records
+  from the flash at offset `0x400` of their regions (SW-09, SW-11), so the answer does not depend on which one runs.
+- **Type string, immutable, persistent.** Without a valid image in the application region, `nexus.version.application` is a
+  string of zero length. The Cyphal *empty* value is not used for that: it means that the register does not exist.
+- **`uavcan.register.List` 1.0 (service 385) is served too**, so a generic tool such as `yakut` finds the registers.
+- **`uavcan.node.GetInfo` follows the standard.** Its software version is the major and minor version of the application, also
+  when the bootloader answers, and zeros without a valid application.
+- **The register names belong to the CAN matrix**, in `Nexus-CAN-Utils`.
+
+**Why.**
+
+- **The node info cannot carry it.** `uavcan.node.GetInfo` has one software version, major and minor only: two builds that
+  differ in the bugfix look the same, and the bootloader and the application cannot both be reported.
+- **Registers are the Cyphal answer to the UDS data identifier**: a typed value read by its identifier, here a name. The
+  standard reserves no register name for a software version, so the names are NEXUS's own.
+- **The string is already in each image**, at a fixed offset, for this kind of reader. Nothing is written twice.
+
+**Rejected.**
+
+- **The optional `software_image_crc` of the node info.** It tells two builds apart, but names neither, and still covers one image.
+- **The version inside the node name of the node info.** The name identifies the node and has its own character set.
+- **A NEXUS service of its own.** The register interface does it, and standard tools already speak it.
+
+**Consequences.**
+
+- The FBL's stack serves two more services (SW-02). The answer to a version read is a multi-frame transfer on classic CAN.
+- The flashing client decides the result of a download on the full string, not on major and minor.
+- The application and the FBL-Updater must carry their version record, which SW-08 left for later.
+
+**To confirm.**
+
+- The software type of the FBL-Updater in its record. SW-08 has `FBL` and `APP` only.
+- The size the two services add to the FBL.
+- That `yakut` reads and lists the registers, on the bench.

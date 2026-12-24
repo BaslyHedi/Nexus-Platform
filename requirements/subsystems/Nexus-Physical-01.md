@@ -143,13 +143,14 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R014
 
-**Statement.** When asked over the bus, the node shall report the version of the running program in the node info.
+**Statement.** When asked over the bus, the node shall report the version of each image that the node holds.
 
 - Function: Nexus-Logical-503-F04
 - Derived-from: Nexus-Vehicle-R018
 - Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-04-R012, Nexus-Physical-01-05-R005, Nexus-Physical-01-06-R006
+- Verification: Integration Nexus-Physical-01-04-R012, Nexus-Physical-01-04-R016, Nexus-Physical-01-04-R017, Nexus-Physical-01-05-R005, Nexus-Physical-01-05-R007, Nexus-Physical-01-06-R006, Nexus-Physical-01-06-R008
+- Decisions: SW-13
 
 ### Nexus-Physical-01-R015
 

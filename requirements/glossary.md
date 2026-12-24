@@ -47,3 +47,5 @@ A term in a requirement means exactly what this file says.
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
 | **Software element** | A system element made of software, handed over to the team that implements it |
+| **Version record** | The 64 bytes at a fixed offset of each STM32 image that hold its version string (SW-08, SW-11) |
+| **Version registers** | The two Cyphal registers that report the version records of the bootloader and the application (SW-13) |
