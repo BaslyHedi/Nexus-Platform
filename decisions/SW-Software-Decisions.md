@@ -20,9 +20,10 @@ Format, and how to add one: [README](README.md).
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
 | **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
 | **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
+| **SW-15** | The nodes are the RT-ECU, the Linux-ECU and the Tester; Cyphal test messages between the two ECUs join Phase 1 |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
-*Decided in Phase 1*: the bus timing beyond the bit rate, the Zephyr board port, the
+*Decided in Phase 1*: the Zephyr board port, the
 repository and CI template, and how the STM32 reports a fault to the i.MX 91. Related hardware constraints are
 [HW-10](HW-Electrical-Decisions.md) (I²C pins) and [SYS-01](SYS-System-Decisions.md) (over-discharge protection).
 
@@ -780,11 +781,12 @@ generator in the same repository checks it and produces the two forms that are r
 The values live in the YAML file only. The choices behind them:
 
 - **Node IDs are fixed in the matrix.** The STM32 node has **one ID, shared by the bootloader, the FBL-Updater and the
-  application**. The FRDM has its own. The flashing client and `yakut` have one each of the two IDs, 126 and 127, that the
-  standard reserves for diagnostic tools.
+  application**. The FRDM has its own. The PC tools share one, from the two that the standard reserves for diagnostic tools
+  (126 and 127), so one of them uses it at a time.
+- **The bit timing is in the matrix**: 16 time quanta, sample point 87.5 %, jump width 2. Both controllers reach it with a
+  whole prescaler, from 24 MHz on the STM32 and 40 MHz on the i.MX 91.
 - **The heartbeat period is the longest that the standard allows**, 1 s.
-- **Phase 1 scope:** flashing, heartbeat and version, with standard Cyphal types only. The application messages are Phase 2
-  (SW-01).
+- **Phase 1 scope:** flashing, heartbeat, version and the test messages of SW-15. The messages that drive are Phase 2 (SW-01).
 
 **Why.**
 
@@ -810,11 +812,58 @@ The values live in the YAML file only. The choices behind them:
   application does. This closes the open question of SW-06. The record still carries the ID of the requesting node.
 - The header carries the version of the matrix, so a consumer can compare it with the tag it pins and fail its build
   (Nexus-Enabling-R011).
+- **The STM32 must clock its CAN from the 24 MHz crystal.** The bit tolerates an oscillator error of 0.485 %, and the internal
+  oscillator (HSI) can be off by more than 1 % over temperature. The FBL starts the crystal before it uses the bus.
 - The CI of `Nexus-CAN-Utils` runs on GitHub Actions. The CI of the other repositories is not decided here.
 
 **To confirm.**
 
-- **The bit timing**: the sample point and the oscillator tolerance, from the FDCAN of the STM32 and the FlexCAN of the i.MX 91.
-  The matrix gives the bit rate only.
+- The bit timing on the bench, with the Tester on the bus. The calculation is in `docs/bus-timing.md` of `Nexus-CAN-Utils`.
 - How each consumer takes the header of a tag. It is decided in the repository of the consumer.
 - The release step of the CI, which first runs on the first tag.
+
+---
+
+## SW-15 · The nodes are the RT-ECU, the Linux-ECU and the Tester; Cyphal test messages between the two ECUs join Phase 1
+
+**Decision (2026-12-24).** The nodes on the bus have these names, each with its own node ID in the CAN matrix (SW-14):
+
+| Name | Node | Part on the bus |
+|---|---|---|
+| **RT-ECU** | The STM32, the real-time ECU | Controlled by the Linux-ECU |
+| **Linux-ECU** | The FRDM-IMX91S | Drives the RT-ECU, and flashes it later |
+| **Tester** | The PC on the diagnostic port, with the flashing client or a diagnostic tool | Flashes the RT-ECU now |
+
+**Six test messages** between the ECUs are added to the matrix for Phase 1. The Linux-ECU sends a readiness command, a speed and a
+steering angle. The RT-ECU sends back its state and the speed and the angle that it received. **The RT-ECU moves nothing on them**,
+and their names start with `test_`.
+
+**The Cyphal code of the flashing client is written once**, for Linux, and moves from the Tester to the Linux-ECU unchanged.
+
+**Why.**
+
+- **A heartbeat only shows that a node is there.** An echoed value shows that both nodes write and read the same signal, and how
+  long the round trip takes.
+- **Cyphal has the types already.** The speed and the angle are standard SI types (`uavcan.si.unit`). The readiness and the state are
+  the types of UDRAL (`reg.udral`), the public set of the Cyphal project for drives. Each fits in one CAN frame.
+- **The direction is the one of the vehicle**: the Linux-ECU asks, the RT-ECU acts and reports.
+
+**Rejected.**
+
+- **The full servo or motor service of UDRAL.** It is made for one actuator with its setpoint, feedback and power, which is more
+  than a bus test needs. It is a candidate for Phase 2.
+- **NEXUS types of our own.** Nothing here needs one.
+- **The real drive messages now.** They need time-outs, limits and the safe stop, which are Phase 2.
+
+**Consequences.**
+
+- The messages that drive are still decided in Phase 2 (SW-01), and the test messages are then removed or replaced.
+- The names are used in the matrix and in new text. The existing documents say "STM32 node" and "FRDM node", which mean the same.
+- `yakut` listens without a node ID, so it can watch the bus while the flashing client uses the ID of the Tester. To send, it needs
+  the ID, and only one of them can have it.
+
+**To confirm.**
+
+- The two `reg.udral` types have version 0.1, which may still change. The matrix names the commit they come from.
+- How the flashing client and the heartbeat program share the one node ID of the Linux-ECU, once both run there.
+- The requirements on the application and on the Linux program for the test messages, and their place in T2.3.
