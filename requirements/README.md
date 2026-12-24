@@ -132,16 +132,14 @@ Recorded on 2026-10-11 after the Phase 1 requirements were written. Each group i
 questions of the method itself (status, baselines, change impact) are in
 [`../system/method.md`](../system/method.md#open-questions-of-the-method).
 
-**1. Missing requirements on the STM32 update path.** Nothing says:
-- what the bootloader does at power-up: start a valid application, or stay;
-- how a valid image is recognised (header, CRC, version), beyond "the CRC matches".
-
-These are the FBL entry rules and the valid-app rule that [phases.md](../system/phases.md) leaves to Phase 1.
+**1. Missing requirements on the STM32 update path.** No element requirement says what the bootloader does at power-up, nor how a
+valid image is recognised. Both are decided since 2026-12-24 (SW-17, SW-18) and are software requirements of
+`Nexus-STM32-FBL`. Whether the bootloader (Nexus-Physical-01-04) needs its own requirement on the power-up is open.
 
 **2. Values cited but not yet fixed**, each waiting for its decision:
-- the bit timing, heartbeat rate, node IDs, subjects and services: written in the CAN matrix since 2026-12-24 (deliverable 1.2, SW-14), released as `v0.1.0`. The bit timing is still to confirm on the bench;
+- the bit timing, heartbeat rate, node IDs, subjects and services: written in the CAN matrix since 2026-12-24 (deliverable 1.2, SW-14), released as `v0.1.0`. The bit timing is confirmed between the STM32 and the USB adapter (2026-12-24, SW-19);
 - the memory map and the LED patterns: the bootloader and application repositories;
-- flashing-client language, CI service, repository template, how a consumer pins a tag: `SW-nn` entries;
+- flashing-client language, CI service, repository template: `SW-nn` entries;
 - the repository names of the heartbeat program and the test applications.
 
 **3. Assumptions to confirm on the hardware:**
