@@ -49,7 +49,7 @@ between them. Element IDs are hierarchical, `Nexus-Physical-01-NN` inside `Nexus
 these elements, never to the repositories that implement the software ones (configuration table in
 [`../requirements/system/Nexus-Enabling.md`](../requirements/system/Nexus-Enabling.md)).
 
-### Nexus-Physical-01, STM32 node
+### Nexus-Physical-01, RT-ECU
 
 Drawn in [Nexus-Physical-01-Local-View](renders/Nexus-Physical-01-Local-View.svg), which owns the element list.
 
@@ -73,7 +73,7 @@ Drawn in [Nexus-Physical-01-Local-View](renders/Nexus-Physical-01-Local-View.svg
 | 01-02 carrier | 01-07 LED stick | data from PC12, 5 V and GND from the 5 V input, through the LED header at the rear of board A (HW-22, HW-24) |
 | 01-01 MCU board | bench PC | SWD through the STLINK-V3EC, by USB at the fascia |
 
-### Nexus-Physical-02, FRDM node
+### Nexus-Physical-02, Linux-ECU
 
 Drawn in [Nexus-Physical-02-Local-View](renders/Nexus-Physical-02-Local-View.svg), which owns the element list. Board facts
 from the FRDM-IMX91S schematic SCH-95020 rev B.

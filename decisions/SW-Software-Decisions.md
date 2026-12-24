@@ -826,13 +826,10 @@ The values live in the YAML file only. The choices behind them:
 
 ## SW-15 · The nodes are the RT-ECU, the Linux-ECU and the Tester; Cyphal test messages between the two ECUs join Phase 1
 
-**Decision (2026-12-24).** The nodes on the bus have these names, each with its own node ID in the CAN matrix (SW-14):
-
-| Name | Node | Part on the bus |
-|---|---|---|
-| **RT-ECU** | The STM32, the real-time ECU | Controlled by the Linux-ECU |
-| **Linux-ECU** | The FRDM-IMX91S | Drives the RT-ECU, and flashes it later |
-| **Tester** | The PC on the diagnostic port, with the flashing client or a diagnostic tool | Flashes the RT-ECU now |
+**Decision (2026-12-24).** Three nodes are on the bus: the **RT-ECU** (the STM32), the **Linux-ECU** (the FRDM) and the **Tester**
+(the PC). [The glossary](../requirements/glossary.md) is the one place that defines them, and the CAN matrix gives each its node ID (SW-14).
+"Node" stays the general term for whatever has a node ID: the Tester is a node and not an ECU. The Linux-ECU drives the
+RT-ECU. The Tester flashes the RT-ECU now, and the Linux-ECU does later.
 
 **Six test messages** between the ECUs are added to the matrix for Phase 1. The Linux-ECU sends a readiness command, a speed and a
 steering angle. The RT-ECU sends back its state and the speed and the angle that it received. **The RT-ECU moves nothing on them**,
@@ -860,7 +857,8 @@ and their names start with `test_`.
 - **T2.3 checks the echo**, and the requirements are on the application (Nexus-Physical-01-06) and the heartbeat program
   (Nexus-Physical-02-04). An echo answers one request, so a lost message shows.
 - The messages that drive are still decided in Phase 2 (SW-01), and the test messages are then removed or replaced.
-- The names are used in the matrix and in new text. The existing documents say "STM32 node" and "FRDM node", which mean the same.
+- The names are used in the matrix, the requirements and the system drawings, where a node of the bus is meant. The chips, the boards and
+  the flash keep their part names. The decisions before this one say "STM32 node" and "FRDM node", which mean the same.
 - `yakut` listens without a node ID, so it can watch the bus while the flashing client uses the ID of the Tester. To send, it needs
   the ID, and only one of them can have it.
 

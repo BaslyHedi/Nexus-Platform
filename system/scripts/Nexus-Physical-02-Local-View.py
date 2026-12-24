@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The local physical view of the FRDM node, Nexus-Physical-02 (../method.md: the node as a system-of-interest in turn).
+"""The local physical view of the Linux-ECU, Nexus-Physical-02 (../method.md: the node as a system-of-interest in turn).
 
     python3 Nexus-Physical-02-Local-View.py      # -> ../renders/Nexus-Physical-02-Local-View.svg
     python3 ../../tools/check-drawings.py        # fails if the SVG is not what this script writes
@@ -23,13 +23,13 @@ OUT = os.path.join(HERE, '..', 'renders', 'Nexus-Physical-02-Local-View.svg')
 
 def build():
     o = []
-    header(o, 'Nexus-Physical-02 · FRDM Node · Local View',
-           'The FRDM node as a system-of-interest: its elements, hardware and software, and the connections between them · '
+    header(o, 'Nexus-Physical-02 · Linux-ECU · Local View',
+           'The Linux-ECU as a system-of-interest: its elements, hardware and software, and the connections between them · '
            'requirements are allocated to these elements, never to the repositories that implement the software ones',
            f'ID scheme <tspan font-family="{MONO}" font-weight="700">Nexus-Physical-02-NN</tspan> · numbers in brackets are BOM items · '
            'board facts from the FRDM-IMX91S schematic SCH-95020 rev B')
     o += ['<rect x="232" y="104" width="1146" height="626" rx="8" fill="none" stroke="#9ca3af" stroke-width="1" stroke-dasharray="2 3"/>',
-          '<text x="240" y="118" font-size="9" font-weight="700" fill="#9ca3af" letter-spacing="1">NEXUS-PHYSICAL-02 · FRDM NODE - BOUNDARY</text>']
+          '<text x="240" y="118" font-size="9" font-weight="700" fill="#9ca3af" letter-spacing="1">NEXUS-PHYSICAL-02 · LINUX-ECU - BOUNDARY</text>']
 
     o += neighbour(30, 140, 170, 70, 'Vehicle CAN bus', 'Nexus-Physical-04')
     o += neighbour(30, 222, 170, 70, 'Bench PC', 'enabling system, console')
@@ -46,7 +46,7 @@ def build():
         'BSP, kernel and device tree, root file system', 'Boots to a login prompt'], [
         'SocketCAN on the FlexCAN controller, candump', 'Carries each released application at its tag'])
     o += element('Nexus-Physical-02-04', 'Heartbeat program', 1, 275, 560, 340, 135, [
-        'Publishes the FRDM heartbeat', 'Logs each STM32 heartbeat', 'Prints its name and version'])
+        'Publishes the Linux-ECU heartbeat', 'Logs each RT-ECU heartbeat', 'Prints its name and version'])
     o += element('Nexus-Physical-02-05', 'Flashing client', 1, 640, 560, 340, 135, [
         'Cyphal file server for the bootloader', 'Logs each download', 'Also runs on the bench PC'])
     o += element('Nexus-Physical-02-06', 'Test applications', 1, 1005, 560, 340, 135, [

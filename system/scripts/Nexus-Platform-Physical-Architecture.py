@@ -72,7 +72,7 @@ def build():
           '<text x="240" y="108" font-size="9" font-weight="700" fill="#9ca3af" letter-spacing="1">NEXUS VEHICLE - SYSTEM BOUNDARY</text>']
 
     # --- row 1: compute above the bus, the perception sensors by the environment
-    o += element('Nexus-Physical-02', 'FRDM node: Linux compute', 1, 250, 118, 330, 160, [
+    o += element('Nexus-Physical-02', 'Linux-ECU: high-level compute', 1, 250, 118, 330, 160, [
         'FRDM-IMX91S (1.1)', 'On-board CAN transceiver, 2×5 header J7', 'microSD card, boot media (5.3)',
         'Wi-Fi on board', 'UART console, USB-C J11'])
     o += element('Nexus-Physical-03', 'Raspberry Pi 5 node', 4, 700, 118, 330, 160, [
@@ -95,7 +95,7 @@ def build():
     o.append('</g>')
 
     # --- row 2: the real-time node and the actuators it will command
-    o += element('Nexus-Physical-01', 'STM32 node: real-time control', 1, 250, 450, 420, 200, [
+    o += element('Nexus-Physical-01', 'RT-ECU: real-time control', 1, 250, 450, 420, 200, [
         'NUCLEO-H533RE, MB1814 (1.2)', 'Carrier boards A and B (5.11)', 'SN65HVD230 CAN transceiver (4.1)',
         'User LED LD2', 'STLINK-V3EC on board, SWD', 'I²C PB6 / PB7 · servo PWM PC2'])
     o += element('Nexus-Physical-08', 'Steering actuator', 1, 1120, 450, 240, 95, [

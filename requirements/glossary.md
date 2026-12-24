@@ -9,8 +9,8 @@ A term in a requirement means exactly what this file says.
 | Term | Meaning |
 |---|---|
 | **Component** | Any part fitted to the vehicle |
-| **Computing**, **computing power** | Whatever in the vehicle runs software, and the supply that powers it. At element level: the STM32 node and the FRDM node on the logic branch |
-| **Control software** | The software of the vehicle's real-time control. At element level: the application on the STM32 node |
+| **Computing**, **computing power** | Whatever in the vehicle runs software, and the supply that powers it. At element level: the RT-ECU and the Linux-ECU on the logic branch |
+| **Control software** | The software of the vehicle's real-time control. At element level: the application on the RT-ECU |
 | **Debug probe** | A tool that programs or halts a processor through its debug interface, such as an ST-LINK |
 | **Diagnostic port** | The vehicle's external CAN connection, a male DE-9 on the rear fascia (HW-18) |
 | **Drive**, **drive power** | What moves the vehicle (the rear-wheel drive and the steering), and the supply that powers it. At element level: the drive branch |
@@ -18,22 +18,22 @@ A term in a requirement means exactly what this file says.
 | **External tool** | Software on a PC connected to the diagnostic port, part of the enabling system |
 | **Internal communication** | The messages exchanged between parts of the vehicle. At element level: the traffic on the CAN bus |
 | **On-board software** | All software the vehicle runs |
-| **On-board storage** | Storage inside the vehicle that holds software: the flash of the STM32 node and the SD card of the FRDM node |
+| **On-board storage** | Storage inside the vehicle that holds software: the flash of the RT-ECU and the SD card of the Linux-ECU |
 | **Operator** | The person who uses the vehicle at its rear fascia; later also through the remote station |
 | **Power switches** | SW1 (DRIVE) and SW2 (LOGIC) on the rear fascia (HW-08, MEC-06) |
-| **Program** | One piece of on-board software that runs on its own: the bootloader, the FBL-Updater, the application, each program on the FRDM node |
+| **Program** | One piece of on-board software that runs on its own: the bootloader, the FBL-Updater, the application, each program on the Linux-ECU |
 | **Service ports** | The ports for maintenance and debugging: the diagnostic port, the ST-LINK USB port, the FRDM console port |
 | **Software is alive** | The on-board software publishes its heartbeats on the diagnostic port |
 | **Software update**, **update** | Replacing the control software through the update mechanism |
 | **State of the software update** | One of: update idle, update receiving, update mechanism being replaced, application running |
-| **Update mechanism** | The software that installs control software. At element level: the bootloader of the STM32 node |
+| **Update mechanism** | The software that installs control software. At element level: the bootloader of the RT-ECU |
 
 ## Element level
 
 | Term | Meaning |
 |---|---|
-| **Application region** | The part of the STM32 flash that holds the application, fixed by the memory map of the STM32 node |
-| **Bootloader**, **FBL** | The flash bootloader of the STM32 node, software element `Nexus-Physical-01-04` |
+| **Application region** | The part of the STM32 flash that holds the application, fixed by the memory map of the RT-ECU |
+| **Bootloader**, **FBL** | The flash bootloader of the RT-ECU, software element `Nexus-Physical-01-04` |
 | **Bootloader region** | The part of the STM32 flash that holds the bootloader, fixed by the same memory map |
 | **CAN matrix** | The definition of the bus: bit rate, node IDs, Cyphal subjects and services, and rates. Released by tag in `Nexus-CAN-Utils` (SW-14) |
 | **Configuration table** | The table in `Nexus-Enabling.md` that names the repository and build target implementing each software element |
@@ -41,13 +41,16 @@ A term in a requirement means exactly what this file says.
 | **FBL-Updater** | Software element `Nexus-Physical-01-05`: an image whose only job is to rewrite the bootloader region. Built from the same repository as the bootloader |
 | **Heartbeat** | The periodic Cyphal message by which a node announces that it runs (SW-01) |
 | **Image** | A program in the binary form that is written to flash or to the SD card |
+| **Linux-ECU** | The node for high-level compute, `Nexus-Physical-02`: the FRDM-IMX91S with its SD card and software. It drives the RT-ECU. "FRDM node" in the decisions before SW-15 |
 | **Logic branch** | The circuit SW2 switches: the 5 V converter, which feeds both nodes (HW-08, HW-17) |
-| **Memory map** | The division of the STM32 flash into the bootloader region and the application region, a design artefact of the STM32 node, fixed by SW-09 |
-| **Node** | A computer on the CAN bus: the STM32 node (`Nexus-Physical-01`) or the FRDM node (`Nexus-Physical-02`). A PC on the diagnostic port is a further node. On the bus they are named **RT-ECU**, **Linux-ECU** and **Tester** (SW-15) |
+| **Memory map** | The division of the STM32 flash into the bootloader region and the application region, a design artefact of the RT-ECU, fixed by SW-09 |
+| **Node** | The general term for whatever takes part in the CAN bus with its own node ID. NEXUS has three: the **RT-ECU**, the **Linux-ECU** and the **Tester**. In the file of a node, "the node" is that node. The node IDs are in the CAN matrix |
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
+| **RT-ECU** | The node for real-time control, `Nexus-Physical-01`: the NUCLEO-H533RE on its carrier boards with its software. "STM32 node" in the decisions before SW-15 |
 | **Software element** | A system element made of software, handed over to the team that implements it |
 | **Test message** | A message of the CAN matrix whose name starts with `test_`, for the bus test between the RT-ECU and the Linux-ECU (SW-15) |
-| **Test request** | A test message that the FRDM node sends: the readiness command, the speed or the steering angle. The STM32 node answers the readiness command with its **test state**, the other two with an echo |
+| **Test request** | A test message that the Linux-ECU sends: the readiness command, the speed or the steering angle. The RT-ECU answers the readiness command with its **test state**, the other two with an echo |
+| **Tester** | The node that is not in the vehicle: the PC on the diagnostic port, with the flashing client or a diagnostic tool. Part of the enabling system |
 | **Version record** | The 64 bytes at a fixed offset of each STM32 image that hold its version string (SW-08, SW-11) |
 | **Version registers** | The two Cyphal registers that report the version records of the bootloader and the application (SW-13) |

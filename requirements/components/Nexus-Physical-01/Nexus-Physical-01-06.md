@@ -35,7 +35,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-06-R003
 
-**Statement.** When the application receives a heartbeat from the FRDM node, the application shall indicate the reception on an LED.
+**Statement.** When the application receives a heartbeat from the Linux-ECU, the application shall indicate the reception on an LED.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Physical-01-R005
