@@ -275,7 +275,11 @@ def check_downstream(repo, root):
         err(repo, 'docs/requirements.md contains an em-dash')
     there = lambda p: os.path.exists(os.path.join(root, p))
     children, seen = defaultdict(list), set()
+    for marks, rid in re.findall(r'^(#+) *([A-Z]+-SWR-\S*)', text, re.M):
+        if marks != '###' or f'\n### {rid}' not in '\n' + text:
+            err(f'{repo} {rid}', 'the heading of a software requirement is "### <ID>"')
     for block in re.split(r'^### ', text, flags=re.M)[1:]:
+        block = re.split(r'^#{1,2} ', block, flags=re.M)[0]  # the last block ends at the next section
         rid = block.split('\n', 1)[0].strip()
         where = f'{repo} {rid}'
         if not re.fullmatch(prefix + r'-SWR-\d{3}', rid):
