@@ -22,6 +22,11 @@ Format, and how to add one: [README](README.md).
 | **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
 | **SW-15** | The nodes are the RT-Node, the Linux-Node, the Linux-Flasher and the Tester; Cyphal test messages between the first two join Phase 1 |
 | **SW-16** | The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat |
+| **SW-17** | An image carries its length and its CRC-32 in its version record; the bootloader starts an image only when both match |
+| **SW-18** | At reset the bootloader updates on a handed-over request, else starts a valid application, else stays; an update ends with a reset |
+| **SW-19** | The bootloader clocks its CAN from the 24 MHz crystal, keeps the core on the internal oscillator and polls the bus |
+| **SW-20** | The STM32 repositories take `Nexus-CAN-Utils` as a git submodule at a tag, and generate the header in their build |
+| **SW-21** | The logic of the bootloader is tested on the PC with doctest, against fakes of the hardware |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -426,7 +431,7 @@ instruction, constant or vector is fetched from the flash. The constructor table
 
 ## SW-08 · Every image carries a 64-byte version record at a fixed offset
 
-**Updated by SW-11** (2026-11-01): on the STM32H533 the record is at offset `0x400`, not `0x200`. The vector table is 596 bytes there. **Updated by SW-13** (2026-12-24): the programs on the STM32 read the records and report them over the bus.
+**Updated by SW-11** (2026-11-01): on the STM32H533 the record is at offset `0x400`, not `0x200`. The vector table is 596 bytes there. **Updated by SW-13** (2026-12-24): the programs on the STM32 read the records and report them over the bus. **Updated by SW-17** (2026-12-24): bytes 24 to 31 of the record hold the length and the CRC of the image, 34 bytes stay reserved, and the bootloader reads the record.
 
 **Decision (2026-10-14).** Every image of the STM32 (the FBL, the application, the FBL-Updater) carries a **64-byte version
 record at offset `0x200` from the start of its flash region**, after the vector table and before the first code. For the
@@ -590,6 +595,8 @@ claimed: room for a larger FBL (Phase 3) or for more NvM. The numbers are in `in
 ---
 
 ## SW-10 · The FBL uses SRAM1 only and no FPU; the hand-off record is in the 2 KB backup SRAM
+
+**Updated by SW-18** (2026-12-24): the layout of the hand-off record is set.
 
 **Decision (2026-11-01).** The FBL places its stack, variables and buffers, and its code (SW-11), in **SRAM1**, 128 KB at
 `0x20000000`. SRAM2 (80 KB, with ECC) at `0x20020000` and SRAM3 (64 KB) at `0x20034000` are left to the application. The
@@ -772,6 +779,8 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 
 ## SW-14 · The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node
 
+**Updated by SW-20** (2026-12-24): the STM32 repositories take the tag as a submodule and generate the header, instead of downloading it from the release.
+
 **Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-CAN-Utils`. A Python
 generator in the same repository checks it and produces the two forms that are read:
 
@@ -906,3 +915,173 @@ programs send 0.
 **To confirm.**
 
 - The list of codes, when the update state machine of the bootloader is written.
+
+---
+
+## SW-17 · An image carries its length and its CRC-32 in its version record; the bootloader starts an image only when both match
+
+**Decision (2026-12-24).** The version record (SW-08) gets two fields from its reserved bytes, little-endian:
+
+| Offset | Size | Content |
+|---|---|---|
+| 22 | 2 | reserved, `0xFF` |
+| 24 | 4 | length of the image in bytes, a multiple of 16 |
+| 28 | 4 | CRC-32 of the image |
+| 32 | 32 | reserved, `0xFF` |
+
+The CRC is the CRC-32 of zlib over the whole image, with its own field and the length counted as `0xFF`. A tool of
+`Nexus-STM32-FBL` pads the binary to 16 bytes and writes the two fields after the build.
+
+**An image is valid** when its length fits the application region, its CRC matches, its initial stack pointer is in the SRAM and its
+reset handler is inside the image. The bootloader applies the same rule at reset and after a download.
+
+**Why.**
+
+- **One rule for both moments.** A download that was cut, a flash that lost a bit and a blank region are found by the same check.
+- **The record is already at a fixed offset** and its reserved bytes were kept for this. No second header, and nothing moves.
+- **The length is in the image**, so the check at reset needs no information from the download.
+- **CRC-32 of zlib** is in each language of the tools, and the CRC unit of the STM32 computes it.
+- **The vector table is checked too**, because a correct CRC says nothing about an image linked for another address.
+- **A multiple of 16 bytes** is the write unit of the flash.
+
+**Rejected.**
+
+- **A header in front of the image.** The vector table has to be first (SW-08).
+- **The CRC at the end of the image.** The bootloader would need the length from somewhere else.
+- **A "valid" flag written after the download.** It says that a download once ended well, not that the image is good now.
+
+**Consequences.**
+
+- An image that was not stamped is not started, also when it was flashed by the ST-LINK. The application is stamped before it is flashed.
+- An image without a usable record ends a download with the code for a wrong CRC (SW-16).
+- The software type in the record is not checked: the FBL-Updater is downloaded as an application.
+
+**To confirm.**
+
+- ~~That the Zephyr application can leave the slot free.~~ Checked on the NUCLEO-H533RE (2026-12-24): a build with the record at `0x08040400` was
+  downloaded over CAN and started. The change is described in the MVP of `Nexus-STM32-App`.
+
+---
+
+## SW-18 · At reset the bootloader updates on a handed-over request, else starts a valid application, else stays; an update ends with a reset
+
+**Decision (2026-12-24).** The bootloader starts at each power-up and reset, and decides once, in this order:
+
+1. **The application handed over a request** (SW-10): download the file it names.
+2. **The application is valid** (SW-17): jump to it.
+3. **Neither:** stay, and wait for a software-update request on the bus.
+
+**After a good download the bootloader resets the device**, and the rule above starts the new application.
+
+**The hand-off record**, at the start of the backup SRAM, 268 bytes, little-endian:
+
+| Offset | Size | Content |
+|---|---|---|
+| 0 | 4 | magic value, `0x4F48584E` |
+| 4 | 1 | node ID of the file server, the node that sent the request |
+| 5 | 1 | length of the path, 1 to 255 |
+| 6 | 2 | reserved, 0 |
+| 8 | 256 | path of the file, without a NUL at its end |
+| 264 | 4 | CRC-32 of zlib over the bytes before it |
+
+**The time-outs of a download.** Each request to the file server has 1 s for its answer and is sent 3 times. Without an answer the
+update fails with the time-out code. This includes the request for the size of the file, which comes **before the erase**.
+
+**Why.**
+
+- **The application runs without a delay at power-up**, and a vehicle starts without a tool on the bus.
+- **The request comes before the valid application**, since the application that handed it over is itself valid.
+- **A reset gives the new application the state of a power-up**: no clock, peripheral or interrupt of the bootloader is left on.
+- **No answer about the size ends the update while the old application is still there.** A server that does not answer that request would
+  not answer the next ones.
+
+**Rejected.**
+
+- **A wait at power-up** for a request on the bus. It delays each start for a rare case.
+- **The user button of the Nucleo** to force the bootloader. The vehicle has no access to it.
+- **A jump straight after the download.** The bootloader would have to undo each driver.
+- **A download without the size** when the server does not answer. It erases the application on the word of a silent server.
+
+**Consequences.**
+
+- **A valid application that cannot hand over keeps the bootloader out of reach of the bus.** Until a forced stay exists, the way out is the ST-LINK.
+- **A forced stay** is planned, out of scope now. It is one more condition, tested before the application is started.
+- The bootloader clears the magic value once it has read the record, so a request is followed once.
+- The node that sends the request has to be the file server.
+
+**To confirm.**
+
+- ~~That the record survives the reset.~~ Checked on the NUCLEO-H533RE (2026-12-24): a record written by the debugger and a software reset
+  started the download.
+- The same with the record written by the application.
+
+---
+
+## SW-19 · The bootloader clocks its CAN from the 24 MHz crystal, keeps the core on the internal oscillator and polls the bus
+
+**Decision (2026-12-24).** The 24 MHz crystal of the board feeds FDCAN2 directly. The core stays on the clock it has after a reset, the
+internal oscillator at 32 MHz, without a PLL. The CAN frames are **polled in the main loop**, with a hardware filter that lets
+through only the services addressed to the node. No interrupt is used for the bus.
+
+**Why.**
+
+- **The bus needs the crystal, the core does not** (SW-14). The two clocks are independent, so nothing else changes.
+- **The core is fast enough**, measured below, and without a PLL there is nothing to undo.
+- **Polling keeps one flow of control.** The receive FIFO holds 3 frames, 0.7 ms on a full bus, and the longest step of the loop, a frame
+  for the LED stick, takes 0.24 ms.
+- **Erasing bank 2 does not stop the code**, which runs from the SRAM (SW-07).
+
+**Rejected.**
+
+- **The core on the PLL**, up to 250 MHz: more start-up code and flash wait states for a download that the bus limits.
+- **An interrupt with a software FIFO.** It adds shared state, and is the next step if a frame is ever lost.
+
+**Consequences.**
+
+- A step added to the main loop has to stay well below the 0.7 ms of the FIFO.
+- With a broken crystal the bootloader stays off the bus and shows the idle pattern.
+
+**To confirm.**
+
+- ~~The bit timing with the USB adapter.~~ Checked on the NUCLEO-H533RE (2026-12-24): no error on the adapter, a 256 KB image in 12.5 s without a
+  lost frame, and the flash identical to the file. A second node on the bus is still to be tested.
+
+---
+
+## SW-20 · The STM32 repositories take `Nexus-CAN-Utils` as a git submodule at a tag, and generate the header in their build
+
+**Decision (2026-12-24).** `Nexus-STM32-FBL` holds `Nexus-CAN-Utils` as a git submodule at a tag. Its build runs the generator of the
+submodule and fails when the version of the matrix is not the one pinned in the project settings. The generated header is not committed.
+
+**Why.**
+
+- **The tag is part of the commit**, like the other pinned code, and a clone gets it with one command.
+- **The build needs no download step**: the generator and the matrix are in the clone, so it also works offline.
+
+**Rejected.**
+
+- **Downloading the header of the release** (SW-14). It adds a network access and a checksum to the build. It also needed a login while `Nexus-CAN-Utils` was private.
+- **A committed copy of the header.** Nothing would show that it differs from the tag.
+
+**Consequences.**
+
+- The build needs Python with PyYAML.
+- **`Nexus-CAN-Utils` is public**, since 2026-12-24, so that anyone can build the public `Nexus-STM32-FBL`.
+- The application is a west workspace. It can pin the same tag in its manifest instead of a submodule.
+
+---
+
+## SW-21 · The logic of the bootloader is tested on the PC with doctest, against fakes of the hardware
+
+**Decision (2026-12-24).** The host tests of `Nexus-STM32-FBL` use **doctest**, pinned as a submodule. They are a CMake project of their own, built with the
+compiler of the PC and its address and undefined-behaviour sanitizers. The flash, the CRC unit and the CAN controller are replaced by fakes.
+
+**Why.**
+
+- **A failed erase, a lost answer and a torn write are hard to cause on a board** and easy in a fake.
+- **doctest is one header**, needs no library and compiles fast.
+
+**Rejected.**
+
+- **GoogleTest**: a library to build, with a mocking framework that is not needed.
+- **`static_assert` only**: enough for a CRC, not for a sequence of a thousand steps.
