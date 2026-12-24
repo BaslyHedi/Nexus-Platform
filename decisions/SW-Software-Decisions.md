@@ -824,7 +824,6 @@ The values live in the YAML file only. The choices behind them:
 
 - The bit timing on the bench, with the Tester on the bus. The calculation is in `docs/bus-timing.md` of `Nexus-CAN-Utils`.
 - How each consumer takes the header of a tag. It is decided in the repository of the consumer.
-- The release step of the CI, which first runs on the first tag.
 
 ---
 

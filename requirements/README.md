@@ -2,7 +2,7 @@
 
 The requirements of NEXUS, written to the method in [`../system/method.md`](../system/method.md) and the rules in
 [rules.md](rules.md), with the terms of [glossary.md](glossary.md): **one file per system-of-interest or system element**, named
-by its ID. Phase 1 is written in full: 202 requirements in 22 files: 42 system, 67 subsystem, 93 component. Each
+by its ID. Phase 1 is written in full: 203 requirements in 22 files: 42 system, 67 subsystem, 94 component. Each
 statement is in an EARS pattern.
 
 **Checked and traced by one tool**, [`../tools/check-requirements.py`](../tools/check-requirements.py). It checks the format,
@@ -139,7 +139,7 @@ questions of the method itself (status, baselines, change impact) are in
 These are the FBL entry rules and the valid-app rule that [phases.md](../system/phases.md) leaves to Phase 1.
 
 **2. Values cited but not yet fixed**, each waiting for its decision:
-- the bit timing, heartbeat rate, node IDs, subjects and services: written in the CAN matrix since 2026-12-24 (deliverable 1.2, SW-14), not released yet;
+- the bit timing, heartbeat rate, node IDs, subjects and services: written in the CAN matrix since 2026-12-24 (deliverable 1.2, SW-14), released as `v0.1.0`. The bit timing is still to confirm on the bench;
 - the memory map and the LED patterns: the bootloader and application repositories;
 - flashing-client language, CI service, repository template, how a consumer pins a tag: `SW-nn` entries;
 - the repository names of the heartbeat program and the test applications.

@@ -35,7 +35,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-04-R003
 
-**Statement.** When the image is received, the bootloader shall erase and program the application region with the image.
+**Statement.** When a block of the image arrives, the bootloader shall program the block into the application region.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Physical-01-R007
@@ -240,3 +240,14 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.1
 - Realised-by: SW
 - Decisions: SW-14
+
+### Nexus-Physical-01-04-R021
+
+**Statement.** When the bootloader starts a download, the bootloader shall erase the application region before the request for the first block of the image.
+
+- Function: Nexus-Logical-504-F01
+- Derived-from: Nexus-Physical-01-R007
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
