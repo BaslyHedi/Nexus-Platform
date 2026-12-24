@@ -1006,7 +1006,7 @@ update fails with the time-out code. This includes the request for the size of t
 
 - **A valid application that cannot hand over keeps the bootloader out of reach of the bus.** Until a forced stay exists, the way out is the ST-LINK.
 - **A forced stay** is planned, out of scope now. It is one more condition, tested before the application is started.
-- The record is erased once it is read, so a request is followed once.
+- The bootloader clears the magic value once it has read the record, so a request is followed once.
 - The node that sends the request has to be the file server.
 
 **To confirm.**
