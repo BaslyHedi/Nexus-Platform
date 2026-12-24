@@ -3,6 +3,8 @@
 
     python3 tools/check-requirements.py            # exits 1 on any problem, and when a generated file is stale
     python3 tools/check-requirements.py --write    # regenerates requirements/TRACE.md and requirements/renders/traceability.html
+    python3 tools/check-requirements.py --downstream <repository>=<path> ...
+                                                   # also checks docs/requirements.md of each clone named, and prints its coverage
 
 What it checks, against system/method.md, requirements/README.md (format) and requirements/rules.md (writing):
   the files     one per system-of-interest or element, named by an ID that the drawings define, in the folder of its level
@@ -13,6 +15,8 @@ What it checks, against system/method.md, requirements/README.md (format) and re
                 element is listed against that function in the allocation table of system/physical-architecture.md; Need
                 on the system level; tests and decisions that exist; a phase never later than a parent's, nor earlier than the element's
   the rules     an EARS pattern, "shall", and the mechanical GtWR rules (R7, R8, R9, R10, R16, R17, R21, R24, R32), no em-dash
+  downstream    the software requirements of a repository (SYS-04): format, prefix, parents in the elements the configuration
+                table gives the repository, the same writing rules; a warning for a path not there yet; prints what is derived
 
 What it writes: TRACE.md (needs, tests, derivation, function allocation as tables) and renders/traceability.html, built from
 tools/traceability-template.html: a canvas laid out as the tree and fitted to the window, each system a movable card in its
@@ -20,17 +24,21 @@ colour from the drawings (SYSTEMS) with its requirements as bubbles, one line pe
 bubble's own lineage on click, a phase filter, and light, dark and automatic themes.
 Elements and functions are read from the drawings themselves (system/scripts/*.py), so the drawings stay their single source.
 """
-import glob, importlib.util, json, os, re, sys
+import argparse, glob, importlib.util, json, os, re, sys
 from collections import defaultdict
 sys.dont_write_bytecode = True
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-WRITE = '--write' in sys.argv[1:]
+args = argparse.ArgumentParser(description='Check the requirements and generate their traceability views.')
+args.add_argument('--write', action='store_true', help='regenerate TRACE.md and renders/traceability.html')
+args.add_argument('--downstream', nargs='+', default=[], metavar='REPOSITORY=PATH', help='also check docs/requirements.md of these clones')
+args = args.parse_args()
+WRITE = args.write
 REQ = os.path.join(ROOT, 'requirements')
 SCRIPTS = os.path.join(ROOT, 'system', 'scripts')
 TRACE_MD = os.path.join(REQ, 'TRACE.md')
 TRACE_HTML = os.path.join(REQ, 'renders', 'traceability.html')
-errors = []
+errors, warnings = [], []
 
 
 def err(where, msg):
@@ -141,6 +149,26 @@ for q in reqs.values():
 # ------------------------------------------------------------------ checks
 VAGUE = r'\b(some|adequate|sufficient|reasonable|fast|robust|flexible|user-friendly|appropriate|about|etc|minimi[sz]e|maximi[sz]e)\b'
 ESCAPE = r'\b(where possible|as appropriate|if necessary|as far as possible|including but not limited to)\b'
+
+
+def check_statement(where, t):
+    """The mechanical writing rules, the same for a requirement here and a software requirement in its repository."""
+    if t.count(' shall ') != 1:
+        err(where, 'one "shall" per statement (R18)')
+    if t.startswith('If ') and ', then ' not in t:
+        err(where, 'an unwanted-behaviour statement reads "If <trigger>, then <subject> shall …" (EARS)')
+    if re.match(r'(When|While|Where) ', t) and not re.match(r'(When|While|Where) [^,]+, ', t):
+        err(where, 'a conditional statement puts a comma after its condition (EARS)')
+    for pat, rule in [(VAGUE, 'R7 vague term'), (ESCAPE, 'R8/R9 escape or open clause'), (r'\bbe (able|capable) (to|of)\b', 'R10 superfluous infinitive'),
+                      (r'[()]', 'R21 parentheses'), (r'\b(all|any|both)\b', 'R32 use "each"'), (r'\b(it|its|they|them|their)\b', 'R24 pronoun'),
+                      (r'\b(should|will|must)\b', '"shall" only'), (r'(?<!shall )\bnot\b', 'R16 "not", other than "shall not"')]:
+        hit = re.search(pat, t, re.I)
+        if hit:
+            err(where, f'{rule}: "{hit.group(0)}"')
+    if re.search(r'(?<!kbit)/(?!s\b)', t):
+        err(where, 'R17 oblique "/"')
+
+
 for q in reqs.values():
     f, where, sid, t = q['f'], f'{q["soi"]}.md {q["id"]}', q['soi'], q['text']
     enabling = sid == 'Nexus-Enabling'
@@ -214,26 +242,104 @@ for q in reqs.values():
             err(where, f'{fn} has no row in the allocation table')
         elif q['level'] > 0 and sid[15:17] not in alloc_table[fn]:
             err(where, f'the allocation table does not list element {sid[15:17]} against {fn}')
-    # writing rules
-    if t.count(' shall ') != 1:
-        err(where, 'one "shall" per statement (R18)')
-    if t.startswith('If ') and ', then ' not in t:
-        err(where, 'an unwanted-behaviour statement reads "If <trigger>, then <subject> shall …" (EARS)')
-    if re.match(r'(When|While|Where) ', t) and not re.match(r'(When|While|Where) [^,]+, ', t):
-        err(where, 'a conditional statement puts a comma after its condition (EARS)')
-    for pat, rule in [(VAGUE, 'R7 vague term'), (ESCAPE, 'R8/R9 escape or open clause'), (r'\bbe (able|capable) (to|of)\b', 'R10 superfluous infinitive'),
-                      (r'[()]', 'R21 parentheses'), (r'\b(all|any|both)\b', 'R32 use "each"'), (r'\b(it|its|they|them|their)\b', 'R24 pronoun'),
-                      (r'\b(should|will|must)\b', '"shall" only'), (r'(?<!shall )\bnot\b', 'R16 "not", other than "shall not"')]:
-        hit = re.search(pat, t, re.I)
-        if hit:
-            err(where, f'{rule}: "{hit.group(0)}"')
-    if re.search(r'(?<!kbit)/(?!s\b)', t):
-        err(where, 'R17 oblique "/"')
+    check_statement(where, t)
 
 for q in reqs.values():
     for p in q['up']:
         if p in reqs and q.get('phase', 9) > reqs[p].get('phase', 9):
             err(f'{q["soi"]}.md {q["id"]}', f'phase {q["phase"]} is later than its parent {p} (phase {reqs[p]["phase"]})')
+
+# ------------------------------------------------------------------ downstream: the software requirements of the repositories
+SWR_FIELDS = ['Derived-from', 'Allocated-to', 'Design', 'Verification', 'Decisions']
+repositories = {}
+for eid, repo, prefix in re.findall(r'^\| \[(Nexus-Physical-\d\d-\d\d)\][^|]*\| `([^`|]+)` \|[^|]*\| `?([A-Z]+|-)`? \|$',
+                                    read(os.path.join(REQ, 'system', 'Nexus-Enabling.md')), re.M):
+    repositories.setdefault(repo, (prefix, []))[1].append(eid)
+
+
+def check_downstream(repo, root):
+    """Check docs/requirements.md of one clone; return its coverage, element requirement by element requirement, as lines."""
+    if repo not in repositories:
+        err(repo, 'the configuration table of Nexus-Enabling gives it no software element')
+        return []
+    prefix, own = repositories[repo]
+    if prefix == '-':
+        err(repo, 'has no prefix in the configuration table of Nexus-Enabling')
+        return []
+    path = os.path.join(root, 'docs', 'requirements.md')
+    if not os.path.isfile(path):
+        err(repo, f'{path} does not exist')
+        return []
+    text = read(path)
+    if '\u2014' in text:
+        err(repo, 'docs/requirements.md contains an em-dash')
+    there = lambda p: os.path.exists(os.path.join(root, p))
+    children, seen = defaultdict(list), set()
+    for block in re.split(r'^### ', text, flags=re.M)[1:]:
+        rid = block.split('\n', 1)[0].strip()
+        where = f'{repo} {rid}'
+        if not re.fullmatch(prefix + r'-SWR-\d{3}', rid):
+            err(where, f'the ID is not {prefix}-SWR-nnn')
+            continue
+        if rid in seen:
+            err(where, 'duplicate ID')
+            continue
+        seen.add(rid)
+        st = re.search(r'^\*\*Statement\.\*\* (.+)$', block, re.M)
+        check_statement(where, st.group(1).strip() if st else '')
+        f = {}
+        for k, v in re.findall(r'^- ([A-Za-z-]+):(.*)$', block, re.M):
+            if k not in SWR_FIELDS:
+                err(where, f'unknown field {k}')
+            elif k in f:
+                err(where, f'{k} is written twice')
+            f[k] = v.strip()
+        for k in ('Derived-from', 'Allocated-to', 'Verification'):
+            if not f.get(k):
+                err(where, f'missing {k}')
+        if f.get('Derived-from') == '-':
+            err(where, 'Derived-from names no parent')
+        for p in ids(f.get('Derived-from')):
+            if p not in reqs:
+                err(where, f'Derived-from {p} does not exist')
+            elif reqs[p]['soi'] not in own:
+                err(where, f'Derived-from {p} is not in an element of {repo} ({", ".join(own)})')
+            else:
+                children[p].append(rid)
+        for a in ids(f.get('Allocated-to')):
+            if not there(a):
+                warnings.append(f'{where}: Allocated-to {a} is not there yet')
+        for d in ids(f.get('Design')):
+            if not there(d):
+                err(where, f'Design {d} does not exist')
+        for d in ids(f.get('Decisions')):
+            if d not in decisions:
+                err(where, f'unknown decision {d}')
+        method, _, ref = f.get('Verification', '').partition(' ')
+        if f.get('Verification') and (method not in ('Test', 'Inspection', 'Analysis', 'Demo') or not ref):
+            err(where, 'Verification is "<Test|Inspection|Analysis|Demo> <reference>"')
+        elif method == 'Test':
+            for r in ids(ref):
+                if re.fullmatch(r'T\d\.\d', r):
+                    if r not in tests:
+                        err(where, f'unknown test {r}')
+                elif not there(r):
+                    warnings.append(f'{where}: test {r} is not there yet')
+    lines = []
+    for eid in own:
+        rows = sorted(q['id'] for q in reqs.values() if q['soi'] == eid)
+        lines += ['', f'{repo}, {elements[eid][0]} ({eid}): {sum(1 for p in rows if children[p])} of {len(rows)} derived']
+        lines += [f'  {p}  {", ".join(sorted(set(children[p]))) or "not derived"}' for p in rows]
+    return lines
+
+
+coverage = []
+for item in args.downstream:
+    repo, eq, root = item.partition('=')
+    if not eq or not root:
+        err(item, 'is not <repository>=<path>')
+        continue
+    coverage += check_downstream(repo, os.path.expanduser(root))
 
 # ------------------------------------------------------------------ TRACE.md
 def short(t, n=90):
@@ -329,6 +435,10 @@ if not errors:
             open(path, 'w', encoding='utf-8').write(content)
         elif not os.path.exists(path) or read(path) != content:
             err(rel, 'is not what the requirements generate; run with --write')
+if coverage:
+    print('\n'.join(coverage[1:]) + '\n')
+for w in warnings:
+    print('warn ', w)
 for e in errors:
     print('FAIL ', e)
 if not errors:

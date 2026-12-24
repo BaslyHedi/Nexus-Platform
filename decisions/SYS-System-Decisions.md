@@ -9,7 +9,7 @@ Numbering is `SYS-nn`, unique across the project and never reused. Format, and h
 | **SYS-01** | Layered over-discharge protection, not a cutoff module |
 | **SYS-02** | Five phases, paced by learning; Phase 1 is foundation, not driving |
 | **SYS-03** | Conventional systems engineering: one physical hierarchy, logical and physical views at each level |
-| **SYS-04** | *Proposed:* downstream trace, each repository keeps its software requirements in `docs/requirements.md`, read back by the checker |
+| **SYS-04** | Downstream trace: each repository keeps its software requirements in `docs/requirements.md`, each link written once, read back by the checker |
 
 ---
 
@@ -102,94 +102,55 @@ as a black box, the enabling system beside it, the system elements, and the elem
 
 ---
 
-## SYS-04 · Downstream trace: each repository keeps its software requirements in `docs/requirements.md`, read back by the checker
+## SYS-04 · Downstream trace: software requirements live in their repository, each link is written once
 
-**Proposed (2026-12-04), not decided.** An answer to open question 4 of [`../system/method.md`](../system/method.md#open-questions-of-the-method).
-It becomes a decision when it is merged; until then nothing in the repositories depends on it.
-
-**Proposal.**
+**Decision (2026-12-24).** Answers open question 4 of [`../system/method.md`](../system/method.md#open-questions-of-the-method).
 
 - **The split stays by level, as SYS-03 has it.** This repository holds the requirements down to the software elements.
   The repository that implements an element, per the configuration table of
-  [`Nexus-Enabling`](../requirements/system/Nexus-Enabling.md), holds the software requirements derived from them. Nothing
-  moves: this entry fixes how the two halves link.
-- **One file per repository, `docs/requirements.md`**: one coverage section per element the repository implements, headed
-  by the element ID, then one section *Software requirements* for the whole file. `Nexus-STM32-FBL` and `Nexus-STM32-App`
-  already have the coverage sections.
-- **A coverage table per section**, `| Parent | Topic | SWR |`: one row per requirement of the element, none missing.
-  *Topic* is a short label, never the statement (Nexus-Enabling-R003 cites, it does not restate). *SWR* lists the
-  software requirements derived from the row, empty until they are written. The parent's verification stays here and is
-  not repeated in the table.
-- **The software requirements as blocks**, all in the one section at the end, in the format of this repository's
-  requirement files ([`../requirements/README.md`](../requirements/README.md#a-file)), so one parser and one set of
-  writing rules serve both:
-
-  ```markdown
-  ### APP-SWR-001
-
-  **Statement.** While running, the application shall ...
-
-  - Derived-from: Nexus-Physical-01-06-R005
-  - Verification: Test app/tests/pattern
-  - Realised-by: SW
-  ```
-
-  The fields are *Statement* (EARS, [`../requirements/rules.md`](../requirements/rules.md)), *Derived-from* (one or more
-  requirements of the elements of the file, from one element or from several), *Verification* (`Test` with a path in
-  the repository, `Inspection`, `Analysis` or `Demo`) and *Realised-by*. No *Function*, *Allocated-to* or *Phase*: the
-  parent carries them.
-- **IDs are `<prefix>-SWR-nnn`**, the prefix one per repository, in a new *Prefix* column of the configuration table:
-  `FBL` for `Nexus-STM32-FBL` (both of its elements), `APP` for `Nexus-STM32-App`, the others named when their
-  repository is created. Numbers are never reused, as here.
-- **Read back, never copied in.** `tools/check-requirements.py --downstream <repository>=<path> ...` reads
-  `docs/requirements.md` from each clone named and reports. It writes nothing into this repository: `TRACE.md` and the
-  traceability page stay built from this repository alone.
-
-What the check reports, for each repository named:
-
-| Check | On failure |
-|---|---|
-| A section for each element the configuration table assigns to the repository, and none for another | error |
-| Each requirement of the element is a *Parent* row, and each *Parent* row is a requirement of the element | error |
-| Each block: the ID's form and prefix, unique; *Derived-from* names *Parent* rows of the file; the EARS clause and one "shall" | error |
-| Each block is listed in the *SWR* cell of each parent it derives from, and each *SWR* cell names existing blocks only | error |
-| A `Test` verification names a path that exists in the clone | error |
-| A *Parent* row with no software requirement yet | warning, listed as not derived |
+  [`Nexus-Enabling`](../requirements/system/Nexus-Enabling.md), holds the software requirements derived from them.
+- **One file per repository, `docs/requirements.md`**, for all the elements it implements, one block per software
+  requirement. The format is owned by
+  [`../requirements/README.md`](../requirements/README.md#software-requirements-in-their-repository), the writing rules by
+  [`../requirements/rules.md`](../requirements/rules.md).
+- **IDs are `<prefix>-SWR-nnn`**, one prefix per repository, in the configuration table. Numbers are never reused.
+- **Each link is written once, in the child.** A software requirement names its parents in `Derived-from`, and the part of
+  its repository that realises it in `Allocated-to`. No table lists the parents, their topics or their children: the
+  checker generates that view.
+- **Read back, never copied in.** `tools/check-requirements.py --downstream <repository>=<path>` reads
+  `docs/requirements.md` from a local clone, checks it and prints the coverage of each element. It writes nothing:
+  `TRACE.md` and the traceability page stay built from this repository alone.
 
 **Why.**
 
-- **The split by level is SYS-03's**, and both alternatives lose something. All of it here puts design detail into this
-  repository, against rule 5 of [`../requirements/rules.md`](../requirements/rules.md), and makes every software requirement
-  trail its code in a second repository and a second PR. All of it in the repositories loses the one source of what the
-  node must do.
-- **The format is the one this repository already uses.** One parser, one set of rules, and Markdown that diffs in the PR,
-  the reason SYS-03 gives for rejecting YAML.
-- **Read back rather than imported**, so facts still travel one way, out of this repository: the repositories cite, this
-  repository checks, nothing is copied back.
-- **One block may serve several elements.** Code shared by two elements of one repository, such as the image CRC of
-  the bootloader (Nexus-Physical-01-04-R004) and of the FBL-Updater (Nexus-Physical-01-05-R003), gets one software
-  requirement with both parents, listed in both rows. One block per element would repeat the text and let the copies
-  drift apart. That is why the blocks sit in one section for the file, not under an element.
-- **The cost to the two existing repositories is small.** Their coverage tables are already this table, less the
-  *Verification* column; the *SWR* column is renamed, and the blocks are added as the design is written.
+- **All software requirements here** would put design detail into this repository, against section 5 of the rules, and make
+  each one trail its code in a second repository and a second PR. **All requirements in the repositories** would lose the
+  one source of what the node must do.
+- **A link written on both sides drifts.** The first form of the two STM32 files, a coverage table with a column for the
+  derived requirements, held each link twice, and copied the parent list from here. The levels of this repository already
+  work from `Derived-from` alone, with the tree generated.
+- **`Allocated-to` keeps its meaning**, what one level down meets the requirement: here an element, there a path in the
+  repository. `Realised-by` is not used there: it would always read `SW`.
+- **One requirement may serve two elements.** Code shared by the bootloader and the FBL-Updater, such as an image CRC, gets
+  one software requirement with a parent in each, rather than two copies.
 
 **Rejected.**
 
-- **All software requirements here.** A software requirement changes with its code, and belongs in the same PR.
-- **The downstream trace committed into `TRACE.md`.** It would copy the repositories' facts here and go stale at each of
-  their commits. A joined view, if one is wanted, is generated on demand and not committed.
+- **The coverage generated into each repository, or into `TRACE.md`.** Either is a copy that goes stale at the other
+  side's next commit.
 - **A requirements tool** (Doorstop, sphinx-needs, ReqIF exchange): a second format and toolchain for some tens of
   requirements, where the checker already parses this one.
 - **Reading the repositories through the GitHub API.** It brings network access and tokens into the checker; the clones
-  are on the bench machine, and CI (question 9) clones its own.
+  are on the bench machine.
 
 **Consequences.**
 
-- The configuration table gains the *Prefix* column, and `tools/check-requirements.py` the `--downstream` option, reusing
-  its block parser.
-- `Nexus-STM32-FBL` and `Nexus-STM32-App` bring their `docs/requirements.md` to the format.
-- Open question 4 is answered. Questions 2 (which tag of a repository is checked), 5 (whether a test passed) and 9 (CI)
-  stay open, and this entry leaves them so: the check reads the working tree it is given, and a `Test` verification names
-  a test, not its result.
+- `docs/requirements.md` read alone does not show what is still to derive. The checker, run from here, does.
+- `Nexus-STM32-FBL` and `Nexus-STM32-App` take the format first. The Linux image, the flashing client, the heartbeat
+  program and the test applications follow, each getting its prefix when its repository writes its first software requirement.
+- Each repository's `CLAUDE.md` says where its software requirements are and links the format.
+- Left open in the method: which tag of a repository is checked (question 2), whether a test passed (question 5), a software
+  requirement that comes from a decision and has no parent (question 7), and the check in CI (question 9). Until question 7
+  is answered, `Derived-from` is mandatory.
 
-**To confirm.** Nothing yet: the format is checked when the first software requirements are written against it.
+**To confirm.** The format has not carried a real software requirement yet; the first ones written may change it.

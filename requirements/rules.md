@@ -3,7 +3,7 @@
 What a good requirement is in NEXUS, at every level. This file owns the **content** rules. The method, levels and relations
 are in [`../system/method.md`](../system/method.md); the block format and its fields are in [README.md](README.md).
 
-**The rules are the state of the art, adopted whole.** Section 1 takes three references as they are. Sections 2 to 5 are
+**The rules are the state of the art, adopted whole.** Section 1 takes three references as they are. Sections 2 to 6 are
 NEXUS's own application of them to each level, and every rule there cites the reference it applies. NEXUS claims
 conformance with none of the references; it uses their content as its rule set.
 
@@ -20,7 +20,7 @@ conformance with none of the references; it uses their content as its rule set.
 | | Characteristic | In NEXUS |
 |---|---|---|
 | C1 | **Necessary** | It traces up: to a parent requirement, or at the system level to a phase-plan item (`Need`). Without it the parent or the need has a gap |
-| C2 | **Appropriate** | Its intent and detail match the level of the entity it is about. Sections 2 to 5 say what that means per level |
+| C2 | **Appropriate** | Its intent and detail match the level of the entity it is about. Sections 2 to 6 say what that means per level |
 | C3 | **Unambiguous** | It has one reading for every reader |
 | C4 | **Complete** | It stands on its own, without its heading or its neighbours |
 | C5 | **Singular** | One capability, characteristic, constraint or quality |
@@ -122,8 +122,20 @@ All 42 apply. Where NEXUS sharpens one, the note says how.
 5. **A software element** states behaviour at its boundary, as the node sees it: on the bus, on the LEDs, in the memory
    regions, at the console. No internal design (modules, algorithms, libraries) unless a decision has fixed it, such as Cyphal (SW-01).
 6. **Hand-over**: nothing below a software element is written here. Its team derives the software requirements from these
-   and cites their IDs.
+   and cites their IDs, to section 6.
 7. **No repository obligations** (C2): CI, tags and builds belong to the enabling system.
+
+## 6. Software requirements
+
+Written in the repository that implements the element ([SYS-04](../decisions/SYS-System-Decisions.md)), in the format of
+[README.md](README.md#software-requirements-in-their-repository).
+
+1. **The subject is the software element or a named part of it** (R3): "The bootloader", "The LED pattern".
+2. **Only what adds to the parent** (C1, R30): a value, a state, a timing, an error reaction, a split between parts. The
+   parent's statement is never copied.
+3. **What the software does, not how the code does it** (C2, R31): functions, classes and algorithms belong in the design note.
+4. **Traced to its parents** (C1): `Derived-from`, one parent or several, never a restated table of them.
+5. **Verified in its repository where it can be** (C7): a host test or a build check before a bench test.
 
 **Checked by the tool.** `tools/check-requirements.py` enforces the EARS clause forms, one "shall" per statement, and R7, R8,
 R9, R10, R16, R17, R21, R24 and R32. The other rules need a reader.
@@ -131,7 +143,7 @@ R9, R10, R16, R17, R21, R24 and R32. The other rules need a reader.
 ## Before committing a requirement
 
 - Which EARS pattern is it, and is its subject the entity of its file (R1, R3)?
-- Does its detail fit its level (C2, sections 2 to 5)?
+- Does its detail fit its level (C2, sections 2 to 6)?
 - Does it trace up (`Need` or `Derived-from`) and across (`Function`) (C1)?
 - One thought, no combinator, no parentheses, no vague term or escape clause (R7, R8, R18, R19, R21)?
 - Does it say something its parent did not, or should the parent be allocated as-is (R30)?
