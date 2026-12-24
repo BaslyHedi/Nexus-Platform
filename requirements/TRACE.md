@@ -243,7 +243,7 @@ Which systems hold requirements on each function, from the `Function` fields.
     - **Nexus-Physical-02-01-R005**: The FRDM board shall provide the UART console on USB-C port J11.
 - **Nexus-Vehicle-R023**: The vehicle shall record the internal communication on board, with a timestamp for each m…
   - **Nexus-Physical-02-R010**: The node shall present the CAN controller as a SocketCAN interface.
-    - **Nexus-Physical-02-03-R004**: The Linux image shall include SocketCAN support for the FlexCAN controller.
+    - **Nexus-Physical-02-03-R004**: The Linux image shall include SocketCAN support for the FlexCAN1 controller.
   - **Nexus-Physical-02-R011**: The node shall record the bus traffic with candump, with a timestamp for each frame.
     - **Nexus-Physical-02-03-R005**: The Linux image shall include the candump tool.
 - **Nexus-Vehicle-R024**: The vehicle shall show continuously on the diagnostic port the signals that the on-board…
