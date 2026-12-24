@@ -147,7 +147,7 @@ as a black box, the enabling system beside it, the system elements, and the elem
 
 - `docs/requirements.md` read alone does not show what is still to derive. The checker, run from here, does.
 - `Nexus-STM32-FBL` and `Nexus-STM32-App` take the format first. The Linux image, the flashing client, the heartbeat
-  program and the test applications follow, each getting its prefix when its repository writes its first software requirement.
+  program and the test applications follow, each getting its prefix when its repository gets its `docs/requirements.md`.
 - Each repository's `CLAUDE.md` says where its software requirements are and links the format.
 - Left open in the method: which tag of a repository is checked (question 2), whether a test passed (question 5), a software
   requirement that comes from a decision and has no parent (question 7), and the check in CI (question 9). Until question 7

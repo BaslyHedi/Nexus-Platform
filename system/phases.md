@@ -49,7 +49,7 @@ criteria are met and the evidence named in it exists, and not before.
 | # | Deliverable | Done when |
 |---|---|---|
 | 1.1 | **Assembled vehicle** | Everything in [`../bom/BOM.md`](../bom/BOM.md) marked Phase 1 is fitted per [`../hardware/README.md`](../hardware/README.md); powers up from the battery with the harness checks passed; the fascia is on |
-| 1.2 | **CAN IDs for flashing** | The bus bit rate and timing (500 kbit/s, classic CAN) and the identifiers the bootloader uses (Cyphal node IDs, subjects and services for update, heartbeat and node info) are written down and **tagged as a release** in `Nexus-CAN-Utils`. **The application messages are not part of Phase 1**: their layer and content are decided in Phase 2 |
+| 1.2 | **CAN IDs for flashing** | The bus bit rate and timing (500 kbit/s, classic CAN) and the identifiers the bootloader uses (Cyphal node IDs, subjects and services for update, heartbeat and node info, and the version registers of SW-13) are written down and **tagged as a release** in `Nexus-CAN-Utils`. A few test messages between the RT-Node and the Linux-Node are part of it ([SW-15](../decisions/SW-Software-Decisions.md)). **The messages that drive are not part of Phase 1**: their layer and content are decided in Phase 2 |
 | 1.3 | **Bench demo** | The tests below pass |
 | 1.4 | **STM32 FBL** (flash bootloader) | A small bare-metal resident bootloader that, on request over CAN, receives an image by Cyphal file transfer, erases, writes and verifies it, then jumps to it. A broken or absent image leaves the FBL reachable. Unsigned and unencrypted: security is Phase 3 |
 | 1.5 | **STM32 app and FBL-Updater** | Two images the FBL can download: a **minimal app** (Zephyr: LED pattern, Cyphal heartbeat, shows what it hears) and an **FBL-Updater**, an image (toolchain decided when it is written) whose only job is to rewrite the FBL's own flash region, since a bootloader cannot overwrite itself while running |
@@ -62,8 +62,8 @@ criteria are met and the evidence named in it exists, and not before.
 
 | Test | What it proves | Pass criteria | Evidence |
 |---|---|---|---|
-| **T1.1** Flashable app | The FBL can take a new application over CAN, with no ST-LINK | An app image is sent from the PC adapter, then from the FRDM once T2.3 passes. The FBL verifies it and the STM32 boots into it. **10 consecutive cycles** with two different builds, each shown by the version in its node info. A download interrupted by pulling the CAN cable or the power leaves the FBL reachable and the next download succeeds | `candump` of one full download; the flasher's log of the 10 cycles |
-| **T1.2** Flashable FBL-Updater | The FBL itself can be replaced over CAN | The FBL-Updater is downloaded exactly like an app, runs, and rewrites the FBL region with a new build. After a power cycle the new FBL is the one running (shown by its version), and T1.1 still passes with it. The very first FBL goes on with the ST-LINK, which stays the recovery path | Flasher log; node info before and after |
+| **T1.1** Flashable app | The FBL can take a new application over CAN, with no ST-LINK | An app image is sent from the PC adapter, then from the FRDM once T2.3 passes. The FBL verifies it and the STM32 boots into it. **10 consecutive cycles** with two different builds, each shown by its full version string, read from the application version register ([SW-13](../decisions/SW-Software-Decisions.md)). A download interrupted by pulling the CAN cable or the power leaves the FBL reachable and the next download succeeds; after the cable, the heartbeat of the FBL gives the reason ([SW-16](../decisions/SW-Software-Decisions.md)) | `candump` of one full download; the flasher's log of the 10 cycles |
+| **T1.2** Flashable FBL-Updater | The FBL itself can be replaced over CAN | The FBL-Updater is downloaded exactly like an app, runs, and rewrites the FBL region with a new build. After a power cycle the new FBL is the one running (shown by the bootloader version register, SW-13), and T1.1 still passes with it. The very first FBL goes on with the ST-LINK, which stays the recovery path | Flasher log; the two version registers before and after |
 | **T1.3** LED patterns | You can tell by looking what the STM32 is running | The Nucleo's user LED (LD2) and the LED stick on plate 3 (BOM 1.3) show a pattern **distinct for each state**: FBL idle, FBL receiving, FBL-Updater running, app running. Each is recognisable at arm's length without the others being confused with it, and the patterns are written down in the FBL's and app's repositories | A short video showing all four states |
 
 **FRDM side**
@@ -72,7 +72,7 @@ criteria are met and the evidence named in it exists, and not before.
 |---|---|---|---|
 | **T2.1** Apps and their CI | One repository per Linux app works as a unit | At least two throwaway apps, each in **its own repository**, that print their own name and version. Each repository's CI builds from a clean clone on every push (cross-built for the i.MX 91) and publishes a **release artifact on a tag** | The CI runs and the two releases |
 | **T2.2** Yocto image | The image is reproducible and carries the released apps | A separate Yocto repository, built with `kas` from a clean clone, **fetches the apps at their release tags** and builds a minimal image that **boots from the SD card on the FRDM-IMX91S**. Logging in, both apps are present and print their names and versions | The boot log; the `kas` config and build log |
-| **T2.3** CAN exchange | The two nodes talk | On the vehicle's bus at 500 kbit/s, **the FRDM sends a Cyphal heartbeat and the STM32 shows that it receives it**, and **the STM32 sends one that the FRDM sees**, at the heartbeat rate, for **10 minutes with no error frames, bus-off or missed heartbeat**. The PC adapter, as the third node on the DE-9 port, sees both streams. The Linux side needs a small program for this, which is a third app repository | `candump` from the FRDM and from the PC adapter |
+| **T2.3** CAN exchange | The two nodes talk | On the vehicle's bus at 500 kbit/s, **the Linux-Node sends a Cyphal heartbeat and the RT-Node shows that it receives it**, and **the RT-Node sends one that the Linux-Node sees**, at the heartbeat rate, for **10 minutes with no error frames, bus-off or missed heartbeat**. In the same 10 minutes, **each speed and steering request of the Linux-Node comes back from the RT-Node with the value sent, before the next request**, and the state that the RT-Node reports follows the readiness command through standby, engaged and sleep ([SW-15](../decisions/SW-Software-Decisions.md)). No actuator moves. The PC adapter, as the third node on the DE-9 port, sees the traffic of both. The Linux side needs a small program for this, which is a third app repository | `candump` from the Linux-Node and from the PC adapter; the log of the Linux program, with zero echo errors and the longest round trip |
 
 ### Exit criteria
 
@@ -132,11 +132,11 @@ flashing client (it must run on Linux, which points at C++ or Rust), and how eac
 CI service and repository template; the branching and tag rules shared by all repositories. **The STM32 decisions
 (how a valid app is recognised, entry rules for the FBL, the pin map, the board definition, the
 LED patterns) are recorded when the STM32 repositories are created and the work starts**, not before. The
-application layer and the matrix beyond flashing are **Phase 2**.
+application layer and the matrix beyond flashing and the test messages (SW-15) are **Phase 2**.
 
 ### Out of Phase 1
 
-The application messages of the CAN matrix, motors, steering, encoders and the INA226 (first thing in Phase 2), closed-loop speed and steering control, odometry, the IMU, operator input beyond bench tools, Wi-Fi teleop,
+The messages of the CAN matrix that drive the vehicle, motors, steering, encoders and the INA226 (first thing in Phase 2), closed-loop speed and steering control, odometry, the IMU, operator input beyond bench tools, Wi-Fi teleop,
 containers, secure boot, signed images, OTA of the Linux side, the Pi 5, ROS 2, any sensor. None is forbidden if it comes free, but none gates the phase.
 
 ---

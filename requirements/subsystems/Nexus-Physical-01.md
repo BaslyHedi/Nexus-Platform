@@ -1,4 +1,4 @@
-# Nexus-Physical-01 - STM32 node: real-time control
+# Nexus-Physical-01 - RT-Node: real-time control
 
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
@@ -32,7 +32,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R003
 
-**Statement.** The node shall terminate the bus at the STM32 end.
+**Statement.** The node shall terminate the bus at the RT-Node end.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -47,13 +47,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
-- Allocated-to: Nexus-Physical-01-06
+- Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-06-R002
+- Verification: Integration Nexus-Physical-01-04-R014, Nexus-Physical-01-04-R015, Nexus-Physical-01-05-R006, Nexus-Physical-01-06-R002
 
 ### Nexus-Physical-01-R005
 
-**Statement.** When the node receives a heartbeat from the FRDM node, the node shall indicate the reception on an LED.
+**Statement.** When the node receives a heartbeat from the Linux-Node, the node shall indicate the reception on an LED.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -67,9 +67,9 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Vehicle-R012, Nexus-Vehicle-R013
-- Allocated-to: Nexus-Physical-01-04
+- Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-06
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-04-R002
+- Verification: Integration Nexus-Physical-01-04-R002, Nexus-Physical-01-04-R013, Nexus-Physical-01-06-R007
 
 ### Nexus-Physical-01-R007
 
@@ -143,13 +143,14 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R014
 
-**Statement.** When asked over the bus, the node shall report the version of the running program in the node info.
+**Statement.** When asked over the bus, the node shall report the version of each image that the node holds.
 
 - Function: Nexus-Logical-503-F04
 - Derived-from: Nexus-Vehicle-R018
 - Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-04-R012, Nexus-Physical-01-05-R005, Nexus-Physical-01-06-R006
+- Verification: Integration Nexus-Physical-01-04-R012, Nexus-Physical-01-04-R016, Nexus-Physical-01-04-R017, Nexus-Physical-01-05-R005, Nexus-Physical-01-05-R007, Nexus-Physical-01-06-R006, Nexus-Physical-01-06-R008
+- Decisions: SW-13
 
 ### Nexus-Physical-01-R015
 
@@ -194,3 +195,69 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-02-R007, Nexus-Physical-01-02-R008
 - Decisions: HW-14, HW-19
+
+### Nexus-Physical-01-R019
+
+**Statement.** When the node receives a speed or steering test request, the node shall send the received value back to the Linux-Node.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-06-R009, Nexus-Physical-01-06-R010
+- Decisions: SW-15
+
+### Nexus-Physical-01-R020
+
+**Statement.** The node shall publish the test state at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-06-R011, Nexus-Physical-01-06-R012, Nexus-Physical-01-06-R013
+- Decisions: SW-15
+
+### Nexus-Physical-01-R021
+
+**Statement.** When the node receives a test request of the CAN matrix, the node shall keep the motor commands and the servo command unchanged.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-06-R014
+- Decisions: SW-15
+
+### Nexus-Physical-01-R022
+
+**Statement.** While an update runs, the node shall report the state of the update in the heartbeat.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R025
+- Allocated-to: Nexus-Physical-01-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R018
+- Decisions: SW-16
+
+### Nexus-Physical-01-R023
+
+**Statement.** If an update fails, then the node shall report the reason of the failure in the heartbeat.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R026
+- Allocated-to: Nexus-Physical-01-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R019
+- Decisions: SW-16
+
+### Nexus-Physical-01-R024
+
+**Statement.** When asked for the node info, the node shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R018
+- Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R020, Nexus-Physical-01-05-R008, Nexus-Physical-01-06-R015
+- Decisions: SW-14

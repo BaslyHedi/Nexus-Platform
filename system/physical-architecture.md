@@ -28,7 +28,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-102-F03` Expose controls & service access | Rear fascia | 06 |
 | `Nexus-Logical-201-F01` Produce drive torque, rear wheels | Fitted and supplied, not driven | 07; 01 (01-01, 01-02) provides the command interface |
 | `Nexus-Logical-202-F01` Set front wheel angle | Fitted and supplied, not driven | 08; 01 (01-01, 01-02) provides the command interface |
-| `Nexus-Logical-401-F01` Exchange signals between nodes | Cyphal heartbeat and update transfer at 500 kbit/s | 04; 01 (01-01 to 01-04, 01-06); 02 (02-01, 02-03, 02-04) |
+| `Nexus-Logical-401-F01` Exchange signals between nodes | Cyphal heartbeat and update transfer at 500 kbit/s | 04; 01 (01-01 to 01-06); 02 (02-01, 02-03, 02-04) |
 | `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage | 02 (02-01, 02-02, 02-03) |
 | `Nexus-Logical-501-F02` Emergency stop & safe stop | SW1 cuts the drive | 05, 06 |
 | `Nexus-Logical-503-F03` Log & replay bus and sensor data | `candump` on board | 02 (02-03) |
@@ -49,7 +49,7 @@ between them. Element IDs are hierarchical, `Nexus-Physical-01-NN` inside `Nexus
 these elements, never to the repositories that implement the software ones (configuration table in
 [`../requirements/system/Nexus-Enabling.md`](../requirements/system/Nexus-Enabling.md)).
 
-### Nexus-Physical-01, STM32 node
+### Nexus-Physical-01, RT-Node
 
 Drawn in [Nexus-Physical-01-Local-View](renders/Nexus-Physical-01-Local-View.svg), which owns the element list.
 
@@ -73,7 +73,7 @@ Drawn in [Nexus-Physical-01-Local-View](renders/Nexus-Physical-01-Local-View.svg
 | 01-02 carrier | 01-07 LED stick | data from PC12, 5 V and GND from the 5 V input, through the LED header at the rear of board A (HW-22, HW-24) |
 | 01-01 MCU board | bench PC | SWD through the STLINK-V3EC, by USB at the fascia |
 
-### Nexus-Physical-02, FRDM node
+### Nexus-Physical-02, Linux-Node
 
 Drawn in [Nexus-Physical-02-Local-View](renders/Nexus-Physical-02-Local-View.svg), which owns the element list. Board facts
 from the FRDM-IMX91S schematic SCH-95020 rev B.

@@ -18,9 +18,13 @@ Format, and how to add one: [README](README.md).
 | **SW-10** | The FBL uses SRAM1 only and no FPU; the hand-off record is in the 2 KB backup SRAM |
 | **SW-11** | The FBL still runs from the SRAM; the H533 vector table is 596 bytes, so the version record moves to 0x400 |
 | **SW-12** | The STM32 memory map is written once, in a C header of the FBL's `interface/`; the linker scripts are preprocessed from it |
+| **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
+| **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
+| **SW-15** | The nodes are the RT-Node, the Linux-Node, the Linux-Flasher and the Tester; Cyphal test messages between the first two join Phase 1 |
+| **SW-16** | The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
-*Decided in Phase 1*: the CAN matrix and its tooling, the Zephyr board port, the
+*Decided in Phase 1*: the Zephyr board port, the
 repository and CI template, and how the STM32 reports a fault to the i.MX 91. Related hardware constraints are
 [HW-10](HW-Electrical-Decisions.md) (I²C pins) and [SYS-01](SYS-System-Decisions.md) (over-discharge protection).
 
@@ -81,6 +85,8 @@ run on Linux so it works from the PC adapter now and from the i.MX 91 later.
 ---
 
 ## SW-02 · The FBL's Cyphal stack is written in-house, not taken from libcanard
+
+**Updated by SW-13** (2026-12-24): the scope also has the register services, `uavcan.register.Access` and `uavcan.register.List`.
 
 **Decision (2026-10-11).** The FBL carries its own implementation of Cyphal/CAN: the CAN identifier layout, the
 tail byte, segmentation and reassembly of multi-frame transfers, the transfer CRC and transfer-ID handling, and the
@@ -420,7 +426,7 @@ instruction, constant or vector is fetched from the flash. The constructor table
 
 ## SW-08 · Every image carries a 64-byte version record at a fixed offset
 
-**Updated by SW-11** (2026-11-01): on the STM32H533 the record is at offset `0x400`, not `0x200`. The vector table is 596 bytes there.
+**Updated by SW-11** (2026-11-01): on the STM32H533 the record is at offset `0x400`, not `0x200`. The vector table is 596 bytes there. **Updated by SW-13** (2026-12-24): the programs on the STM32 read the records and report them over the bus.
 
 **Decision (2026-10-14).** Every image of the STM32 (the FBL, the application, the FBL-Updater) carries a **64-byte version
 record at offset `0x200` from the start of its flash region**, after the vector table and before the first code. For the
@@ -714,3 +720,190 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 - That the application's Zephyr build can take the header and its own preprocessed linker script without fighting
   Zephyr's linker generator. Checked when the application is linked for `0x08040000`.
 
+---
+
+## SW-13 · The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers
+
+**Decision (2026-12-24).** The version of an image is reported over the bus as the **full string of its version record**
+(SW-08), such as `FBL_Nexus_v1_00-01-00`, up to its NUL. Two read-only registers carry it, read with
+`uavcan.register.Access` 1.0 (service 384):
+
+| Register | Content | The same in UDS |
+|---|---|---|
+| `nexus.version.bootloader` | The record of the bootloader region | DID `F180` |
+| `nexus.version.application` | The record of the application region | DID `F181` |
+
+- **Each program on the STM32 serves both**: the bootloader, the application and the FBL-Updater. Each reads the two records
+  from the flash at offset `0x400` of their regions (SW-09, SW-11), so the answer does not depend on which one runs.
+- **Type string, immutable, persistent.** Without a valid image in the application region, `nexus.version.application` is a
+  string of zero length. The Cyphal *empty* value is not used for that: it means that the register does not exist.
+- **`uavcan.register.List` 1.0 (service 385) is served too**, so a generic tool such as `yakut` finds the registers.
+- **`uavcan.node.GetInfo` follows the standard.** Its software version is the major and minor version of the application, also
+  when the bootloader answers, and zeros without a valid application.
+- **The register names belong to the CAN matrix**, in `Nexus-CAN-Utils`.
+
+**Why.**
+
+- **The node info cannot carry it.** `uavcan.node.GetInfo` has one software version, major and minor only: two builds that
+  differ in the bugfix look the same, and the bootloader and the application cannot both be reported.
+- **Registers are the Cyphal answer to the UDS data identifier**: a typed value read by its identifier, here a name. The
+  standard reserves no register name for a software version, so the names are NEXUS's own.
+- **The string is already in each image**, at a fixed offset, for this kind of reader. Nothing is written twice.
+
+**Rejected.**
+
+- **The optional `software_image_crc` of the node info.** It tells two builds apart, but names neither, and still covers one image.
+- **The version inside the node name of the node info.** The name identifies the node and has its own character set.
+- **A NEXUS service of its own.** The register interface does it, and standard tools already speak it.
+
+**Consequences.**
+
+- The FBL's stack serves two more services (SW-02). The answer to a version read is a multi-frame transfer on classic CAN.
+- The flashing client decides the result of a download on the full string, not on major and minor.
+- The application and the FBL-Updater must carry their version record, which SW-08 left for later.
+
+**To confirm.**
+
+- The software type of the FBL-Updater in its record. SW-08 has `FBL` and `APP` only.
+- The size the two services add to the FBL.
+- That `yakut` reads and lists the registers, on the bench.
+
+---
+
+## SW-14 · The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node
+
+**Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-CAN-Utils`. A Python
+generator in the same repository checks it and produces the two forms that are read:
+
+- **A C header**, for the STM32 programs and the Linux programs. It is not committed: the CI generates it and attaches it to
+  the release of each tag.
+- **A Markdown table**, `docs/can-matrix.md`, committed. The CI fails when it differs from the YAML file.
+
+The values live in the YAML file only. The choices behind them:
+
+- **Node IDs are fixed in the matrix.** The STM32 node has **one ID, shared by the bootloader, the FBL-Updater and the
+  application**. The FRDM has two, one for each of its programs that is a node (SW-15). The PC tools
+  share one, from the two that the standard reserves for diagnostic tools (126 and 127), so one of them uses it at a time.
+- **The bit timing is in the matrix**: 16 time quanta, sample point 87.5 %, jump width 2. Both controllers reach it with a
+  whole prescaler, from 24 MHz on the STM32 and 40 MHz on the i.MX 91.
+- **Each node has a name**, reported in its node info: `nexus.` and the node. The standard advises a reversed Internet domain, which
+  the project does not have.
+- **Each service names its servers and its clients**, since the roles swap in an update.
+- **The heartbeat period is the longest that the standard allows**, 1 s.
+- **Phase 1 scope:** flashing, heartbeat, version and the test messages of SW-15. The messages that drive are Phase 2 (SW-01).
+
+**Why.**
+
+- **Each consumer reads the same numbers.** The matrix is shared by two computers, a bench PC and several languages, so it
+  needs a source that belongs to none of them.
+- **The generator is released with the matrix**, so one tag always names a matching pair. This repository holds no code.
+- **One ID for the STM32**, because its three programs are one node on the bus and never run together. The flashing client
+  follows the node through the update by that ID.
+- **A header at the release** spares the consumers Python and the generator.
+
+**Rejected.**
+
+- **The C header as the source.** It cannot be checked for a duplicate ID or a value out of range, and it suits C and C++ only.
+- **A DBC file.** It describes the signals of single frames, not Cyphal transfers and services.
+- **DSDL files for the matrix.** DSDL describes data types. It joins the matrix when NEXUS has a type of its own, and it does
+  not carry node IDs or rates.
+- **Plug-and-play node IDs**, given out by an allocator on the bus. Two nodes do not need them, and the bootloader would depend
+  on another node to start.
+
+**Consequences.**
+
+- **The hand-off record does not carry the ID of the STM32** (SW-10): the bootloader takes it from the matrix, as the
+  application does. This closes the open question of SW-06. The record still carries the ID of the requesting node.
+- The header carries the version of the matrix, so a consumer can compare it with the tag it pins and fail its build
+  (Nexus-Enabling-R011).
+- **The STM32 must clock its CAN from the 24 MHz crystal.** The bit tolerates an oscillator error of 0.485 %, and the internal
+  oscillator (HSI) can be off by more than 1 % over temperature. The FBL starts the crystal before it uses the bus.
+- The CI of `Nexus-CAN-Utils` runs on GitHub Actions. The CI of the other repositories is not decided here.
+
+**To confirm.**
+
+- The bit timing on the bench, with the Tester on the bus. The calculation is in `docs/bus-timing.md` of `Nexus-CAN-Utils`.
+- How each consumer takes the header of a tag. It is decided in the repository of the consumer.
+- The release step of the CI, which first runs on the first tag.
+
+---
+
+## SW-15 · The nodes are the RT-Node, the Linux-Node, the Linux-Flasher and the Tester; Cyphal test messages between the first two join Phase 1
+
+**Decision (2026-12-24).** The bus has these nodes: the **RT-Node** (the STM32), the **Linux-Node** (the FRDM), the **Linux-Flasher**
+(the flashing client on the FRDM) and the **Tester** (the PC). [The glossary](../requirements/glossary.md) is the one place that defines them, and the CAN matrix gives each its node ID (SW-14).
+The names use "node", the word of the Cyphal standard for whatever has a node ID. The Linux-Node drives the
+RT-Node. The Tester flashes the RT-Node now, and the Linux-Flasher does later.
+
+**Six test messages** between the RT-Node and the Linux-Node are added to the matrix for Phase 1. The Linux-Node sends a readiness command, a speed and a
+steering angle. The RT-Node sends back its state and the speed and the angle that it received. **The RT-Node moves nothing on them**,
+and their names start with `test_`.
+
+**The Cyphal code of the flashing client is written once**, for Linux, as a library, and moves from the Tester to the FRDM unchanged.
+There it is a node of its own, the **Linux-Flasher**, with its own node ID beside the Linux-Node.
+
+**Why.**
+
+- **A heartbeat only shows that a node is there.** An echoed value shows that both nodes write and read the same signal, and how
+  long the round trip takes.
+- **Cyphal has the types already.** The speed and the angle are standard SI types (`uavcan.si.unit`). The readiness and the state are
+  the types of UDRAL (`reg.udral`), the public set of the Cyphal project for drives. Each fits in one CAN frame.
+- **The direction is the one of the vehicle**: the Linux-Node asks, the RT-Node acts and reports.
+- **One node ID is one program.** Two programs with one ID would publish two heartbeats that contradict each other and count their
+  transfers separately, so that a receiver drops valid messages as duplicates.
+
+**Rejected.**
+
+- **One Linux program for the heartbeat and the flashing, now.** It needs one ID only and may suit Phase 2, which the library keeps
+  open. For Phase 1 the two programs stay independent.
+- **The full servo or motor service of UDRAL.** It is made for one actuator with its setpoint, feedback and power, which is more
+  than a bus test needs. It is a candidate for Phase 2.
+- **NEXUS types of our own.** Nothing here needs one.
+- **The real drive messages now.** They need time-outs, limits and the safe stop, which are Phase 2.
+
+**Consequences.**
+
+- **T2.3 checks the echo**, and the requirements are on the application (Nexus-Physical-01-06) and the heartbeat program
+  (Nexus-Physical-02-04). An echo answers one request, so a lost message shows.
+- The messages that drive are still decided in Phase 2 (SW-01), and the test messages are then removed or replaced.
+- The names are used in the matrix, the requirements and the system drawings, where a node of the bus is meant. The chips, the boards and
+  the flash keep their part names. The decisions before this one say "STM32 node" and "FRDM node", which mean the same.
+- `yakut` listens without a node ID, so it can watch the bus while the flashing client uses the ID of the Tester. To send, it needs
+  the ID, and only one of them can have it.
+
+**To confirm.**
+
+- The two `reg.udral` types have version 0.1, which may still change. The matrix names the commit they come from.
+
+---
+
+## SW-16 · The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat
+
+**Decision (2026-12-24).** The heartbeat of the bootloader carries the state of the update in its **vendor-specific status code**, the
+8-bit field that Cyphal leaves free. Codes below 16 are states: idle, erasing, receiving, checking. **Codes from 16 on are the
+reason of a failed update**, and stay until the next software-update request. The codes are in the CAN matrix (SW-14). The other
+programs send 0.
+
+**Why.**
+
+- **Cyphal has no message that says why an update failed.** The mode of the heartbeat is "software update" as long as the bootloader
+  runs, also after a failure, so a wrong CRC and a pulled cable look the same.
+- **The heartbeat is sent anyway**, so the reason costs no message, no service and no code beyond one byte. It reaches each node on the
+  bus, also one that joins after the failure.
+- **It is the counterpart of the negative response code of UDS**, as a broadcast.
+
+**Rejected.**
+
+- **`uavcan.diagnostic.Record`**, a text message. It is multi-frame, needs text in the bootloader, and is lost for whoever was not
+  listening.
+- **A register with the last error.** It has to be asked for, and the client would have to know when.
+
+**Consequences.**
+
+- The flashing client ends a download as soon as it sees a failure code, with its name in the log, and does not wait for its time-out.
+- The bootloader clears the code when it accepts a request, before it answers, so that the client never takes an old failure for a new one.
+- The code is not kept over a reset or a power loss.
+
+**To confirm.**
+
+- The list of codes, when the update state machine of the bootloader is written.

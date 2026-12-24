@@ -1,4 +1,4 @@
-# Nexus-Physical-02 - FRDM node: Linux compute
+# Nexus-Physical-02 - Linux-Node: high-level compute
 
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
@@ -33,7 +33,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R003
 
-**Statement.** The node shall terminate the bus at the FRDM end.
+**Statement.** The node shall terminate the bus at the Linux-Node end.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -54,7 +54,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R005
 
-**Statement.** When the node receives a heartbeat from the STM32 node, the node shall log the heartbeat.
+**Statement.** When the node receives a heartbeat from the RT-Node, the node shall log the heartbeat.
 
 - Function: Nexus-Logical-401-F01
 - Derived-from: Nexus-Vehicle-R011
@@ -64,7 +64,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R006
 
-**Statement.** When the bootloader of the STM32 node requests an image, the node shall serve the image.
+**Statement.** When the bootloader of the RT-Node requests an image, the node shall serve the image.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Vehicle-R013
@@ -132,3 +132,58 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-01-R005
 - Decisions: MEC-05
+
+### Nexus-Physical-02-R013
+
+**Statement.** When an update is started on the console, the node shall send a software-update request to the RT-Node.
+
+- Function: Nexus-Logical-504-F01
+- Derived-from: Nexus-Vehicle-R013
+- Allocated-to: Nexus-Physical-02-05
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-05-R005
+- Decisions: SW-01
+
+### Nexus-Physical-02-R014
+
+**Statement.** The node shall publish each test request of the CAN matrix at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R004, Nexus-Physical-02-04-R005, Nexus-Physical-02-04-R006
+- Decisions: SW-15
+
+### Nexus-Physical-02-R015
+
+**Statement.** The node shall check each value that the RT-Node sends back against the value sent.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R007, Nexus-Physical-02-04-R008
+- Decisions: SW-15
+
+### Nexus-Physical-02-R016
+
+**Statement.** When the node receives the test state from the RT-Node, the node shall log the test state.
+
+- Function: Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R024
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R009
+- Decisions: SW-15
+
+### Nexus-Physical-02-R017
+
+**Statement.** When asked for the node info, the node shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R018
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-05
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R010, Nexus-Physical-02-05-R006
+- Decisions: SW-14

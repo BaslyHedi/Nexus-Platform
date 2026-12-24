@@ -154,7 +154,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Derived-from: -
 - Allocated-to: Nexus-Physical-02, Nexus-Physical-04, Nexus-Physical-01
 - Phase: 1
-- Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R006, Nexus-Physical-01-R007, Nexus-Physical-01-R008, Nexus-Physical-02-R006
+- Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R006, Nexus-Physical-01-R007, Nexus-Physical-01-R008, Nexus-Physical-02-R006, Nexus-Physical-02-R013
 
 ### Nexus-Vehicle-R014
 
@@ -209,7 +209,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Derived-from: -
 - Allocated-to: Nexus-Physical-01, Nexus-Physical-02
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-R014, Nexus-Physical-02-R009
+- Verification: Integration Nexus-Physical-01-R014, Nexus-Physical-02-R009, Nexus-Physical-01-R024, Nexus-Physical-02-R017
 
 ### Nexus-Vehicle-R019
 
@@ -265,3 +265,39 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Allocated-to: Nexus-Physical-02
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-R010, Nexus-Physical-02-R011
+
+### Nexus-Vehicle-R024
+
+**Statement.** The vehicle shall show continuously on the diagnostic port the signals that the on-board programs exchange.
+
+- Need: T2.3
+- Function: Nexus-Logical-401-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-04, Nexus-Physical-01, Nexus-Physical-02
+- Phase: 1
+- Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R019, Nexus-Physical-01-R020, Nexus-Physical-01-R021, Nexus-Physical-02-R014, Nexus-Physical-02-R015, Nexus-Physical-02-R016
+- Decisions: SW-15
+
+### Nexus-Vehicle-R025
+
+**Statement.** While a software update runs, the vehicle shall report the state of the software update on the diagnostic port.
+
+- Need: T1.1
+- Function: Nexus-Logical-503-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-R022
+- Decisions: SW-16
+
+### Nexus-Vehicle-R026
+
+**Statement.** If a software update fails, then the vehicle shall report the reason of the failure on the diagnostic port.
+
+- Need: T1.1
+- Function: Nexus-Logical-503-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-R023
+- Decisions: SW-16

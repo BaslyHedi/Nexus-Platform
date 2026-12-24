@@ -44,7 +44,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-03-R004
 
-**Statement.** The Linux image shall include SocketCAN support for the FlexCAN controller.
+**Statement.** The Linux image shall include SocketCAN support for the FlexCAN1 controller.
 
 - Function: Nexus-Logical-503-F03
 - Derived-from: Nexus-Physical-02-R010
