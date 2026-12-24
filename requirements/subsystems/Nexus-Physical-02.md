@@ -132,3 +132,14 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-01-R005
 - Decisions: MEC-05
+
+### Nexus-Physical-02-R013
+
+**Statement.** When an update is started on the console, the node shall send a software-update request to the STM32 node.
+
+- Function: Nexus-Logical-504-F01
+- Derived-from: Nexus-Vehicle-R013
+- Allocated-to: Nexus-Physical-02-05
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-05-R005
+- Decisions: SW-01

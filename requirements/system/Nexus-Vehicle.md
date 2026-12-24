@@ -154,7 +154,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Derived-from: -
 - Allocated-to: Nexus-Physical-02, Nexus-Physical-04, Nexus-Physical-01
 - Phase: 1
-- Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R006, Nexus-Physical-01-R007, Nexus-Physical-01-R008, Nexus-Physical-02-R006
+- Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R006, Nexus-Physical-01-R007, Nexus-Physical-01-R008, Nexus-Physical-02-R006, Nexus-Physical-02-R013
 
 ### Nexus-Vehicle-R014
 
