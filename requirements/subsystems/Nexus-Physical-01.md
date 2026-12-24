@@ -228,3 +228,36 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-06-R014
 - Decisions: SW-15
+
+### Nexus-Physical-01-R022
+
+**Statement.** While an update runs, the node shall report the state of the update in the heartbeat.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R025
+- Allocated-to: Nexus-Physical-01-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R018
+- Decisions: SW-16
+
+### Nexus-Physical-01-R023
+
+**Statement.** If an update fails, then the node shall report the reason of the failure in the heartbeat.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R026
+- Allocated-to: Nexus-Physical-01-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R019
+- Decisions: SW-16
+
+### Nexus-Physical-01-R024
+
+**Statement.** When asked for the node info, the node shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R018
+- Allocated-to: Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R020, Nexus-Physical-01-05-R008, Nexus-Physical-01-06-R015
+- Decisions: SW-14

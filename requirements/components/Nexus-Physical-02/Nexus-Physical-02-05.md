@@ -65,3 +65,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.1
 - Realised-by: SW
 - Decisions: SW-01
+
+### Nexus-Physical-02-05-R006
+
+**Statement.** When asked for the node info, the flashing client shall report the node name that the CAN matrix gives to the node ID in use.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-02-R017
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-14

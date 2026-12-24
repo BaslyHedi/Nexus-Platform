@@ -114,3 +114,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T2.3
 - Realised-by: SW
 - Decisions: SW-15
+
+### Nexus-Physical-02-04-R010
+
+**Statement.** When asked for the node info, the heartbeat program shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-02-R017
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T2.3
+- Realised-by: SW
+- Decisions: SW-14

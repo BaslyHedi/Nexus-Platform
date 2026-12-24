@@ -41,14 +41,16 @@ A term in a requirement means exactly what this file says.
 | **FBL-Updater** | Software element `Nexus-Physical-01-05`: an image whose only job is to rewrite the bootloader region. Built from the same repository as the bootloader |
 | **Heartbeat** | The periodic Cyphal message by which a node announces that it runs (SW-01) |
 | **Image** | A program in the binary form that is written to flash or to the SD card |
+| **Linux-Flasher** | The flashing client when it runs on the FRDM-IMX91S. It is a node of its own beside the Linux-Node, because it is a second program with its own heartbeat (SW-15) |
 | **Linux-Node** | The node for high-level compute, `Nexus-Physical-02`: the FRDM-IMX91S with its SD card and software. It drives the RT-Node. "FRDM node" in the decisions before SW-15 |
 | **Logic branch** | The circuit SW2 switches: the 5 V converter, which feeds both nodes (HW-08, HW-17) |
 | **Memory map** | The division of the STM32 flash into the bootloader region and the application region, a design artefact of the RT-Node, fixed by SW-09 |
-| **Node** | The general term for whatever takes part in the CAN bus with its own node ID. NEXUS has three: the **RT-Node**, the **Linux-Node** and the **Tester**. In the file of a node, "the node" is that node. The node IDs are in the CAN matrix |
+| **Node** | The general term for whatever takes part in the CAN bus with its own node ID. NEXUS has four: the **RT-Node**, the **Linux-Node**, the **Linux-Flasher** and the **Tester**. In the file of a node, "the node" is that node. The node IDs are in the CAN matrix |
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
 | **RT-Node** | The node for real-time control, `Nexus-Physical-01`: the NUCLEO-H533RE on its carrier boards with its software. "STM32 node" in the decisions before SW-15 |
 | **Software element** | A system element made of software, handed over to the team that implements it |
+| **Status code** | The free 8-bit code in the Cyphal heartbeat. The bootloader reports the state of an update and the reason of a failure in it, with the codes of the CAN matrix (SW-16) |
 | **Test message** | A message of the CAN matrix whose name starts with `test_`, for the bus test between the RT-Node and the Linux-Node (SW-15) |
 | **Test request** | A test message that the Linux-Node sends: the readiness command, the speed or the steering angle. The RT-Node answers the readiness command with its **test state**, the other two with an echo |
 | **Tester** | The node that is not in the vehicle: the PC on the diagnostic port, with the flashing client or a diagnostic tool. Part of the enabling system |

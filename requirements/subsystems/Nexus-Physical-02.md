@@ -176,3 +176,14 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-04-R009
 - Decisions: SW-15
+
+### Nexus-Physical-02-R017
+
+**Statement.** When asked for the node info, the node shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R018
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-05
+- Phase: 1
+- Verification: Integration Nexus-Physical-02-04-R010, Nexus-Physical-02-05-R006
+- Decisions: SW-14

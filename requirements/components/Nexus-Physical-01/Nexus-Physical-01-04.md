@@ -204,3 +204,39 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T1.1
 - Realised-by: SW
 - Decisions: SW-13
+
+### Nexus-Physical-01-04-R018
+
+**Statement.** While an update runs, the bootloader shall report the state of the update as a status code of the CAN matrix in the heartbeat.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R022
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-16
+
+### Nexus-Physical-01-04-R019
+
+**Statement.** If an update fails, then the bootloader shall report the reason as a status code of the CAN matrix in the heartbeat until the next software-update request.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R023
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-16
+
+### Nexus-Physical-01-04-R020
+
+**Statement.** When asked for the node info, the bootloader shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R024
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-14

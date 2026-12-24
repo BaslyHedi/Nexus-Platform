@@ -174,3 +174,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test T2.3
 - Realised-by: SW
 - Decisions: SW-15
+
+### Nexus-Physical-01-06-R015
+
+**Statement.** When asked for the node info, the application shall report the node name of the CAN matrix.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R024
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-14

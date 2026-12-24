@@ -209,7 +209,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Derived-from: -
 - Allocated-to: Nexus-Physical-01, Nexus-Physical-02
 - Phase: 1
-- Verification: Integration Nexus-Physical-01-R014, Nexus-Physical-02-R009
+- Verification: Integration Nexus-Physical-01-R014, Nexus-Physical-02-R009, Nexus-Physical-01-R024, Nexus-Physical-02-R017
 
 ### Nexus-Vehicle-R019
 
@@ -277,3 +277,27 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Phase: 1
 - Verification: Integration Nexus-Physical-04-R006, Nexus-Physical-01-R019, Nexus-Physical-01-R020, Nexus-Physical-01-R021, Nexus-Physical-02-R014, Nexus-Physical-02-R015, Nexus-Physical-02-R016
 - Decisions: SW-15
+
+### Nexus-Vehicle-R025
+
+**Statement.** While a software update runs, the vehicle shall report the state of the software update on the diagnostic port.
+
+- Need: T1.1
+- Function: Nexus-Logical-503-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-R022
+- Decisions: SW-16
+
+### Nexus-Vehicle-R026
+
+**Statement.** If a software update fails, then the vehicle shall report the reason of the failure on the diagnostic port.
+
+- Need: T1.1
+- Function: Nexus-Logical-503-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-R023
+- Decisions: SW-16

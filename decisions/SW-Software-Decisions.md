@@ -21,6 +21,7 @@ Format, and how to add one: [README](README.md).
 | **SW-13** | The STM32 reports the full version strings of the bootloader and the application as two Cyphal registers |
 | **SW-14** | The CAN matrix is one YAML file in `Nexus-CAN-Utils`, with a generator beside it; fixed node IDs, one for the whole STM32 node |
 | **SW-15** | The nodes are the RT-Node, the Linux-Node and the Tester; Cyphal test messages between the first two join Phase 1 |
+| **SW-16** | The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -781,10 +782,13 @@ generator in the same repository checks it and produces the two forms that are r
 The values live in the YAML file only. The choices behind them:
 
 - **Node IDs are fixed in the matrix.** The STM32 node has **one ID, shared by the bootloader, the FBL-Updater and the
-  application**. The FRDM has its own. The PC tools share one, from the two that the standard reserves for diagnostic tools
+  application**. The FRDM has two, one for each of its programs that is a node (SW-15). The PC tools share one, from the two that the standard reserves for diagnostic tools
   (126 and 127), so one of them uses it at a time.
 - **The bit timing is in the matrix**: 16 time quanta, sample point 87.5 %, jump width 2. Both controllers reach it with a
   whole prescaler, from 24 MHz on the STM32 and 40 MHz on the i.MX 91.
+- **Each node has a name**, reported in its node info: `nexus.` and the node. The standard advises a reversed Internet domain, which
+  the project does not have.
+- **Each service names its servers and its clients**, since the roles swap in an update.
 - **The heartbeat period is the longest that the standard allows**, 1 s.
 - **Phase 1 scope:** flashing, heartbeat, version and the test messages of SW-15. The messages that drive are Phase 2 (SW-01).
 
@@ -826,7 +830,7 @@ The values live in the YAML file only. The choices behind them:
 
 ## SW-15 · The nodes are the RT-Node, the Linux-Node and the Tester; Cyphal test messages between the first two join Phase 1
 
-**Decision (2026-12-24).** Three nodes are on the bus: the **RT-Node** (the STM32), the **Linux-Node** (the FRDM) and the **Tester**
+**Decision (2026-12-24).** The bus has these nodes: the **RT-Node** (the STM32), the **Linux-Node** (the FRDM) and the **Tester**
 (the PC). [The glossary](../requirements/glossary.md) is the one place that defines them, and the CAN matrix gives each its node ID (SW-14).
 The names use "node", the word of the Cyphal standard for whatever has a node ID. The Linux-Node drives the
 RT-Node. The Tester flashes the RT-Node now, and the Linux-Node does later.
@@ -835,7 +839,8 @@ RT-Node. The Tester flashes the RT-Node now, and the Linux-Node does later.
 steering angle. The RT-Node sends back its state and the speed and the angle that it received. **The RT-Node moves nothing on them**,
 and their names start with `test_`.
 
-**The Cyphal code of the flashing client is written once**, for Linux, and moves from the Tester to the Linux-Node unchanged.
+**The Cyphal code of the flashing client is written once**, for Linux, as a library, and moves from the Tester to the FRDM unchanged.
+There it is a node of its own, the **Linux-Flasher**, with its own node ID beside the Linux-Node.
 
 **Why.**
 
@@ -845,8 +850,13 @@ and their names start with `test_`.
   the types of UDRAL (`reg.udral`), the public set of the Cyphal project for drives. Each fits in one CAN frame.
 - **The direction is the one of the vehicle**: the Linux-Node asks, the RT-Node acts and reports.
 
+- **One node ID is one program.** Two programs with one ID would publish two heartbeats that contradict each other and count their
+  transfers separately, so that a receiver drops valid messages as duplicates.
+
 **Rejected.**
 
+- **One Linux program for the heartbeat and the flashing, now.** It needs one ID only and may suit Phase 2, which the library keeps
+  open. For Phase 1 the two programs stay independent.
 - **The full servo or motor service of UDRAL.** It is made for one actuator with its setpoint, feedback and power, which is more
   than a bus test needs. It is a candidate for Phase 2.
 - **NEXUS types of our own.** Nothing here needs one.
@@ -865,4 +875,36 @@ and their names start with `test_`.
 **To confirm.**
 
 - The two `reg.udral` types have version 0.1, which may still change. The matrix names the commit they come from.
-- How the flashing client and the heartbeat program share the one node ID of the Linux-Node, once both run there.
+
+---
+
+## SW-16 · The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat
+
+**Decision (2026-12-24).** The heartbeat of the bootloader carries the state of the update in its **vendor-specific status code**, the
+8-bit field that Cyphal leaves free. Codes below 16 are states: idle, erasing, receiving, checking. **Codes from 16 on are the
+reason of a failed update**, and stay until the next software-update request. The codes are in the CAN matrix (SW-14). The other
+programs send 0.
+
+**Why.**
+
+- **Cyphal has no message that says why an update failed.** The mode of the heartbeat is "software update" as long as the bootloader
+  runs, also after a failure, so a wrong CRC and a pulled cable look the same.
+- **The heartbeat is sent anyway**, so the reason costs no message, no service and no code beyond one byte. It reaches each node on the
+  bus, also one that joins after the failure.
+- **It is the counterpart of the negative response code of UDS**, as a broadcast.
+
+**Rejected.**
+
+- **`uavcan.diagnostic.Record`**, a text message. It is multi-frame, needs text in the bootloader, and is lost for whoever was not
+  listening.
+- **A register with the last error.** It has to be asked for, and the client would have to know when.
+
+**Consequences.**
+
+- The flashing client ends a download as soon as it sees a failure code, with its name in the log, and does not wait for its time-out.
+- The bootloader clears the code when it accepts a request, before it answers, so that the client never takes an old failure for a new one.
+- The code is not kept over a reset or a power loss.
+
+**To confirm.**
+
+- The list of codes, when the update state machine of the bootloader is written.
