@@ -261,3 +261,25 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-04-R020, Nexus-Physical-01-05-R008, Nexus-Physical-01-06-R015
 - Decisions: SW-14
+
+### Nexus-Physical-01-R025
+
+**Statement.** If 3 consecutive starts of the image in the application region fail, then the node shall remain ready for a new download.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Vehicle-R027
+- Allocated-to: Nexus-Physical-01-01, Nexus-Physical-01-04, Nexus-Physical-01-05, Nexus-Physical-01-06
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-01-R008, Nexus-Physical-01-01-R009, Nexus-Physical-01-04-R022, Nexus-Physical-01-04-R023, Nexus-Physical-01-04-R024, Nexus-Physical-01-04-R025, Nexus-Physical-01-05-R009, Nexus-Physical-01-05-R010, Nexus-Physical-01-06-R016, Nexus-Physical-01-06-R017
+- Decisions: SW-24
+
+### Nexus-Physical-01-R026
+
+**Statement.** If 3 consecutive starts of the image in the application region fail, then the node shall report the failed starts in the heartbeat.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Vehicle-R028
+- Allocated-to: Nexus-Physical-01-04
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-04-R026
+- Decisions: SW-24

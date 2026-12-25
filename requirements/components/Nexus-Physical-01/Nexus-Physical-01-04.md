@@ -3,9 +3,9 @@
 Software element, level 2, handed over: the repository in the [configuration table](../../system/Nexus-Enabling.md) derives its own software requirements from these and cites their IDs. Written to [../system/method.md](../../../system/method.md) and [rules.md](../../rules.md).
 
 - **Purpose and boundary.** The resident flash bootloader: bare-metal and small by design ([phases.md](../../../system/phases.md)), unsigned and unencrypted in Phase 1.
-- **Interfaces.** The bus through FDCAN2; the application [01-06](Nexus-Physical-01-06.md) and the FBL-Updater [01-05](Nexus-Physical-01-05.md) through the memory map; the CAN matrix by a pinned tag; the user LED of the MCU board [01-01](Nexus-Physical-01-01.md) and the LED stick [01-07](Nexus-Physical-01-07.md) through PC12.
+- **Interfaces.** The bus through FDCAN2; the application [01-06](Nexus-Physical-01-06.md) and the FBL-Updater [01-05](Nexus-Physical-01-05.md) through the memory map, the hand-off record and the start record (SW-18, SW-24); the CAN matrix by a pinned tag; the user LED of the MCU board [01-01](Nexus-Physical-01-01.md) and the LED stick [01-07](Nexus-Physical-01-07.md) through PC12.
 - **Allocated functions.** 401 F1, 503 F4, 504 F1 to F3.
-- **Modes.** Idle; receiving.
+- **Modes.** Idle, also after 3 failed starts of the image in the application region (SW-24); receiving.
 
 ## Requirements
 
@@ -251,3 +251,63 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 1
 - Verification: Test T1.1
 - Realised-by: SW
+
+### Nexus-Physical-01-04-R022
+
+**Statement.** When the bootloader starts the image in the application region, the bootloader shall count the start in the start record.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Physical-01-R025
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-24
+
+### Nexus-Physical-01-04-R023
+
+**Statement.** When the bootloader starts the image in the application region, the bootloader shall start the independent watchdog with a nominal time-out of 2 s.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Physical-01-R025
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-24
+
+### Nexus-Physical-01-04-R024
+
+**Statement.** If the start record holds 3 unconfirmed starts, then the bootloader shall remain reachable over the bus.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Physical-01-R025
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-24
+
+### Nexus-Physical-01-04-R025
+
+**Statement.** When the CRC of the programmed image matches, the bootloader shall clear the start record.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Physical-01-R025
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-24
+
+### Nexus-Physical-01-04-R026
+
+**Statement.** While the start record holds 3 unconfirmed starts, when the bootloader leaves a reset without a software-update request, the bootloader shall report the status code start_failed of the CAN matrix in the heartbeat until the next software-update request.
+
+- Function: Nexus-Logical-503-F04
+- Derived-from: Nexus-Physical-01-R026
+- Allocated-to: -
+- Phase: 1
+- Verification: Test T1.1
+- Realised-by: SW
+- Decisions: SW-16, SW-24
