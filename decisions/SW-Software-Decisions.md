@@ -29,6 +29,7 @@ Format, and how to add one: [README](README.md).
 | **SW-21** | The logic of the bootloader is tested on the PC with doctest, against fakes of the hardware |
 | **SW-22** | What the programs share is in one repository, `Nexus-Common`: the CAN matrix, the Cyphal stack and the STM32 contract. The application does not use the FBL's repository |
 | **SW-23** | The application is written in C++17, without exceptions, RTTI and heap |
+| **SW-24** | The bootloader stays after 3 starts that the application has not confirmed; it starts the independent watchdog before the application |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -891,6 +892,8 @@ There it is a node of its own, the **Linux-Flasher**, with its own node ID besid
 
 ## SW-16 · The bootloader reports the state of an update, and why it failed, in the status code of its heartbeat
 
+**Updated by SW-24** (2026-12-25): one more code from 16 on, `start_failed`. It is set again at each reset while the starts stay unconfirmed.
+
 **Decision (2026-12-24).** The heartbeat of the bootloader carries the state of the update in its **vendor-specific status code**, the
 8-bit field that Cyphal leaves free. Codes below 16 are states: idle, erasing, receiving, checking. **Codes from 16 on are the
 reason of a failed update**, and stay until the next software-update request. The codes are in the CAN matrix (SW-14). The other
@@ -968,6 +971,8 @@ reset handler is inside the image. The bootloader applies the same rule at reset
 ---
 
 ## SW-18 · At reset the bootloader updates on a handed-over request, else starts a valid application, else stays; an update ends with a reset
+
+**Updated by SW-24** (2026-12-25): the forced stay exists. A valid application that has failed 3 starts in a row is not started.
 
 **Decision (2026-12-24).** The bootloader starts at each power-up and reset, and decides once, in this order:
 
@@ -1167,3 +1172,79 @@ as `<type_traits>` and `<cstdint>`. A Zephyr driver of our own is written in C, 
 - A later move to C++20 starts with `Nexus-Common`, which has to build in each consumer.
 - Unlike the bootloader, the application links the C library and Zephyr. The rule on exceptions and RTTI is held by Zephyr's configuration, the
   one on the heap by review.
+
+---
+
+## SW-24 · The bootloader stays after 3 starts that the application has not confirmed; it starts the independent watchdog before the application
+
+**Decision (2026-12-25).** The bootloader counts each start of the application, and the application confirms that it runs. After 3 starts in a row
+without a confirmation, the bootloader stays and waits for an update. "Application" here means each image in the application region, the
+FBL-Updater included.
+
+**The rule at reset**, which replaces the one of SW-18:
+
+1. **The application handed over a request:** download the file it names.
+2. **The application is not valid:** stay.
+3. **The start record holds 3 starts:** stay, with the status code `start_failed` (22) in the heartbeat until the next request.
+4. **Otherwise:** add 1 to the start record, start the independent watchdog, jump to the application.
+
+**The start record** is in the backup SRAM, right after the 512 bytes of the hand-off record (SW-10), at offset `0x200`. 12 bytes, little-endian:
+
+| Offset | Size | Content |
+|---|---|---|
+| 0 | 4 | magic value, `0x5453584E` |
+| 4 | 4 | number of starts without a confirmation |
+| 8 | 4 | the same number with each bit inverted |
+
+A record with another magic value, or whose two numbers do not match, counts as 0 starts.
+
+**The values:**
+
+| Value | Set to | Because |
+|---|---|---|
+| Starts without a confirmation | 3 | one reset by accident does not take the application away |
+| Time-out of the watchdog | 2 s nominal, 1.9 s to 2.2 s | its clock is 29.76 kHz to 33.6 kHz (DS14539 Rev 3, Table 46). It is far above the 10 ms of the application's bus thread, and leaves time for the start of Zephyr |
+| Confirmation | after 10 s of operation of FDCAN2 | long enough to catch a crash soon after the start |
+
+**Who clears the record:** the application, to confirm; and the bootloader, when a downloaded image is valid, so that a new image has its own 3 starts.
+
+**What the application has to do:**
+
+- **Refresh the watchdog from the thread that serves the bus.** That thread is what makes the application replaceable, so it is the one to watch.
+- **Confirm without needing another node.** FDCAN2 has been started and its thread has run for 10 s. An answer from the bus is not part of it, or
+  an application alone on the bus would count as failed.
+
+**Why.**
+
+- **A valid image can still crash.** The CRC says that the image is the one that was sent, not that it works. Until now only the ST-LINK
+  could replace such an application (SW-18).
+- **The counter alone does not see an application that hangs**, and Zephyr halts after a fatal error. The watchdog turns both into a reset.
+- **The bootloader starts the watchdog**, so that a hang before the first line of the application is covered too.
+- **The independent watchdog** has its own clock, cannot be stopped by the software once it runs (RM0481 Rev 5, section 49.4.3), and gives a system
+  reset (Table 545).
+- **The backup SRAM is kept over a system reset** (RM0481 Rev 5, Table 43), and both programs use it already.
+
+**Rejected.**
+
+- **The reset cause instead of a counter.** One watchdog reset in a drive would take the application away, and a crash that ends in a software
+  reset looks like a normal one.
+- **The counter in the flash.** Each start would wear a sector, and the reserve has no owner.
+- **A confirmation at the first heartbeat.** It would accept an application that crashes a second later, and a crash loop would never be counted.
+- **A wait at power-up and the user button**, as in SW-18.
+
+**Consequences.**
+
+- **Breaking for each application** (SW-22): one that does not refresh the watchdog is reset after 2 s, and after 3 starts the bootloader stays. The
+  application of today does not. The start record and the status code go into `Nexus-Common`, as `v0.3.0`, before the bootloader uses them.
+- **The FBL-Updater refreshes the watchdog while it erases and writes the flash.**
+- **Three resets within 10 s of each start count as failed starts.** On the bench, the reset button is then a way to force the stay.
+- **The stay ends with an update or a power loss.** After a power loss the record is noise, unless VBAT keeps it, and the application gets 3 new starts.
+- **Not covered: an application that confirms its start and then fails to hand over a request.** On the bench the resets above help, else the ST-LINK.
+- A debugger that halts the application has to freeze the watchdog (`DBG_IWDG_STOP`).
+- The time-outs of the drive commands and the safe stop are Phase 2, and may need a shorter time-out than this one.
+
+**To confirm.**
+
+- That the watchdog is off after each reset, also a software reset, so that it does not run in the bootloader. By the manual only its own reset stops it.
+- The start of the application within the time-out, measured on the board.
+- What the first read of the record gives after a power loss: the backup SRAM has ECC (SW-10).

@@ -35,7 +35,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-503-F04` Provide debug access | DE-9 stub, SWD, console, LED states, versions | 04; 01 (01-01, 01-04 to 01-06); 02 (02-01, 02-04 to 02-06) |
 | `Nexus-Logical-504-F01` Deliver updates | Image served over CAN, programmed by the bootloader; released apps in the image | 01 (01-01, 01-04 to 01-06); 02 (02-03, 02-05) |
 | `Nexus-Logical-504-F02` Verify integrity before install | CRC | 01 (01-04, 01-05) |
-| `Nexus-Logical-504-F03` Roll back a failed update | The bootloader stays reachable | 01 (01-04) |
+| `Nexus-Logical-504-F03` Roll back a failed update | The bootloader stays reachable, also when the application fails to start | 01 (01-01, 01-04 to 01-06) |
 
 Functions of later phases are allocated when their phase starts.
 
@@ -70,6 +70,7 @@ Drawn in [Nexus-Physical-01-Local-View](renders/Nexus-Physical-01-Local-View.svg
 | 01-03 transceiver | the bus (Nexus-Physical-04) | CAN_H, CAN_L, with the module's 120 Ω as this end's termination |
 | 01-02 carrier | servo and motor driver headers | 6 V from the UBEC with C2 across it, PWM through R4, I2C (HW-14, HW-19, HW-21) |
 | 01-04, 01-05, 01-06 | 01-01 flash | the bootloader region and the application region of the memory map |
+| 01-04 | 01-05, 01-06 | the start record in the backup SRAM, and the independent watchdog, running (SW-24) |
 | 01-02 carrier | 01-07 LED stick | data from PC12, 5 V and GND from the 5 V input, through the LED header at the rear of board A (HW-22, HW-24) |
 | 01-01 MCU board | bench PC | SWD through the STLINK-V3EC, by USB at the fascia |
 

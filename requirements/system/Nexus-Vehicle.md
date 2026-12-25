@@ -301,3 +301,27 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-R023
 - Decisions: SW-16
+
+### Nexus-Vehicle-R027
+
+**Statement.** If 3 consecutive starts of the control software fail, then the vehicle shall remain ready to receive a new update.
+
+- Need: T1.1
+- Function: Nexus-Logical-504-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-R025
+- Decisions: SW-24
+
+### Nexus-Vehicle-R028
+
+**Statement.** If 3 consecutive starts of the control software fail, then the vehicle shall report the failed starts on the diagnostic port.
+
+- Need: T1.1
+- Function: Nexus-Logical-503-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 1
+- Verification: Integration Nexus-Physical-01-R026
+- Decisions: SW-24

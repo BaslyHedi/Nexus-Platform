@@ -38,9 +38,11 @@ A term in a requirement means exactly what this file says.
 | **CAN matrix** | The definition of the bus: bit rate, node IDs, Cyphal subjects and services, and rates. Released by tag in `Nexus-Common` (SW-14) |
 | **Configuration table** | The table in `Nexus-Enabling.md` that names the repository and build target implementing each software element |
 | **Drive branch** | The circuit SW1 switches: the motor driver and the steering UBEC (HW-08, HW-14) |
+| **Failed start** | A start of the image in the application region that ends in a reset before the image has cleared the start record (SW-24). A power loss ends the count |
 | **FBL-Updater** | Software element `Nexus-Physical-01-05`: an image whose only job is to rewrite the bootloader region. Built from the same repository as the bootloader |
 | **Heartbeat** | The periodic Cyphal message by which a node announces that it runs (SW-01) |
 | **Image** | A program in the binary form that is written to flash or to the SD card |
+| **Independent watchdog** | The timer of the STM32H533, with a clock of its own, that resets the chip when the software stops refreshing it (SW-24) |
 | **Linux-Flasher** | The flashing client when it runs on the FRDM-IMX91S. It is a node of its own beside the Linux-Node, because it is a second program with its own heartbeat (SW-15) |
 | **Linux-Node** | The node for high-level compute, `Nexus-Physical-02`: the FRDM-IMX91S with its SD card and software. It drives the RT-Node. "FRDM node" in the decisions before SW-15 |
 | **Logic branch** | The circuit SW2 switches: the 5 V converter, which feeds both nodes (HW-08, HW-17) |
@@ -50,6 +52,7 @@ A term in a requirement means exactly what this file says.
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
 | **RT-Node** | The node for real-time control, `Nexus-Physical-01`: the NUCLEO-H533RE on its carrier boards with its software. "STM32 node" in the decisions before SW-15 |
 | **Software element** | A system element made of software, handed over to the team that implements it |
+| **Start record** | The record in the backup SRAM that counts the starts of the image in the application region since the last confirmed one. The image confirms its start by clearing it (SW-24) |
 | **Status code** | The free 8-bit code in the Cyphal heartbeat. The bootloader reports the state of an update and the reason of a failure in it, with the codes of the CAN matrix (SW-16) |
 | **Test message** | A message of the CAN matrix whose name starts with `test_`, for the bus test between the RT-Node and the Linux-Node (SW-15) |
 | **Test request** | A test message that the Linux-Node sends: the readiness command, the speed or the steering angle. The RT-Node answers the readiness command with its **test state**, the other two with an echo |

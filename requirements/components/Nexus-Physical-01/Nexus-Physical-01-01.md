@@ -4,7 +4,7 @@ Hardware element, level 2, bought: its requirements state what the node relies o
 
 - **Purpose and boundary.** The NUCLEO-H533RE, board MB1814 (BOM 1.2, HW-22): the STM32H533, the on-board STLINK-V3EC and the user LED LD2. It replaced the STM32F4DISCOVERY on 2026-10-25.
 - **Interfaces.** The carrier [01-02](Nexus-Physical-01-02.md) through the ST morpho headers CN10 and CN7; the bench PC through the ST-LINK's USB-C port CN1.
-- **Allocated functions.** 401 F1, 503 F4, 504 F1 and the prepared pins of 201 F1 and 202 F1.
+- **Allocated functions.** 401 F1, 503 F4, 504 F1 and F3, and the prepared pins of 201 F1 and 202 F1.
 - **Modes.** None of its own.
 
 ## Requirements
@@ -89,3 +89,27 @@ Hardware element, level 2, bought: its requirements state what the node relies o
 - Verification: Analysis UM3121 Table 17 and the MB1814 schematic
 - Realised-by: HW
 - Decisions: HW-21, HW-22
+
+### Nexus-Physical-01-01-R008
+
+**Statement.** The STM32H533 shall hold the content of the backup SRAM over a system reset.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Physical-01-R025
+- Allocated-to: -
+- Phase: 1
+- Verification: Analysis RM0481 Rev 5, Table 43
+- Realised-by: HW
+- Decisions: SW-10, SW-24
+
+### Nexus-Physical-01-01-R009
+
+**Statement.** When the independent watchdog expires, the STM32H533 shall perform a system reset.
+
+- Function: Nexus-Logical-504-F03
+- Derived-from: Nexus-Physical-01-R025
+- Allocated-to: -
+- Phase: 1
+- Verification: Analysis RM0481 Rev 5, Table 545
+- Realised-by: HW
+- Decisions: SW-24
