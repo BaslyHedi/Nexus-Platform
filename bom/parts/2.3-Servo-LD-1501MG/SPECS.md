@@ -25,10 +25,10 @@ two 5 V rails purely logic rails.
 | Parameter | Value |
 |---|---|
 | Rated voltage | 12 V |
-| Rated power | ~8.3 W each, 0.36 A rated current |
-| Gear ratio | **1:90**, per the product page of the kit; not confirmed on the vehicle (see below) |
-| Speed | 110 rpm no-load · 85 rpm rated |
-| Stall torque | 15 kg·cm |
+| Rated power | ~7 W each, 0.36 A rated current |
+| Gear ratio | **1:30**, read off the sticker on the motors, 2026-12-27 (JGB37-520R30-12) |
+| Speed | 320 rpm no-load · 280 rpm rated |
+| Stall torque | 5.8 kg·cm; rated 1.2 kg·cm |
 | Stall current | **3.2 A** per Hiwonder. HW-13 and the BOM's fuse plan count with 2.3 A |
 | Shaft | 6 mm D-shaft |
 | Encoder | AB dual-phase, 11 magnetic poles |
@@ -36,13 +36,15 @@ two 5 V rails purely logic rails.
 
 ### Which ratio is fitted, and the speed it gives
 
-Read in Hiwonder's own pages on 2026-12-27. They do not agree with each other:
+Read in Hiwonder's own pages on 2026-12-27. They do not agree with each other, and **the sticker decides: 1:30**. The
+other numbers of the table above are Hiwonder's for that motor:
 
 - **1:90, 110 rpm:** the product page of the kit (*Hiwonder Ackerman Intelligent Car*), the constant in the Arduino example, and
   `MOTOR_JGB520_TICKS_PER_CIRCLE 3960` in the STM32 example. The examples also limit the speed to about 0.3 m/s.
 - **1:30:** the prose of the chassis wiki, which names the motor JGB37-520R30-12.
 
-1:90 is the likely one. The series, from the *520 DC Gear Motor* page, with the speed calculated for the 75 mm wheel at 12 V:
+The product page of the kit is therefore wrong for this delivery, and so are the constants of the examples: **use 1320 encoder
+counts per wheel turn, not 3960**. The series, from the *520 DC Gear Motor* page, with the speed calculated for the 75 mm wheel at 12 V:
 
 | Motor | No-load | Rated | Vehicle speed, no-load / rated | Rated torque | Stall current |
 |---|---|---|---|---|---|
@@ -51,5 +53,4 @@ Read in Hiwonder's own pages on 2026-12-27. They do not agree with each other:
 | JGB37-520R30-12 | 320 rpm | 280 rpm | 1.26 / 1.10 m/s | 1.2 kg·cm | 3.2 A |
 | JGB37-520R20-12 | 500 rpm | 390 rpm | 1.96 / 1.53 m/s | 1.0 kg·cm | 3.9 A |
 
-**To confirm without reaching the label:** at 12 V with the wheels off the ground, a wheel makes about 18 turns in 10 s with 1:90
-and about 53 with 1:30. The encoder gives 3960 or 1320 counts per wheel turn.
+**To confirm on the vehicle:** 1320 encoder counts for one wheel turn.

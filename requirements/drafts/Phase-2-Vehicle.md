@@ -11,12 +11,12 @@ file is then deleted.
 
 | # | Point | Touches |
 |---|---|---|
-| 1 | **The motors as delivered do not reach the speeds.** 1 m/s takes 255 rpm at the 75 mm wheels. Hiwonder lists the kit with the 1:90 motor: 0.43 m/s with no load, 0.33 m/s at rated load. The 1:30 motor of the same series gives 1.26 and 1.10 m/s. Hedi decides: change the motors, or lower R030 to 0.3 m/s and R032 to what the motors give | R030, R032 |
+| 1 | **The motors are 1:30**, read off the sticker (2026-12-27): 1.26 m/s with no load and 1.10 m/s at rated load, at 12 V. 1 m/s is within reach. R030 ends at 0.9 m/s so that its tolerance stays below the limit of R032. To confirm by driving, also on a low pack | R030, R032 |
 | 2 | **A halted RT-Node may not stop the wheels in 0.5 s.** Its watchdog resets it after 2 s (SW-24), and whether the motor module stops by itself is not measured ([HW-17](../../decisions/HW-Electrical-Decisions.md)) | R041 |
-| 3 | At 1 m/s the vehicle travels 0.5 m in the 0.5 s before the safe stop starts, and up to 0.5 m more while it brakes evenly for 1 s | R040, R043 |
+| 3 | At 1 m/s the vehicle travels up to 0.5 m in the 0.5 s before the safe stop starts, and up to 0.5 m more while it brakes evenly for 1 s | R040, R043 |
 | 4 | After the shutdown on a low pack the pack still feeds both nodes, because there is no cut-off (SYS-01). The operator has to switch off | R047 |
 | 5 | The tightest radius is about 0.24 m by calculation, from the 171.5 mm wheelbase and the 36 degree limit in Hiwonder's code. It is not measured. The range of R031 stops at 2 m because beyond it 15 % of the radius is less than about 0.6 degrees of wheel angle | R031 |
-| 6 | The fault list does not exist yet | R038, R054 |
+| 6 | The first fault list is in the [node draft](Phase-2-Nodes.md), Nexus-Physical-01-R038 to R040 | R038, R054 |
 
 ## Driving
 
@@ -34,14 +34,14 @@ file is then deleted.
 
 ### Nexus-Vehicle-R030
 
-**Statement.** While the vehicle is in the manual mode, the vehicle shall hold each requested speed from 0.1 m/s to 0.7 m/s within 0.1 m/s from 1 s after a change of the request.
+**Statement.** While the vehicle is in the manual mode, the vehicle shall hold each requested speed from 0.1 m/s to 0.9 m/s within 0.05 m/s from 1 s after a change of the request.
 
 - Need: Phase 2 Speed and steering loops
 - Function: Nexus-Logical-203-F03, Nexus-Logical-201-F02, Nexus-Logical-201-F03
 - Derived-from: -
 - Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-07
 - Phase: 2
-- Verification: Test The speed over a measured distance and in the recording, at 0.1, 0.4 and 0.7 m/s
+- Verification: Test The speed over a measured distance and in the recording, at 0.1, 0.5 and 0.9 m/s
 - Decisions: SYS-05
 
 ### Nexus-Vehicle-R031
@@ -115,7 +115,7 @@ The modes are standby, manual and fault. "Off" of the phase plan is the unpowere
 - Need: Phase 2 Vehicle modes and safe stop
 - Function: Nexus-Logical-501-F01
 - Derived-from: -
-- Allocated-to: Nexus-Physical-01, Nexus-Physical-07
+- Allocated-to: Nexus-Physical-01
 - Phase: 2
 - Verification: Test Motion requests in standby move nothing
 - Decisions: SYS-05
@@ -168,7 +168,7 @@ A **safe stop** brings the vehicle to rest by software. SW1 stays the way that n
 - Derived-from: -
 - Allocated-to: Nexus-Physical-01, Nexus-Physical-02
 - Phase: 2
-- Verification: Test The remote link is cut at 0.5 m/s and at the highest speed
+- Verification: Test The remote link is cut at the highest speed
 - Decisions: SYS-05
 
 ### Nexus-Vehicle-R041
@@ -202,7 +202,7 @@ A **safe stop** brings the vehicle to rest by software. SW1 stays the way that n
 - Need: Phase 2 Vehicle modes and safe stop
 - Function: Nexus-Logical-203-F06
 - Derived-from: -
-- Allocated-to: Nexus-Physical-01, Nexus-Physical-07
+- Allocated-to: Nexus-Physical-01
 - Phase: 2
 - Verification: Test Safe stops from the highest speed
 - Decisions: SYS-05
