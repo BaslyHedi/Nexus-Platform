@@ -46,8 +46,11 @@ Started repositories are public; the ones not started yet are still private, so 
 | ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-STM32-App** | The Zephyr application the bootloader loads |
 | ![started](https://img.shields.io/badge/status-started-blue) [Nexus-Common](https://github.com/BaslyHedi/Nexus-Common) | What the programs share: the CAN matrix and its generators, the Cyphal stack, the STM32 contract (memory map, records); and the flashing client |
 | ![started](https://img.shields.io/badge/status-started-blue) [Nexus-IMX91S-Yocto](https://github.com/BaslyHedi/Nexus-IMX91S-Yocto) | The Yocto build (`kas`) of the Linux image for the FRDM-IMX91S |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-Vehicle-Gateway** | The Linux application between the CAN bus and the other applications |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-Motion-Manager** | The Linux application that chooses who drives, and sends one motion request |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-Recorder** | The Linux application that records each message to a file |
 
-Each Linux application will get its own repository, with its own CI and releases.
+Each further Linux application gets its own repository, with its own CI and releases.
 
 ## How it is made
 

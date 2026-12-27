@@ -1323,7 +1323,7 @@ in `Nexus-Common` describes it (SW-14).
 
 **To confirm.**
 
-- The language of each application: C++ first, Rust where it earns its place.
+- The language of each application: C++ first, Rust where it earns its place. Proposed on 2026-12-27: C++ for the first three, Rust for `remote-gateway`, the other two when they start.
 
 ---
 

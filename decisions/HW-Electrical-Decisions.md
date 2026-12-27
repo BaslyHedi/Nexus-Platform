@@ -537,7 +537,8 @@ What is left is two steady loads totalling **~1.2–1.8 A against the converter'
 - Bring-up independence: powering one board without the other now means unplugging a wire.
 
 **Mitigation - test this early.** With the vehicle on blocks and driving, cut the STM32's 5 V and
-watch the wheels. If the motor module keeps turning, it has no command timeout and the drive branch
+watch the wheels. Then do it again with the **I2C lead of the motor module unplugged** instead: the STM32 sees the error
+and cannot send the stop. If the motor module keeps turning in either case, it has no command timeout and the drive branch
 needs an independent cutoff before autonomous running - the relay deferred in HW-12, driven by a
 watchdog. If the wheels stop, the module times out and this decision costs nothing.
 

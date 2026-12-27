@@ -2,7 +2,7 @@
 
 The requirements of NEXUS, written to the method in [`../system/method.md`](../system/method.md) and the rules in
 [rules.md](rules.md), with the terms of [glossary.md](glossary.md): **one file per system-of-interest or system element**, named
-by its ID. Phase 1 is written in full: 218 requirements in 22 files: 44 system, 69 subsystem, 105 component. Each
+by its ID. Phase 1 is written in full, Phase 2 down to the nodes and the first three Linux applications: 318 requirements in 27 files: 72 system, 116 subsystem, 130 component. Each
 statement is in an EARS pattern.
 
 **Checked and traced by one tool**, [`../tools/check-requirements.py`](../tools/check-requirements.py). It checks the format,
@@ -44,7 +44,7 @@ components/Nexus-Physical-02/     the components of the Linux-Node
 | System | [Nexus-Enabling](system/Nexus-Enabling.md) | The **enabling system** (ISO/IEC/IEEE 15288): repositories, CI, release tags, the `kas` build, the bench PC. Not part of the vehicle, so not derived from it |
 | Subsystem | [Nexus-Physical-01](subsystems/Nexus-Physical-01.md) RT-Node, [02](subsystems/Nexus-Physical-02.md) Linux-Node, [04](subsystems/Nexus-Physical-04.md) CAN bus, [05](subsystems/Nexus-Physical-05.md) power, [06](subsystems/Nexus-Physical-06.md) chassis, [07](subsystems/Nexus-Physical-07.md) rear drive, [08](subsystems/Nexus-Physical-08.md) steering | The system elements of the [physical view](../system/physical-architecture.md) that exist in Phase 1. 03 (Pi 5) and 09 (sensors) start in Phase 4 |
 | Component | [01-01](components/Nexus-Physical-01/Nexus-Physical-01-01.md) MCU board, [01-02](components/Nexus-Physical-01/Nexus-Physical-01-02.md) carrier boards, [01-03](components/Nexus-Physical-01/Nexus-Physical-01-03.md) transceiver module, [01-04](components/Nexus-Physical-01/Nexus-Physical-01-04.md) bootloader, [01-05](components/Nexus-Physical-01/Nexus-Physical-01-05.md) FBL-Updater, [01-06](components/Nexus-Physical-01/Nexus-Physical-01-06.md) application, [01-07](components/Nexus-Physical-01/Nexus-Physical-01-07.md) LED stick | The elements of the RT-Node, hardware and software |
-| Component | [02-01](components/Nexus-Physical-02/Nexus-Physical-02-01.md) FRDM board, [02-02](components/Nexus-Physical-02/Nexus-Physical-02-02.md) SD card, [02-03](components/Nexus-Physical-02/Nexus-Physical-02-03.md) Linux image, [02-04](components/Nexus-Physical-02/Nexus-Physical-02-04.md) heartbeat program, [02-05](components/Nexus-Physical-02/Nexus-Physical-02-05.md) flashing client, [02-06](components/Nexus-Physical-02/Nexus-Physical-02-06.md) test applications | The elements of the Linux-Node, hardware and software |
+| Component | [02-01](components/Nexus-Physical-02/Nexus-Physical-02-01.md) FRDM board, [02-02](components/Nexus-Physical-02/Nexus-Physical-02-02.md) SD card, [02-03](components/Nexus-Physical-02/Nexus-Physical-02-03.md) Linux image, [02-04](components/Nexus-Physical-02/Nexus-Physical-02-04.md) vehicle gateway, [02-05](components/Nexus-Physical-02/Nexus-Physical-02-05.md) flashing client, [02-06](components/Nexus-Physical-02/Nexus-Physical-02-06.md) test applications, [02-07](components/Nexus-Physical-02/Nexus-Physical-02-07.md) motion manager, [02-08](components/Nexus-Physical-02/Nexus-Physical-02-08.md) recorder, [02-09](components/Nexus-Physical-02/Nexus-Physical-02-09.md) odometry, [02-10](components/Nexus-Physical-02/Nexus-Physical-02-10.md) supervisor, [02-11](components/Nexus-Physical-02/Nexus-Physical-02-11.md) remote gateway | The elements of the Linux-Node, hardware and software |
 
 **Element IDs are hierarchical**: `Nexus-Physical-01-04` is element 04 of `Nexus-Physical-01`. The local view of each node,
 its elements and their connections, is in [`../system/physical-architecture.md`](../system/physical-architecture.md).
@@ -140,7 +140,7 @@ valid image is recognised. Both are decided since 2026-12-24 (SW-17, SW-18) and 
 - the bit timing, heartbeat rate, node IDs, subjects and services: written in the CAN matrix since 2026-12-24 (deliverable 1.2, SW-14), released as `v0.1.0`. The bit timing is confirmed between the STM32 and the USB adapter (2026-12-24, SW-19);
 - the LED patterns: the bootloader and application repositories. The memory map is written in `Nexus-Common` (SW-12, SW-22);
 - flashing-client language, CI service, repository template: `SW-nn` entries;
-- the repository names of the heartbeat program and the test applications.
+- the repository names of the test applications.
 
 **3. Assumptions to confirm on the hardware:**
 - `Nexus-Vehicle-R010`: the Encoder Motor Module does not drive at power-up (HW-17, not measured);
@@ -157,3 +157,14 @@ result or its evidence (method question 5).
 - Phase 1 start-up is traced to `Nexus-Logical-501-F01` as its first form;
 - the checker does not yet check that a `Need` names a real deliverable, that terms are in the glossary, or combinators;
 - the drawings are still marked Draft A or B, and the 154 statements have been checked by the tool, not yet read through in review.
+
+**4. Phase 2, recorded on 2026-12-27:**
+- **Not written yet**: the own requirements of the RT-Node's application (01-06), of the odometry, the supervisor and the remote gateway. Until then the requirements of the nodes are allocated to them as they are;
+- `Nexus-Physical-07-R004`: whether the motor module stops by itself is not known. It covers two cases, a dead RT-Node and a failed I2C bus. In the second one the RT-Node runs and detects the fault, and has no way to tell the module to stop. If the module keeps turning, the drive branch needs a cut-off of its own (HW-17);
+- `Nexus-Physical-01-R036` and `Nexus-Physical-02-R020`: 0.2 s and 0.3 s share the 0.5 s of `Nexus-Vehicle-R040`. At 1 m/s the vehicle travels up to 0.5 m in that time, and up to 0.5 m more while it brakes;
+- `Nexus-Vehicle-R042`: 0.1 s in each node uses up the 0.2 s and leaves nothing for the wireless link. To measure;
+- `Nexus-Vehicle-R030`: 1 m/s is calculated from the data of the 1:30 motors, not driven;
+- `Nexus-Vehicle-R031`: the tightest radius, about 0.24 m, is calculated and not measured. Beyond 2 m, 15 % of the radius is less than about 0.6 degrees of wheel angle;
+- `Nexus-Physical-01-R051`: whether the calibration values go to the NvM or to the CFG area (SW-09), and in which form;
+- the time of the recordings after a start without a network, and the Wi-Fi of the FRDM: not checked;
+- after the shutdown on an empty pack the pack still feeds both nodes, so the operator has to switch off (SYS-01).

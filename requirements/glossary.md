@@ -14,14 +14,20 @@ A term in a requirement means exactly what this file says.
 | **Debug probe** | A tool that programs or halts a processor through its debug interface, such as an ST-LINK |
 | **Diagnostic port** | The vehicle's external CAN connection, a male DE-9 on the rear fascia (HW-18) |
 | **Drive**, **drive power** | What moves the vehicle (the rear-wheel drive and the steering), and the supply that powers it. At element level: the drive branch |
-| **Drive command** | A request to move the rear wheels or the steering. Phase 1 sends none |
+| **Drive command** | A request to move the rear wheels or the steering. Phase 1 sends none; from Phase 2 it is a motion request |
 | **External tool** | Software on a PC connected to the diagnostic port, part of the enabling system |
 | **Internal communication** | The messages exchanged between parts of the vehicle. At element level: the traffic on the CAN bus |
+| **Fault** | A condition that prevents safe driving. At element level: the faults the RT-Node detects, Nexus-Physical-01-R038 to R040 |
+| **Low pack**, **empty pack** | The pack voltage has stayed below 10.5 V, or below 9.9 V, for 5 s |
+| **Mode** | One of standby, manual and fault. The wheels move in the manual mode only. The RT-Node owns it (SYS-05) |
+| **Motion request** | A request for a speed and a turning radius of the vehicle |
 | **On-board software** | All software the vehicle runs |
 | **On-board storage** | Storage inside the vehicle that holds software: the flash of the RT-Node and the SD card of the Linux-Node |
 | **Operator** | The person who uses the vehicle at its rear fascia; later also through the remote station |
 | **Power switches** | SW1 (DRIVE) and SW2 (LOGIC) on the rear fascia (HW-08, MEC-06) |
 | **Program** | One piece of on-board software that runs on its own: the bootloader, the FBL-Updater, the application, each program on the Linux-Node |
+| **Remote station** | The laptop from which the operator drives the vehicle over the wireless link |
+| **Safe stop** | Bringing the vehicle to rest by software, with a speed that falls evenly to zero |
 | **Service ports** | The ports for maintenance and debugging: the diagnostic port, the ST-LINK USB port, the FRDM console port |
 | **Software is alive** | The on-board software publishes its heartbeats on the diagnostic port |
 | **Software update**, **update** | Replacing the control software through the update mechanism |
@@ -35,18 +41,21 @@ A term in a requirement means exactly what this file says.
 | **Application region** | The part of the STM32 flash that holds the application, fixed by the memory map of the RT-Node |
 | **Bootloader**, **FBL** | The flash bootloader of the RT-Node, software element `Nexus-Physical-01-04` |
 | **Bootloader region** | The part of the STM32 flash that holds the bootloader, fixed by the same memory map |
+| **Broker** | The Mosquitto MQTT broker of the Linux image, through which the applications exchange messages (SW-27) |
 | **CAN matrix** | The definition of the bus: bit rate, node IDs, Cyphal subjects and services, and rates. Released by tag in `Nexus-Common` (SW-14) |
 | **Configuration table** | The table in `Nexus-Enabling.md` that names the repository and build target implementing each software element |
 | **Drive branch** | The circuit SW1 switches: the motor driver and the steering UBEC (HW-08, HW-14) |
 | **Failed start** | A start of the image in the application region that ends in a reset before the image has cleared the start record (SW-24). A power loss ends the count |
 | **FBL-Updater** | Software element `Nexus-Physical-01-05`: an image whose only job is to rewrite the bootloader region. Built from the same repository as the bootloader |
 | **Heartbeat** | The periodic Cyphal message by which a node announces that it runs (SW-01) |
+| **Heartbeat program** | The name of the vehicle gateway in Phase 1, in the phase plan and the decisions |
 | **Image** | A program in the binary form that is written to flash or to the SD card |
 | **Independent watchdog** | The timer of the STM32H533, with a clock of its own, that resets the chip when the software stops refreshing it (SW-24) |
 | **Linux-Flasher** | The flashing client when it runs on the FRDM-IMX91S. It is a node of its own beside the Linux-Node, because it is a second program with its own heartbeat (SW-15) |
 | **Linux-Node** | The node for high-level compute, `Nexus-Physical-02`: the FRDM-IMX91S with its SD card and software. It drives the RT-Node. "FRDM node" in the decisions before SW-15 |
 | **Logic branch** | The circuit SW2 switches: the 5 V converter, which feeds both nodes (HW-08, HW-17) |
 | **Memory map** | The division of the STM32 flash into the bootloader region and the application region, a design artefact of the RT-Node, fixed by SW-09 |
+| **Motion state** | The message in which the RT-Node reports the measured speed, the commanded steering angle, the mode and the pack voltage |
 | **Node** | The general term for whatever takes part in the CAN bus with its own node ID. NEXUS has four: the **RT-Node**, the **Linux-Node**, the **Linux-Flasher** and the **Tester**. In the file of a node, "the node" is that node. The node IDs are in the CAN matrix |
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |

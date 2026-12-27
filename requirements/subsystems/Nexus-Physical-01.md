@@ -3,9 +3,9 @@
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
 - **Purpose and boundary.** The NUCLEO-H533RE on its carrier boards with the CAN transceiver, and the software in its flash. Its elements, defined in [the node's local view](../../system/physical-architecture.md): MCU board [01-01](../components/Nexus-Physical-01/Nexus-Physical-01-01.md), carrier [01-02](../components/Nexus-Physical-01/Nexus-Physical-01-02.md), transceiver module [01-03](../components/Nexus-Physical-01/Nexus-Physical-01-03.md), bootloader [01-04](../components/Nexus-Physical-01/Nexus-Physical-01-04.md), FBL-Updater [01-05](../components/Nexus-Physical-01/Nexus-Physical-01-05.md), application [01-06](../components/Nexus-Physical-01/Nexus-Physical-01-06.md), LED stick [01-07](../components/Nexus-Physical-01/Nexus-Physical-01-07.md).
-- **Interfaces.** The bus [Nexus-Physical-04](Nexus-Physical-04.md); 5 V and the 6 V servo supply from [Nexus-Physical-05](Nexus-Physical-05.md); I2C and PWM to [Nexus-Physical-07](Nexus-Physical-07.md) and [Nexus-Physical-08](Nexus-Physical-08.md), prepared and not driven in Phase 1; SWD to the bench PC.
-- **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 401 F1, 503 F4, 504 F1 to F3, and the prepared interfaces of 201 F1 and 202 F1.
-- **Modes.** Bootloader idle; bootloader receiving; FBL-Updater running; application running.
+- **Interfaces.** The bus [Nexus-Physical-04](Nexus-Physical-04.md); 5 V and the 6 V servo supply from [Nexus-Physical-05](Nexus-Physical-05.md); I2C and PWM to [Nexus-Physical-07](Nexus-Physical-07.md) and [Nexus-Physical-08](Nexus-Physical-08.md), prepared and not driven in Phase 1, driven from Phase 2; SWD to the bench PC.
+- **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 401 F1, 503 F4, 504 F1 to F3, and the prepared interfaces of 201 F1 and 202 F1. From Phase 2: 101 F6, 201 F1 to F3, 202 F1 to F3, 203 F1 to F4, F6 and F7, 402 F2, 501 F1 to F5, 503 F2, 504 F4.
+- **Modes.** Bootloader idle; bootloader receiving; FBL-Updater running; application running, and in the application from Phase 2 standby, manual, fault.
 
 ## Requirements
 
@@ -283,3 +283,303 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-04-R026
 - Decisions: SW-24
+
+### Nexus-Physical-01-R027
+
+**Statement.** While the vehicle is in the manual mode, the node shall drive the rear wheels at the speed that follows from the last motion request.
+
+- Function: Nexus-Logical-203-F02, Nexus-Logical-203-F03, Nexus-Logical-201-F02
+- Derived-from: Nexus-Vehicle-R029, Nexus-Vehicle-R030
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The published speed against the request, on the stand and on the floor
+- Realised-by: SW
+- Decisions: SYS-05, SW-25
+
+### Nexus-Physical-01-R028
+
+**Statement.** While the vehicle is in the manual mode, the node shall set the steering servo to the wheel angle that follows from the turning radius of the last motion request.
+
+- Function: Nexus-Logical-203-F02, Nexus-Logical-202-F01
+- Derived-from: Nexus-Vehicle-R031
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The wheel angle for requested radii of 0.3, 0.5, 1 and 2 m
+- Realised-by: SW
+- Decisions: SYS-05, SW-25
+
+### Nexus-Physical-01-R029
+
+**Statement.** The node shall limit the commanded wheel angle to 36 degrees to each side.
+
+- Function: Nexus-Logical-202-F02
+- Derived-from: Nexus-Vehicle-R031
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test Requests beyond the limit
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R030
+
+**Statement.** The node shall limit the commanded speed to 1.0 m/s.
+
+- Function: Nexus-Logical-203-F04
+- Derived-from: Nexus-Vehicle-R032
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A request of 2 m/s
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R031
+
+**Statement.** The node shall limit the change of the commanded speed to 1.0 m/s in each second.
+
+- Function: Nexus-Logical-203-F04
+- Derived-from: Nexus-Vehicle-R033, Nexus-Vehicle-R043
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A step of the request, and a safe stop, in the recording
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R032
+
+**Statement.** The node shall take motion requests from the Linux-Node only.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Vehicle-R034
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A motion request sent by the Tester moves nothing
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R033
+
+**Statement.** When the application starts, the node shall enter the standby mode with the speed command at zero.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R035, Nexus-Vehicle-R036, Nexus-Vehicle-R041
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A reset while the wheels turn on the stand
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R034
+
+**Statement.** When the node receives a request for the manual mode while no fault is present, the node shall enter the manual mode.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R044
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The mode after requests with and without a fault
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R035
+
+**Statement.** While the vehicle is in the standby mode or in the fault mode, the node shall keep the speed command at zero.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R036, Nexus-Vehicle-R044
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test Motion requests in both modes
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R036
+
+**Statement.** If the last motion request is older than 0.2 s in the manual mode, then the node shall start a safe stop.
+
+- Function: Nexus-Logical-501-F03, Nexus-Logical-203-F06
+- Derived-from: Nexus-Vehicle-R040, Nexus-Vehicle-R041
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The Linux-Node is halted, and the bus is unplugged
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R037
+
+**Statement.** When the node receives an emergency stop request, the node shall start a safe stop within 0.1 s.
+
+- Function: Nexus-Logical-501-F02, Nexus-Logical-203-F06
+- Derived-from: Nexus-Vehicle-R042
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The time from the frame on the bus to the falling speed command
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R038
+
+**Statement.** If 5 consecutive I2C accesses to the motor driver fail, then the node shall enter the fault mode.
+
+- Function: Nexus-Logical-501-F04
+- Derived-from: Nexus-Vehicle-R038
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The I2C lead of the motor driver is unplugged, and SDA is held low
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R039
+
+**Statement.** If a rear wheel stays stationary for 0.5 s against a speed command, then the node shall enter the fault mode.
+
+- Function: Nexus-Logical-501-F04
+- Derived-from: Nexus-Vehicle-R038
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A wheel is held on the stand
+- Realised-by: SW
+- Decisions: SYS-05, HW-13
+
+### Nexus-Physical-01-R040
+
+**Statement.** If the measurement of the pack voltage fails for 1 s, then the node shall enter the fault mode.
+
+- Function: Nexus-Logical-501-F04
+- Derived-from: Nexus-Vehicle-R038
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The I2C lead of the INA226 is unplugged
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R041
+
+**Statement.** When the node enters the fault mode, the node shall start a safe stop.
+
+- Function: Nexus-Logical-203-F06, Nexus-Logical-501-F02
+- Derived-from: Nexus-Vehicle-R038
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test Each fault is provoked on the stand
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R042
+
+**Statement.** When a safe stop ends, the node shall leave the manual mode.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R044
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The mode after each kind of safe stop
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R043
+
+**Statement.** The LED stick of the node shall show a distinct pattern for each of these states: standby mode, manual mode, fault mode, low pack.
+
+- Function: Nexus-Logical-402-F02
+- Derived-from: Nexus-Vehicle-R039, Nexus-Vehicle-R045
+- Allocated-to: Nexus-Physical-01-06 (as-is), Nexus-Physical-01-07 (as-is)
+- Phase: 2
+- Verification: Demo Each pattern is recognised at arm's length
+- Realised-by: HW, SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R044
+
+**Statement.** The node shall measure the pack voltage and the pack current 10 times in each second.
+
+- Function: Nexus-Logical-101-F06
+- Derived-from: Nexus-Vehicle-R045, Nexus-Vehicle-R046, Nexus-Vehicle-R047
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The published values against a multimeter
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R045
+
+**Statement.** If the pack voltage stays below 10.5 V for 5 s, then the node shall report the low pack to the Linux-Node.
+
+- Function: Nexus-Logical-101-F06
+- Derived-from: Nexus-Vehicle-R045
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A bench supply in place of the pack
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R046
+
+**Statement.** If the pack voltage stays below 9.9 V for 5 s, then the node shall start a safe stop.
+
+- Function: Nexus-Logical-501-F05, Nexus-Logical-203-F06
+- Derived-from: Nexus-Vehicle-R046
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A bench supply in place of the pack
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R047
+
+**Statement.** If the pack voltage stays below 9.9 V for 5 s, then the node shall report the empty pack to the Linux-Node.
+
+- Function: Nexus-Logical-501-F05
+- Derived-from: Nexus-Vehicle-R047
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A bench supply in place of the pack
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R048
+
+**Statement.** The node shall publish the measured speed, the commanded steering angle, the mode and the pack voltage at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-203-F07, Nexus-Logical-201-F03, Nexus-Logical-202-F03, Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R051, Nexus-Vehicle-R052
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A candump of the bus
+- Realised-by: SW
+- Decisions: SYS-05, SW-25
+
+### Nexus-Physical-01-R049
+
+**Statement.** When a safe stop starts, the node shall publish the reason of the safe stop.
+
+- Function: Nexus-Logical-503-F02
+- Derived-from: Nexus-Vehicle-R053
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The reason of each kind of safe stop
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R050
+
+**Statement.** When the node enters the fault mode, the node shall publish the code of the fault.
+
+- Function: Nexus-Logical-503-F02
+- Derived-from: Nexus-Vehicle-R054
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The code of each fault
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-01-R051
+
+**Statement.** The node shall keep the calibration values of the speed and of the steering through a power cycle and through a software update.
+
+- Function: Nexus-Logical-504-F04
+- Derived-from: Nexus-Vehicle-R056
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test Changed values after a power cycle and after an update
+- Realised-by: SW
+- Decisions: SW-09

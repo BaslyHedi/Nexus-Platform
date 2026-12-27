@@ -2,9 +2,9 @@
 
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
-- **Purpose and boundary.** The FRDM-IMX91S with its SD card and the Linux software. Its elements, defined in [the node's local view](../../system/physical-architecture.md): FRDM board [02-01](../components/Nexus-Physical-02/Nexus-Physical-02-01.md), SD card [02-02](../components/Nexus-Physical-02/Nexus-Physical-02-02.md), Linux image [02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md), heartbeat program [02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md), flashing client [02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md), test applications [02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md).
-- **Interfaces.** The bus [Nexus-Physical-04](Nexus-Physical-04.md); 5 V by USB-C from [Nexus-Physical-05](Nexus-Physical-05.md); the UART console to the bench PC.
-- **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 401 F1, 501 F1, 503 F3 and F4, 504 F1.
+- **Purpose and boundary.** The FRDM-IMX91S with its SD card and the Linux software. Its elements, defined in [the node's local view](../../system/physical-architecture.md): FRDM board [02-01](../components/Nexus-Physical-02/Nexus-Physical-02-01.md), SD card [02-02](../components/Nexus-Physical-02/Nexus-Physical-02-02.md), Linux image [02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md), vehicle gateway [02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md), flashing client [02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md), test applications [02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md); from Phase 2 motion manager [02-07](../components/Nexus-Physical-02/Nexus-Physical-02-07.md), recorder [02-08](../components/Nexus-Physical-02/Nexus-Physical-02-08.md), odometry [02-09](../components/Nexus-Physical-02/Nexus-Physical-02-09.md), supervisor [02-10](../components/Nexus-Physical-02/Nexus-Physical-02-10.md), remote gateway [02-11](../components/Nexus-Physical-02/Nexus-Physical-02-11.md).
+- **Interfaces.** The bus [Nexus-Physical-04](Nexus-Physical-04.md); 5 V by USB-C from [Nexus-Physical-05](Nexus-Physical-05.md); the UART console to the bench PC; from Phase 2 Wi-Fi to the remote station.
+- **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 401 F1, 501 F1, 503 F3 and F4, 504 F1. From Phase 2: 203 F1 and F5, 402 F2 to F5, 403 F1 to F3, 501 F2, F3 and F5, 503 F2.
 - **Modes.** Booting; running; off.
 
 ## Requirements
@@ -187,3 +187,193 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 1
 - Verification: Integration Nexus-Physical-02-04-R010, Nexus-Physical-02-05-R006
 - Decisions: SW-14
+
+### Nexus-Physical-02-R018
+
+**Statement.** While the operator requests motion, the node shall send one motion request to the RT-Node each 50 ms.
+
+- Function: Nexus-Logical-203-F01, Nexus-Logical-401-F01
+- Derived-from: Nexus-Vehicle-R029, Nexus-Vehicle-R030, Nexus-Vehicle-R031
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-07
+- Phase: 2
+- Verification: Test A candump while driving
+- Decisions: SYS-05, SW-25
+
+### Nexus-Physical-02-R019
+
+**Statement.** While more than one source requests motion, the node shall pass on the request of the operator only.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Vehicle-R034
+- Allocated-to: Nexus-Physical-02-07
+- Phase: 2
+- Verification: Test Two sources publish different requests
+- Decisions: SYS-05, SW-26
+
+### Nexus-Physical-02-R020
+
+**Statement.** If the last request of the operator is older than 0.3 s, then the node shall end the motion requests to the RT-Node.
+
+- Function: Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R040
+- Allocated-to: Nexus-Physical-02-07, Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test The wireless link is cut
+- Decisions: SYS-05, SW-28
+
+### Nexus-Physical-02-R021
+
+**Statement.** When a program of the node restarts, the node shall send a motion request only after a new request of the operator.
+
+- Function: Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R041
+- Allocated-to: Nexus-Physical-02-07
+- Phase: 2
+- Verification: Test Each program is killed while driving on the stand
+- Decisions: SW-27, SW-30
+
+### Nexus-Physical-02-R022
+
+**Statement.** When the operator requests a mode, the node shall send the mode request to the RT-Node.
+
+- Function: Nexus-Logical-402-F04, Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test The request on the bus
+- Decisions: SYS-05
+
+### Nexus-Physical-02-R023
+
+**Statement.** When the operator requests an emergency stop, the node shall send the emergency stop request to the RT-Node within 0.1 s.
+
+- Function: Nexus-Logical-402-F04, Nexus-Logical-501-F02
+- Derived-from: Nexus-Vehicle-R042
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test The time from the message of the remote station to the frame on the bus
+- Decisions: SYS-05
+
+### Nexus-Physical-02-R024
+
+**Statement.** When the RT-Node reports the low pack, the node shall send a warning to the remote station.
+
+- Function: Nexus-Logical-402-F02, Nexus-Logical-403-F03
+- Derived-from: Nexus-Vehicle-R045
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test A bench supply in place of the pack
+- Decisions: SW-28
+
+### Nexus-Physical-02-R025
+
+**Statement.** When the RT-Node reports the empty pack, the node shall close the recording and power off the operating system within 30 s.
+
+- Function: Nexus-Logical-501-F05
+- Derived-from: Nexus-Vehicle-R047
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-08, Nexus-Physical-02-10 (as-is)
+- Phase: 2
+- Verification: Test The file system and the recording after the power-off
+- Decisions: SW-30, SW-33
+
+### Nexus-Physical-02-R026
+
+**Statement.** The node shall accept motion requests from the remote station over Wi-Fi.
+
+- Function: Nexus-Logical-403-F01, Nexus-Logical-403-F02, Nexus-Logical-402-F03
+- Derived-from: Nexus-Vehicle-R048
+- Allocated-to: Nexus-Physical-02-11 (as-is), Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Demo The vehicle is driven from a laptop
+- Realised-by: SW
+- Decisions: SW-28
+
+### Nexus-Physical-02-R027
+
+**Statement.** If a remote station presents no certificate that the node trusts, then the node shall refuse the connection.
+
+- Function: Nexus-Logical-403-F01
+- Derived-from: Nexus-Vehicle-R049
+- Allocated-to: Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test A laptop without a certificate, and one with a foreign certificate
+- Realised-by: SW
+- Decisions: SW-28
+
+### Nexus-Physical-02-R028
+
+**Statement.** The node shall protect the link to the remote station with TLS.
+
+- Function: Nexus-Logical-403-F01
+- Derived-from: Nexus-Vehicle-R050
+- Allocated-to: Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test A capture of the Wi-Fi traffic
+- Realised-by: SW
+- Decisions: SW-28
+
+### Nexus-Physical-02-R029
+
+**Statement.** While a remote station is connected, the node shall send the speed, the steering angle, the mode and the pack voltage to the remote station at 5 Hz.
+
+- Function: Nexus-Logical-403-F03, Nexus-Logical-402-F05
+- Derived-from: Nexus-Vehicle-R051
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test The rate at the laptop
+- Decisions: SW-28
+
+### Nexus-Physical-02-R030
+
+**Statement.** The node shall compute the position and the heading of the vehicle from the speed and the steering angle that the RT-Node reports.
+
+- Function: Nexus-Logical-203-F05
+- Derived-from: Nexus-Vehicle-R052
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-09 (as-is)
+- Phase: 2
+- Verification: Test A course of known length
+- Decisions: SYS-05, SW-26
+
+### Nexus-Physical-02-R031
+
+**Statement.** When the RT-Node reports a safe stop, the node shall record the reason with a timestamp.
+
+- Function: Nexus-Logical-503-F02, Nexus-Logical-503-F03
+- Derived-from: Nexus-Vehicle-R053
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-08
+- Phase: 2
+- Verification: Test The reasons in a recording
+- Decisions: SW-33
+
+### Nexus-Physical-02-R032
+
+**Statement.** When the RT-Node reports a fault, the node shall record the code of the fault with a timestamp.
+
+- Function: Nexus-Logical-503-F02, Nexus-Logical-503-F03
+- Derived-from: Nexus-Vehicle-R054
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-08
+- Phase: 2
+- Verification: Test The codes in a recording
+- Decisions: SW-33
+
+### Nexus-Physical-02-R033
+
+**Statement.** The node shall record each message that the applications publish on the broker, with a timestamp.
+
+- Function: Nexus-Logical-503-F03
+- Derived-from: Nexus-Vehicle-R055
+- Allocated-to: Nexus-Physical-02-08
+- Phase: 2
+- Verification: Test The recording against the counters of the messages
+- Decisions: SW-27, SW-33
+
+### Nexus-Physical-02-R034
+
+**Statement.** When the recordings exceed the size limit, the node shall delete the oldest recording first.
+
+- Function: Nexus-Logical-503-F03
+- Derived-from: Nexus-Vehicle-R055
+- Allocated-to: Nexus-Physical-02-08
+- Phase: 2
+- Verification: Test A small limit
+- Decisions: SW-33

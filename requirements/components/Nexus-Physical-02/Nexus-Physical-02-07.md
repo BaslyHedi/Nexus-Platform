@@ -1,0 +1,94 @@
+# Nexus-Physical-02-07 - Motion manager
+
+Software element, level 2, handed over: the repository in the [configuration table](../../system/Nexus-Enabling.md) derives its own software requirements from these and cites their IDs. Written to [../system/method.md](../../../system/method.md) and [rules.md](../../rules.md).
+
+- **Purpose and boundary.** The Linux program that decides which source may move the vehicle, times out each source, and publishes one motion request (SW-26). It knows neither the bus nor the link to the remote station.
+- **Interfaces.** The broker, over MQTT with Protobuf messages (SW-27, SW-29); the vehicle gateway [02-04](Nexus-Physical-02-04.md) takes the request, the remote gateway [02-11](Nexus-Physical-02-11.md) brings the operator.
+- **Allocated functions.** 203 F1, 501 F3.
+- **Modes.** Waiting for a request; publishing.
+
+## Requirements
+
+### Nexus-Physical-02-07-R001
+
+**Statement.** While the operator requests motion, the motion manager shall publish one motion request on the broker each 50 ms.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R018
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The interval of the messages over 10 minutes
+- Realised-by: SW
+- Decisions: SW-26, SW-27
+
+### Nexus-Physical-02-07-R002
+
+**Statement.** The motion manager shall give each motion request a sequence number one higher than the sequence number of the previous motion request.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R018
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The numbers in a recording
+- Realised-by: SW
+- Decisions: SW-27
+
+### Nexus-Physical-02-07-R003
+
+**Statement.** The motion manager shall give each motion request the time of sending.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R018
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The times in a recording
+- Realised-by: SW
+- Decisions: SW-27
+
+### Nexus-Physical-02-07-R004
+
+**Statement.** While more than one source requests motion, the motion manager shall publish the request of the operator only.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R019
+- Allocated-to: -
+- Phase: 2
+- Verification: Test Two sources publish different requests
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-02-07-R005
+
+**Statement.** If the last request of a source is older than 0.3 s, then the motion manager shall end the motion requests that come from that source.
+
+- Function: Nexus-Logical-501-F03
+- Derived-from: Nexus-Physical-02-R020
+- Allocated-to: -
+- Phase: 2
+- Verification: Test A source stops publishing
+- Realised-by: SW
+- Decisions: SYS-05
+
+### Nexus-Physical-02-07-R006
+
+**Statement.** When the motion manager starts, the motion manager shall wait for a new request of the operator before the first motion request.
+
+- Function: Nexus-Logical-501-F03
+- Derived-from: Nexus-Physical-02-R021
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The motion manager is killed while driving on the stand
+- Realised-by: SW
+- Decisions: SW-30
+
+### Nexus-Physical-02-07-R007
+
+**Statement.** The motion manager shall connect to the broker without a persistent session.
+
+- Function: Nexus-Logical-501-F03
+- Derived-from: Nexus-Physical-02-R021
+- Allocated-to: -
+- Phase: 2
+- Verification: Test Requests published while the motion manager is stopped stay unseen
+- Realised-by: SW
+- Decisions: SW-27

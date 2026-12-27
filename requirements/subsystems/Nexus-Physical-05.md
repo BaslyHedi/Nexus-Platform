@@ -4,7 +4,7 @@ System element, level 1. Realised in hardware; the recursion stops here. Written
 
 - **Purpose and boundary.** Pack, fuses, buses, SW1 and SW2, the 5 V converter with board C, the steering UBEC, the shunt and INA226.
 - **Interfaces.** Supplies [Nexus-Physical-01](Nexus-Physical-01.md), [Nexus-Physical-02](Nexus-Physical-02.md), [Nexus-Physical-07](Nexus-Physical-07.md) and the servo of [Nexus-Physical-08](Nexus-Physical-08.md); the charger and the operator outside.
-- **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 101 F1 to F5, 501 F2.
+- **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 101 F1 to F6, 501 F2.
 - **Modes.** Pack disconnected; pack connected, switches off; logic on; drive on.
 
 ## Requirements
@@ -152,3 +152,15 @@ System element, level 1. Realised in hardware; the recursion stops here. Written
 - Verification: Inspection With the I− wire out of the (+) bus, no continuity from the main fuse output to the (+) bus
 - Realised-by: HW
 - Decisions: HW-03, HW-07, HW-25
+
+### Nexus-Physical-05-R013
+
+**Statement.** The INA226 of the element shall give the pack voltage and the pack current to the RT-Node over I2C.
+
+- Function: Nexus-Logical-101-F06
+- Derived-from: Nexus-Vehicle-R045, Nexus-Vehicle-R046, Nexus-Vehicle-R047
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The readings against a multimeter
+- Realised-by: HW
+- Decisions: HW-25
