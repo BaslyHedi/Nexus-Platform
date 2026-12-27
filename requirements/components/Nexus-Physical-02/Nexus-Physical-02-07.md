@@ -95,12 +95,12 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-07-R008
 
-**Statement.** When the active source passes the time-out, the motion manager shall publish the requests of another source only after the mode has left the manual mode.
+**Statement.** When the active source passes the time-out, the motion manager shall publish the requests of another source only after a later report of the standby mode or the fault mode.
 
 - Function: Nexus-Logical-203-F01, Nexus-Logical-501-F03
 - Derived-from: Nexus-Physical-02-R035
 - Allocated-to: -
 - Phase: 2
-- Verification: Test The operator falls silent while a second source publishes
+- Verification: Test The operator falls silent while a second source publishes, with the mode manual and with the mode unknown
 - Realised-by: SW
 - Decisions: SYS-05

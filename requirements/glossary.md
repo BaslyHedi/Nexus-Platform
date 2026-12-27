@@ -19,7 +19,7 @@ A term in a requirement means exactly what this file says.
 | **Internal communication** | The messages exchanged between parts of the vehicle. At element level: the traffic on the CAN bus |
 | **Fault** | A condition that prevents safe driving. At element level: the faults the RT-Node detects, Nexus-Physical-01-R038 to R040. A low or an empty pack is not one of them |
 | **Low pack**, **empty pack** | The pack voltage has stayed below 10.5 V, or below 9.9 V, for 5 s |
-| **Mode** | One of standby, manual and fault. The wheels move in the manual mode only. The RT-Node owns it (SYS-05) |
+| **Mode** | One of standby, manual and fault. The wheels move in the manual mode only. The vehicle leaves the fault mode on a request of the operator only. The RT-Node owns the mode (SYS-05) |
 | **Motion request** | A request for a speed and a curvature of the vehicle. The sign of the speed gives the direction. The curvature is one over the turning radius: zero is straight ahead, positive is to the left. A speed of zero is a motion request too |
 | **On-board software** | All software the vehicle runs |
 | **On-board storage** | Storage inside the vehicle that holds software: the flash of the RT-Node and the SD card of the Linux-Node |

@@ -2,7 +2,7 @@
 
 The requirements of NEXUS, written to the method in [`../system/method.md`](../system/method.md) and the rules in
 [rules.md](rules.md), with the terms of [glossary.md](glossary.md): **one file per system-of-interest or system element**, named
-by its ID. Phase 1 is written in full, Phase 2 down to the nodes and the first three Linux applications: 350 requirements in 27 files: 78 system, 138 subsystem, 134 component. Each
+by its ID. Phase 1 is written in full, Phase 2 down to the nodes and the first three Linux applications: 353 requirements in 27 files: 79 system, 140 subsystem, 134 component. Each
 statement is in an EARS pattern.
 
 **Checked and traced by one tool**, [`../tools/check-requirements.py`](../tools/check-requirements.py). It checks the format,
@@ -168,6 +168,9 @@ result or its evidence (method question 5).
 - **The stall current**: Hiwonder gives 3.2 A for each motor, HW-13 counts with 2.3 A. Two stalled motors take 6.4 A, above the 5 A fuse of the branch, and each is above the 2.5 A peak of the driver module. `Nexus-Physical-01-R039` ends a stall after 0.5 s and the ramp of the safe stop. The fuse plan is to be looked at before the motors run under load;
 - `Nexus-Vehicle-R030`: the speeds are calculated from the data of the 1:30 motors, not driven;
 - `Nexus-Vehicle-R031`: whether the steering reaches 36 degrees is not measured. A radius of 0.35 m needs about 33 degrees at the inner wheel. Beyond 2 m, 15 % of the radius is less than about 0.6 degrees of wheel angle;
+- `Nexus-Vehicle-R057`: 0.5 m over 5 m is a radius of 25 m, a constant steering error of only about 0.4 degrees. Whether the servo and the linkage hold that is not measured;
+- **What a reset of the RT-Node forgets**: the lock after an empty pack (`Nexus-Physical-01-R047`, `R058`) and the fault mode, since the application starts in standby (`R033`). Only the pack voltage or a fault that is still present brings them back. Whether they are kept over a reset is open;
+- `Nexus-Physical-01-R057`: with the I2C bus failed, the RT-Node has no encoder values and cannot tell whether a wheel still turns when an update is requested;
 - `Nexus-Physical-01-R043`: the mode patterns replace the application pattern of Phase 1 (`Nexus-Physical-01-06-R005`), which is then to be changed;
 - `Nexus-Physical-01-R051`: whether the calibration values go to the NvM or to the CFG area (SW-09), and in which form;
 - the Rust toolchain in the SDK (SW-34);

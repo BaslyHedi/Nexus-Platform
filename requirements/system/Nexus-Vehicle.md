@@ -424,7 +424,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R037
 
-**Statement.** While the vehicle is stationary without a fault and without an empty pack, when the operator requests the manual mode together with a speed of zero, the vehicle shall enter the manual mode.
+**Statement.** While the vehicle is stationary in the standby mode without a fault and without an empty pack, when the operator requests the manual mode together with a speed of zero, the vehicle shall enter the manual mode.
 
 - Need: Phase 2 Vehicle modes and safe stop
 - Function: Nexus-Logical-501-F01, Nexus-Logical-402-F04
@@ -615,7 +615,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R053
 
-**Statement.** When a safe stop starts, the vehicle shall record the reason of the safe stop with a timestamp.
+**Statement.** When a safe stop or a reset ends a drive, the vehicle shall record the reason of the stop with a timestamp.
 
 - Need: Phase 2 Diagnostics on the bus
 - Function: Nexus-Logical-503-F02
@@ -723,7 +723,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R062
 
-**Statement.** The vehicle shall limit the turning rate of the front wheels to 120 degrees in each second.
+**Statement.** The vehicle shall limit the turning rate of the steering to 120 degrees in each second, as the angle of a single wheel in the middle of the front axle.
 
 - Need: Phase 2 Speed and steering loops
 - Function: Nexus-Logical-202-F02
@@ -731,4 +731,16 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Allocated-to: Nexus-Physical-01
 - Phase: 2
 - Verification: Test A step of the requested curvature
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R063
+
+**Statement.** The vehicle shall leave the fault mode only when the operator requests the standby mode and each fault is gone.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01, Nexus-Logical-402-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A wheel is held and released, and the mode is observed before and after the request
 - Decisions: SYS-05

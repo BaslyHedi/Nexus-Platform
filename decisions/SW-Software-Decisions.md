@@ -1335,8 +1335,9 @@ connections only.
 
 - **A command is never kept.** Motion and mode requests go out with QoS 0, not retained, and with a sequence number, so that a receiver drops an old one.
 - **The emergency stop is the exception**: QoS 1, never discarded for its age, and repeated on the bus until the vehicle has left the manual mode. A late or a double stop does no harm, a lost one does.
-- **A state is retained**, such as the current mode or a low pack, so that an application that starts late has it at once. The broker keeps nothing over a restart.
-- **A state does not outlive its source**: the mode becomes unknown when the RT-Node or the vehicle gateway is lost.
+- **A state is retained**, such as the current mode, a low pack, the reason of the last stop or the present fault codes, so that an application that starts late has it at once. The broker keeps nothing over a restart.
+- **A state does not outlive its source**: the mode becomes unknown when the RT-Node or the vehicle gateway is lost. Unknown does not count as
+  standby: another source of motion waits until the RT-Node reports standby or fault.
 
 **Why.**
 

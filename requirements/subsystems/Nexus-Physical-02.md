@@ -237,7 +237,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 **Statement.** When the operator requests a mode, the node shall send the mode request to the RT-Node.
 
 - Function: Nexus-Logical-402-F04, Nexus-Logical-501-F01
-- Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R058
+- Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R058, Nexus-Vehicle-R063
 - Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
 - Phase: 2
 - Verification: Test The request on the bus
@@ -336,7 +336,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R031
 
-**Statement.** When the RT-Node reports a safe stop, the node shall record the reason with a timestamp.
+**Statement.** When the RT-Node reports a safe stop or a reset, the node shall record the reason with a timestamp.
 
 - Function: Nexus-Logical-503-F02, Nexus-Logical-503-F03
 - Derived-from: Nexus-Vehicle-R053
@@ -380,13 +380,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R035
 
-**Statement.** When the active source falls silent, the node shall pass on another source only after the vehicle has left the manual mode.
+**Statement.** When the active source falls silent, the node shall pass on another source only after the RT-Node has reported the standby mode or the fault mode.
 
 - Function: Nexus-Logical-203-F01, Nexus-Logical-501-F03
 - Derived-from: Nexus-Vehicle-R034, Nexus-Vehicle-R040
 - Allocated-to: Nexus-Physical-02-07
 - Phase: 2
-- Verification: Test The operator falls silent while a second source publishes
+- Verification: Test The operator falls silent while a second source publishes, also with the vehicle gateway killed at that moment
 - Decisions: SYS-05, SW-26
 
 ### Nexus-Physical-02-R036
@@ -414,13 +414,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R038
 
-**Statement.** If a motion request or a mode request of the remote station returns a time stamp older than 0.2 s, then the node shall discard the request.
+**Statement.** If a motion request or a mode request of the remote station returns a time stamp older than 0.2 s or later than the clock of the node, then the node shall discard the request.
 
 - Function: Nexus-Logical-403-F02, Nexus-Logical-501-F03
 - Derived-from: Nexus-Vehicle-R040
 - Allocated-to: Nexus-Physical-02-11 (as-is)
 - Phase: 2
-- Verification: Test A link that holds messages back for 1 s
+- Verification: Test A link that holds messages back for 1 s, and a time stamp from before a restart of the node
 - Realised-by: SW
 - Decisions: SW-28
 

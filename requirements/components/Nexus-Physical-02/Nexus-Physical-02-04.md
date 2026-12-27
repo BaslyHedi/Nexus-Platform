@@ -165,13 +165,13 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-04-R014
 
-**Statement.** If a motion request message or a mode request message on the broker is older than 0.2 s, then the vehicle gateway shall discard the message.
+**Statement.** If a motion request message or a mode request message on the broker is older than 0.2 s or has a time of origin in the future, then the vehicle gateway shall discard the message.
 
 - Function: Nexus-Logical-501-F03
 - Derived-from: Nexus-Physical-02-R018, Nexus-Physical-02-R022
 - Allocated-to: -
 - Phase: 2
-- Verification: Test A message with an old time of origin
+- Verification: Test A message with an old and with a future time of origin
 - Realised-by: SW
 - Decisions: SW-27
 
@@ -249,25 +249,25 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-04-R021
 
-**Statement.** When the RT-Node reports a safe stop, the vehicle gateway shall publish the reason of the safe stop on the broker.
+**Statement.** When the RT-Node reports a safe stop or a reset, the vehicle gateway shall publish the reason on the broker as a retained message.
 
 - Function: Nexus-Logical-503-F02
 - Derived-from: Nexus-Physical-02-R031
 - Allocated-to: -
 - Phase: 2
-- Verification: Test The reason of each kind of safe stop
+- Verification: Test The reason of each kind of safe stop and of a reset, also at a subscriber that starts late
 - Realised-by: SW
 - Decisions: SW-26
 
 ### Nexus-Physical-02-04-R022
 
-**Statement.** When the RT-Node reports a fault, the vehicle gateway shall publish the code of the fault on the broker.
+**Statement.** When the faults reported by the RT-Node change, the vehicle gateway shall publish the code of each reported fault on the broker as a retained message.
 
 - Function: Nexus-Logical-503-F02
 - Derived-from: Nexus-Physical-02-R032
 - Allocated-to: -
 - Phase: 2
-- Verification: Test The code of each fault
+- Verification: Test The code of each fault, also at a subscriber that starts late, and the empty list after the fault mode
 - Realised-by: SW
 - Decisions: SW-26
 

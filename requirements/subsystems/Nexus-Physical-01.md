@@ -418,13 +418,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R038
 
-**Statement.** If 5 consecutive I2C accesses to the motor driver fail, then the node shall enter the fault mode.
+**Statement.** If the I2C accesses to the motor driver fail for 0.1 s, then the node shall enter the fault mode.
 
 - Function: Nexus-Logical-501-F04
 - Derived-from: Nexus-Vehicle-R038
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
-- Verification: Test The I2C lead of the motor driver is unplugged, and SDA is held low
+- Verification: Test The I2C lead of the motor driver is unplugged, and SDA is held low, with the time to the fault mode and without a reset of the application
 - Realised-by: SW
 - Decisions: SYS-05
 
@@ -466,13 +466,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R042
 
-**Statement.** When a safe stop ends without a fault, the node shall enter the standby mode.
+**Statement.** While the vehicle is in the manual mode, when a safe stop ends, the node shall enter the standby mode.
 
 - Function: Nexus-Logical-501-F01
 - Derived-from: Nexus-Vehicle-R044
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
-- Verification: Test The mode after each kind of safe stop
+- Verification: Test The mode after each kind of safe stop, with a wheel held and with an emergency stop in the fault mode
 - Realised-by: SW
 - Decisions: SYS-05
 
@@ -622,13 +622,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R055
 
-**Statement.** While the vehicle is in the fault mode, when the node receives a request for the standby mode and each fault is gone, the node shall enter the standby mode.
+**Statement.** While the vehicle is in the fault mode and no safe stop runs, when the node receives a request for the standby mode and each fault is gone, the node shall enter the standby mode.
 
 - Function: Nexus-Logical-501-F01
-- Derived-from: Nexus-Vehicle-R037
+- Derived-from: Nexus-Vehicle-R063
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
-- Verification: Test A request with the fault present and with the fault removed
+- Verification: Test A request with the fault present, with the fault removed and during the safe stop
 - Realised-by: SW
 - Decisions: SYS-05
 
@@ -694,10 +694,10 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R061
 
-**Statement.** The node shall repeat the reason of the last safe stop and the code of each present fault in each motion state.
+**Statement.** The node shall repeat the reason of the last safe stop in each motion state.
 
 - Function: Nexus-Logical-503-F02, Nexus-Logical-203-F07
-- Derived-from: Nexus-Vehicle-R053, Nexus-Vehicle-R054
+- Derived-from: Nexus-Vehicle-R053
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
 - Verification: Test The Linux-Node is started after the stop
@@ -739,3 +739,27 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Verification: Test The wheel speeds at the highest request and the tightest radius
 - Realised-by: SW
 - Decisions: SYS-05
+
+### Nexus-Physical-01-R065
+
+**Statement.** While the vehicle is in the fault mode, the node shall repeat the code of each fault detected since the last standby mode or manual mode in each motion state.
+
+- Function: Nexus-Logical-503-F02, Nexus-Logical-203-F07
+- Derived-from: Nexus-Vehicle-R054
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A wheel is held and released, and the Linux-Node is started after the stop
+- Realised-by: SW
+- Decisions: SYS-05, SW-25
+
+### Nexus-Physical-01-R066
+
+**Statement.** When the application starts after a reset other than a power-up, the node shall report the reset as the reason of the last safe stop.
+
+- Function: Nexus-Logical-503-F02
+- Derived-from: Nexus-Vehicle-R053
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A reset of the RT-Node while the wheels turn on the stand
+- Realised-by: SW
+- Decisions: SYS-05, SW-24
