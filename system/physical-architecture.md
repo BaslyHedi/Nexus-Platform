@@ -33,11 +33,11 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-202-F01` Set front wheel angle | Fitted and supplied, not driven. Phase 2: driven by PWM | 08; 01 (01-01, 01-02, 01-06) |
 | `Nexus-Logical-202-F02` Enforce steer angle & rate limits | Phase 2: 36 degrees to each side | 01 (01-06) |
 | `Nexus-Logical-202-F03` Report steering state | Phase 2: the commanded angle, the servo reports nothing back | 01 (01-06) |
-| `Nexus-Logical-203-F01` Arbitrate motion requests | Phase 2: one source, chosen on the Linux-Node | 02 (02-04, 02-07); 01 (01-06) takes requests from the Linux-Node only |
-| `Nexus-Logical-203-F02` Translate speed + curvature into wheel speeds & steer angle | Phase 2: Ackermann kinematics | 01 (01-06) |
+| `Nexus-Logical-203-F01` Arbitrate motion requests (manual · teleop · autonomous) | Phase 2: one source, chosen on the Linux-Node | 02 (02-04, 02-07); 01 (01-06) takes requests from the Linux-Node only |
+| `Nexus-Logical-203-F02` Translate speed + curvature into wheel-speed & steer-angle setpoints | Phase 2: Ackermann kinematics | 01 (01-06) |
 | `Nexus-Logical-203-F03` Close speed & steering control loops | Phase 2: speed loop; steering without feedback | 01 (01-06) |
 | `Nexus-Logical-203-F04` Enforce speed, accel. & jerk limits | Phase 2: speed and its rate of change | 01 (01-06) |
-| `Nexus-Logical-203-F05` Estimate vehicle motion state | Phase 2: odometry | 02 (02-09) |
+| `Nexus-Logical-203-F05` Estimate vehicle motion state (odometry from wheel speed, inertial data) | Phase 2: odometry | 02 (02-09) |
 | `Nexus-Logical-203-F06` Execute safe-stop requests | Phase 2: the speed command brought to zero | 01 (01-06) |
 | `Nexus-Logical-203-F07` Report motion state | Phase 2: a message on the bus | 01 (01-06); 02 (02-04) |
 | `Nexus-Logical-401-F01` Exchange signals between nodes | Cyphal heartbeat and update transfer at 500 kbit/s. Phase 2: the messages that drive | 04; 01 (01-01 to 01-06); 02 (02-01, 02-03, 02-04) |
@@ -59,7 +59,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-504-F01` Deliver updates | Image served over CAN, programmed by the bootloader; released apps in the image | 01 (01-01, 01-04 to 01-06); 02 (02-03, 02-05) |
 | `Nexus-Logical-504-F02` Verify integrity before install | CRC | 01 (01-04, 01-05) |
 | `Nexus-Logical-504-F03` Roll back a failed update | The bootloader stays reachable, also when the application fails to start | 01 (01-01, 01-04 to 01-06) |
-| `Nexus-Logical-504-F04` Manage configuration & | Phase 2: calibration values kept through a power cycle | 01 (01-06) |
+| `Nexus-Logical-504-F04` Manage configuration & calibration parameters | Phase 2: calibration values kept through a power cycle | 01 (01-06) |
 
 Where the form changes, the Phase 1 form comes first. Functions of later phases are allocated when their phase starts.
 
