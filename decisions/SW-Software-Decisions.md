@@ -38,6 +38,7 @@ Format, and how to add one: [README](README.md).
 | **SW-30** | systemd starts, watches and restarts the applications; D-Bus is used only to power off |
 | **SW-31** | The Linux applications are built with the standard Yocto SDK, released with the image under the same tag |
 | **SW-32** | `Nexus-Common` is tagged at the end of a phase; between two tags its users pin a commit |
+| **SW-33** | The recorder writes MCAP files |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -1322,8 +1323,6 @@ in `Nexus-Common` describes it (SW-14).
 
 **To confirm.**
 
-- The file format of the recorder. The proposal is MCAP, which holds Protobuf messages with their definitions and can be recovered after an interrupted
-  write.
 - The language of each application: C++ first, Rust where it earns its place.
 
 ---
@@ -1519,3 +1518,38 @@ each program pins a **commit of `main`**.
 - **At the end of a phase each program moves to the tag**, before the phase is closed. The requirements that ask for a pinned tag (Nexus-Enabling-R010 and
   R011, Nexus-Physical-02-03-R006, Nexus-Physical-04-R006) are checked then.
 - The other repositories keep their own release tags. This rule is for `Nexus-Common` only.
+
+---
+
+## SW-33 · The recorder writes MCAP files
+
+**Decision (2026-12-27).** The `recorder` (SW-26) stores the messages of the applications in **MCAP** files: each message as it arrived, with its time, its
+topic and, once per file, its Protobuf definition.
+
+**Why.**
+
+- **The definitions are in the file.** A recording can still be read after the messages have changed, with no other file, unlike a CAN trace that needs its DBC.
+- **The recorder does not decode.** It writes the bytes that it receives.
+- **It only appends**, and a file that was cut off can be recovered.
+- **The tools exist**: Foxglove and PlotJuggler show the files, and there are libraries for C++, Rust and Python. ROS 2 records in it too, for Phase 4.
+
+**Rejected.**
+
+- **CSV or a text log.** Large, without types, and one table for each kind of message.
+- **SQLite.** The tables and the viewer would be ours to write.
+- **MDF4**, the automotive measurement format. Made for signals more than for messages, and less supported by the open robotics tools.
+- **A format of our own.** Each tool would be ours to write.
+
+**Consequences.**
+
+- **The last seconds before a power cut matter most.** MCAP collects messages in chunks before it writes them, so the chunks are kept small and the recorder writes
+  to the card about once a second.
+- **The recordings get a size limit**, and the oldest files are deleted first. A rough estimate is 150 MB per hour, for 500 small messages per second.
+- No recipe for MCAP was found in the Yocto layers in use, so one has to be written. The C++ library is header-only. It joins the SDK (SW-31).
+- `candump` stays the tool for the raw traffic of the bus.
+- A replay into MQTT needs a small tool of our own.
+
+**To confirm.**
+
+- The loss at a power cut, tested on the board, and the load of writing once a second on the SD card.
+- The size limit, once the real data rate is known.
