@@ -30,6 +30,12 @@ Format, and how to add one: [README](README.md).
 | **SW-22** | What the programs share is in one repository, `Nexus-Common`: the CAN matrix, the Cyphal stack and the STM32 contract. The application does not use the FBL's repository |
 | **SW-23** | The application is written in C++17, without exceptions, RTTI and heap |
 | **SW-24** | The bootloader stays after 3 starts that the application has not confirmed; it starts the independent watchdog before the application |
+| **SW-25** | The messages that drive are Cyphal over CAN, like the flashing and the test messages |
+| **SW-26** | Six applications on the Linux-Node; the vehicle gateway, the motion manager and the recorder come first |
+| **SW-27** | The applications of the Linux-Node talk over MQTT, with a local Mosquitto broker |
+| **SW-28** | Zenoh over TLS carries the link to the laptop, through our own remote gateway |
+| **SW-29** | The messages between the applications, and to the laptop, are Protobuf |
+| **SW-30** | systemd starts, watches and restarts the applications; D-Bus is used only to power off |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -39,6 +45,8 @@ repository and CI template, and how the STM32 reports a fault to the i.MX 91. Re
 ---
 
 ## SW-01 · The flash bootloader speaks OpenCyphal, not UDS
+
+**Updated by SW-25** (2026-12-27): the application layer, left open here, is Cyphal too.
 
 **Updated by SW-02:** the FBL's Cyphal stack is written in-house; `libcanard` is a design reference and the fallback, not a dependency. Read the libcanard items under *Consequences* and *To confirm* against the in-house stack. The language is C++17 ([SW-03](#sw-03--the-fbl-is-written-in-c17-as-a-freestanding-subset)).
 
@@ -1248,3 +1256,198 @@ A record with another magic value, or whose two numbers do not match, counts as 
 - That the watchdog is off after each reset, also a software reset, so that it does not run in the bootloader. By the manual only its own reset stops it.
 - The start of the application within the time-out, measured on the board.
 - What the first read of the record gives after a power loss: the backup SRAM has ECC (SW-10).
+
+---
+
+## SW-25 · The messages that drive are Cyphal over CAN, like the flashing and the test messages
+
+**Decision (2026-12-27).** The RT-Node and the Linux-Node exchange the messages of the vehicle (motion request, mode request, motion state, faults) as
+**Cyphal** messages on the 500 kbit/s classic CAN bus. This answers the question SW-01 left open. One protocol runs on the bus, and one matrix
+in `Nexus-Common` describes it (SW-14).
+
+**Why.**
+
+- **The stack, the matrix and its generator exist** and carry the flashing and the test messages already.
+- **One protocol needs no split of the identifiers** between two kinds of traffic.
+
+**Rejected.**
+
+- **A matrix of plain CAN identifiers beside Cyphal.** It is the familiar way, but it brings a second description format and separate ID ranges.
+
+**Consequences.**
+
+- The set of messages, their types, periods and time-outs are still to be written, in Phase 2. The public UDRAL types stay a candidate (SW-15).
+- The test messages of SW-15 are then removed or replaced.
+
+**To confirm.**
+
+- The bus load with the drive messages, once their periods are known.
+
+---
+
+## SW-26 · Six applications on the Linux-Node; the vehicle gateway, the motion manager and the recorder come first
+
+**Decision (2026-12-27).** The Linux-Node's share of the vehicle's functions ([SYS-05](SYS-System-Decisions.md)) is split into six applications:
+
+| Application | Does | Order |
+|---|---|---|
+| `vehicle-gateway` | Carries the vehicle messages between CAN and the applications. The only application that speaks Cyphal for the Linux-Node (node 20) | first |
+| `motion-manager` | Arbitrates the motion requests (manual, teleop, later autonomous), times out each source, sends one request | first |
+| `recorder` | Writes each message with its time to a file: to explain a stop or a fault, to tune the control, to replay a drive | first |
+| `odometry` | Integrates the reported speed and steering angle into a pose | later |
+| `supervisor` | Watches the health of the applications, shuts Linux down on a low pack | later |
+| `remote-gateway` | Carries the chosen messages between the vehicle and the laptop (SW-28) | later, before the remote driving |
+
+**Why.**
+
+- **Only one application knows the bus.** The others do not change when the matrix does, and can be tested on a PC without CAN.
+- **Each has one reason to change**, its own repository and its own releases, as the phase plan has it.
+- **"Motion", not "movement"**: it is the word of the logical view (`Nexus-Logical-203`, motion request).
+
+**Rejected.**
+
+- **One program for everything.** Fewer parts, but a crash of the recorder would stop the drive commands.
+- **All six at once.** Three are enough to carry a request to the RT-Node and to see what happened.
+
+**Consequences.**
+
+- `vehicle-gateway` grows out of the heartbeat program of Phase 1 (`Nexus-Physical-02-04`), whose requirements do not change.
+- The flashing client (`Nexus-Physical-02-05`) stays a program and a node of its own (SW-15).
+- The applications become elements of `Nexus-Physical-02`, with IDs and requirements, when the Phase 2 requirements are written.
+- They are Phase 2 work. None of them gates Phase 1.
+
+**To confirm.**
+
+- The file format of the recorder. The proposal is MCAP, which holds Protobuf messages with their definitions and can be recovered after an interrupted
+  write.
+- The language of each application: C++ first, Rust where it earns its place.
+
+---
+
+## SW-27 · The applications of the Linux-Node talk over MQTT, with a local Mosquitto broker
+
+**Decision (2026-12-27).** The applications exchange messages over **MQTT**. The broker is **Mosquitto**, on the Linux-Node, and it accepts local
+connections only.
+
+- **A command is never kept.** Motion and mode requests go out with QoS 0, not retained, and with a sequence number, so that a receiver drops an old one.
+- **A state is retained**, such as the current mode, so that an application that starts late has it at once.
+
+**Why.**
+
+- **Mature and widely used**, with a public standard (MQTT 5.0, OASIS).
+- **Available for our image**: the Yocto layers in use have recipes for Mosquitto and for the Paho C++ client. Zenoh has none.
+- **Memory.** The node has 512 MB. In the one comparison read, Zenoh took 374 MB more than FastDDS (arXiv 2505.02734v2, on a PC and with messages
+  up to 4 MB, so not a figure for this board).
+- **Speed does not decide it.** A 64-byte message took 27 us through Mosquitto on a PC, against 10 us with Zenoh (arXiv 2303.09419), and the requests are
+  tens of milliseconds apart.
+
+**Rejected.**
+
+- **Zenoh between the applications too.** It needs no broker and would be the same technology as SW-28. It is younger, and some functions we would use are
+  marked unstable, such as the cache for a late subscriber.
+- **ROS 2 on this node.** Heavy for the board, and it hides the Linux side that the project wants to teach. It stays planned for the Pi 5.
+- **SOME/IP (vsomeip).** Close to the AUTOSAR ground already known, and the slowest in discovery in the comparison.
+- **iceoryx2.** Shared memory pays off for large data. It is the candidate for camera frames, decided in Phase 4.
+- **D-Bus for the vehicle data.** Made for system services (SW-30).
+
+**Consequences.**
+
+- **The broker is in the path of the drive commands.** If it stops, the requests stop, and the RT-Node stops the vehicle by its own time-out (SYS-05).
+  systemd restarts it (SW-30).
+- **A queued command is as dangerous as a retained one.** A receiver of commands uses no persistent session.
+- The topics are part of the interface between the applications and need one definition, as the matrix is for the bus.
+
+**To confirm.**
+
+- That the Paho client of the image connects over a Unix socket. Otherwise the broker listens on the loopback interface only.
+- Latency and memory on the board, with the first three applications.
+
+---
+
+## SW-28 · Zenoh over TLS carries the link to the laptop, through our own remote gateway
+
+**Decision (2026-12-27).** The vehicle and the laptop talk over **Zenoh**, with TLS, on Wi-Fi. On the vehicle one application of our own,
+`remote-gateway`, stands between Zenoh and MQTT, and passes only the messages it has been told to pass.
+
+**Why.**
+
+- **One place decides what crosses.** The laptop never reaches the broker, the bus or another application.
+- **The gateway knows the link**, so it can tell a lost operator from a quiet one.
+- **Zenoh is made for this side**: publish/subscribe and queries over a network, with TLS and access rules. It is also the technology the project wants to
+  learn, and ROS 2 has a middleware on it (`rmw_zenoh`) for the later phases.
+
+**Rejected.**
+
+- **`zenoh-bridge-mqtt`**, the ready-made bridge. It is an MQTT broker itself, so it would replace Mosquitto or run beside it, and its README does not mention
+  retained messages, which SW-27 uses.
+- **MQTT over TLS to the laptop.** The simplest, with one technology in all. It teaches nothing new, and opens the broker to the network.
+
+**Consequences.**
+
+- **An unprotected link is not an option, not even for a first test on Wi-Fi.** The laptop can move the vehicle. PX4 gives the same warning for its own Zenoh link.
+- **The lost link is detected by our own time-outs**, in the gateway and the motion manager. The default lease of a Zenoh link is 10 s, too long
+  for a moving vehicle.
+- Zenoh has no recipe in the layers in use: one has to be written, with its Rust build.
+- ROS 2 programs will not see our messages by themselves: `rmw_zenoh` uses its own keys and the CDR format. The gateway to ROS 2 in the phase plan stays.
+
+**To confirm.**
+
+- The memory of the gateway on the board.
+- That the laptop connects straight to the gateway, without a Zenoh router.
+- The version: 1.10.2 is the latest one found, and a 2.0 has been announced.
+
+---
+
+## SW-29 · The messages between the applications, and to the laptop, are Protobuf
+
+**Decision (2026-12-27).** The payload of each MQTT and Zenoh message is a **Protocol Buffers** (proto3) message. The definitions are written once and
+shared by the applications and the laptop.
+
+**Why.**
+
+- **Neither MQTT nor Zenoh defines the content of a message.**
+- **It can change without breaking**: a field can be added, and an old program ignores it.
+- **C++ and Rust from one definition**, and the recipe is in the Yocto layers.
+
+**Rejected.**
+
+- **JSON.** Readable, but with no generated types.
+- **The Cyphal types (DSDL) up to the applications.** It would tie each application to the bus, which SW-26 avoids.
+
+**Consequences.**
+
+- By SW-22 the definitions belong in `Nexus-Common`. Its one version then also rises when an application message changes, which the STM32 programs do
+  not use.
+- A field number is never reused.
+- The bus keeps its Cyphal types (SW-25). `vehicle-gateway` converts between the two.
+
+**To confirm.**
+
+- Whether the shared version of `Nexus-Common` becomes a burden for the STM32 programs. If so, the definitions get a repository of their own.
+
+---
+
+## SW-30 · systemd starts, watches and restarts the applications; D-Bus is used only to power off
+
+**Decision (2026-12-27).** Each application, and the broker, is a **systemd** service. systemd owns the start order, the restart after a crash and the software
+watchdog, which each application refreshes. **D-Bus** is used only for the `supervisor` to ask systemd-logind for the power-off.
+
+**Why.**
+
+- **It does this job already**, and it is what Linux products use.
+- **An application that hangs** is seen by the watchdog, one that crashes by the restart.
+
+**Rejected.**
+
+- **A process manager of our own.**
+- **Vehicle data over D-Bus**, see SW-27.
+
+**Consequences.**
+
+- The image uses systemd as its init system.
+- **An application restarts without a state that moves the vehicle**: after a restart the motion manager sends nothing until it has a fresh request.
+
+**To confirm.**
+
+- The watchdog time of each application, when it is written.
+- How containers change this, in Phase 3.
