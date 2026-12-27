@@ -1461,7 +1461,8 @@ watchdog, which each application refreshes. **D-Bus** is used only for the `supe
 ## SW-31 · The Linux applications are built with the standard Yocto SDK, released with the image under the same tag
 
 **Decision (2026-12-27).** `Nexus-IMX91S-Yocto` produces the image and, from the same layers, the **standard SDK**: the cross-toolchain, the build
-tools that run on the PC, and the headers and libraries of the image. **Both are released under one tag.** The applications are built with the SDK, by hand and
+tools that run on the PC, and the headers and libraries of the image. **Both are released under one tag, the SDK as a container image** with the SDK
+installed in it. The applications are built with the SDK, by hand and
 in their CI, at a version that each repository pins.
 
 | What | Built with |
@@ -1482,6 +1483,7 @@ in their CI, at a version that each repository pins.
 - **The extensible SDK.** It adds `devtool` for those who have no Yocto build. We have one.
 - **The cross-compiler and libraries of Ubuntu.** Their versions are not those of the image.
 - **The message definitions inside the SDK.** Each new field would need a new SDK.
+- **The installer as the release.** Each CI run would install it again, and the host tools beside it, such as CMake extras, would differ from PC to PC.
 
 **Consequences.**
 
@@ -1489,9 +1491,13 @@ in their CI, at a version that each repository pins.
 - First contents: C++, Paho MQTT and Protobuf. Rust and Zenoh join when `remote-gateway` starts (SW-28).
 - A release is public, so what the SDK contains has to be free to redistribute: no proprietary NXP package, and the source of the GPL parts available.
 
+- **An application pins a version of the container**, never `latest`, or a new SDK would change its build without a commit.
+- The installer that Yocto writes is a step on the way to the container and is not released.
+- This container builds on a PC or in the CI. The containers of Phase 3 isolate services on the board, and are another thing.
+
 **To confirm.**
 
-- The form of the release: the installer, a container image with the SDK installed, or both.
+- The registry. The proposal is the one of GitHub, beside the repositories.
 
 ---
 
