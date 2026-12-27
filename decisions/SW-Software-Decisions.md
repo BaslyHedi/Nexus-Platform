@@ -40,6 +40,7 @@ Format, and how to add one: [README](README.md).
 | **SW-32** | `Nexus-Common` is tagged at the end of a phase; between two tags its users pin a commit |
 | **SW-33** | The recorder writes MCAP files |
 | **SW-34** | C++ for the vehicle gateway and the motion manager, Rust for the recorder and the remote gateway |
+| **SW-35** | Three messages of our own and three commands drive the vehicle; integers with a factor and an offset on the bus, the layout in the CAN matrix |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -796,6 +797,8 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 
 ## SW-14 · The CAN matrix is one YAML file in `Nexus-Common`, with a generator beside it; fixed node IDs, one for the whole STM32 node
 
+**Updated by SW-35** (2026-12-27): NEXUS has types of its own now, and their fields are in the YAML file, not in DSDL files.
+
 **Updated by SW-20** (2026-12-24): the STM32 repositories take the tag as a submodule and generate the header, instead of downloading it from the release. **Updated by SW-22** (2026-12-25): the repository, `Nexus-CAN-Utils` until then, is `Nexus-Common`; the version of the matrix is the version of the whole repository.
 
 **Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-Common`. A Python
@@ -1267,6 +1270,8 @@ A record with another magic value, or whose two numbers do not match, counts as 
 
 ## SW-25 · The messages that drive are Cyphal over CAN, like the flashing and the test messages
 
+**Updated by SW-35** (2026-12-27): the messages, their types and their periods are written.
+
 **Decision (2026-12-27).** The RT-Node and the Linux-Node exchange the messages of the vehicle (motion request, mode request, motion state, faults) as
 **Cyphal** messages on the 500 kbit/s classic CAN bus. This answers the question SW-01 left open. One protocol runs on the bus, and one matrix
 in `Nexus-Common` describes it (SW-14).
@@ -1602,3 +1607,58 @@ topic and, once per file, its Protobuf definition.
 
 - That the Yocto release in use gives a Rust toolchain in the SDK. To test before much of the recorder is written.
 - The Rust libraries for MQTT, Protobuf and MCAP.
+
+---
+
+## SW-35 · Three messages of our own and three commands drive the vehicle; integers with a factor and an offset on the bus, the layout in the CAN matrix
+
+**Decision (2026-12-27).** The set that SW-25 left open is three messages and three commands, in the CAN matrix of `Nexus-Common` from version 0.4.0 on.
+
+| Message | From, to | Sent | Bytes | Content |
+|---|---|---|---|---|
+| `motion_request` | Linux-Node, RT-Node | each 50 ms | 4 | speed, curvature |
+| `motion_state` | RT-Node, Linux-Node | each 50 ms | 7 | measured speed, commanded steering angle, pack voltage, mode, low and empty pack, reason of the last safe stop, stop counter |
+| `fault_state` | RT-Node, Linux-Node | each 1000 ms and on a change | 6 | the present faults and the stored faults, one bit each |
+
+| Command | Accepted from | Refused |
+|---|---|---|
+| `enter_standby` | Linux-Node | while a fault is present in the fault mode |
+| `enter_manual` | Linux-Node | unless the conditions of `Nexus-Physical-01-R034` hold |
+| `emergency_stop` | each node | never |
+
+- **The commands use the standard service `uavcan.node.ExecuteCommand`**, with numbers of our own. An answer of success means accepted: the mode is the one in `motion_state`.
+- **The emergency stop has a higher priority** (1, immediate) than the rest of the bus (4, nominal).
+- **The bus carries integers.** The matrix gives each signal a factor and an offset: physical value = raw value * factor + offset. The steering angle is in degrees.
+- **The faults have a message of their own.** It carries faults, which stop the vehicle, and minor faults, which are only reported. A request for the standby mode clears the stored ones that are gone.
+- **The code that packs the messages is shared**, in `drive/` of `Nexus-Common`, for the application and the vehicle gateway.
+
+**Why.**
+
+- **No public Cyphal type fits.** None has a curvature. Its types for a motion along or around an axis take 12 bytes each, two frames. A single speed or angle has a type, but then each value needs a message. Checked at commit `86e2f332`.
+- **Speed and curvature belong together.** In two messages, the RT-Node could apply a new speed with an old curvature.
+- **One frame for each message.** A classic CAN frame has 7 bytes for the content, and a second frame costs as much bus time as the first.
+- **A command is an event, not a state.** A mode that is repeated in each motion request would take the vehicle back to manual after a safe stop, against `Nexus-Vehicle-R044`. An emergency stop must also work when no motion request is sent.
+- **The service answers**, so a refusal is seen, and the stack has it already for the software update.
+- **One bit for each fault** shows each fault in one frame, however many there are.
+- **The stop counter** tells two safe stops with the same reason apart, in a recording.
+
+**Rejected.**
+
+- **The standard emergency stop command, 65531.** It means a safe state until a restart. Our vehicle returns to the standby mode without one.
+- **The setpoint types of UDRAL**, such as `Vector2`. They are the right size, but the meaning of their fields is written nowhere in the type.
+- **Floats on the bus**, which Cyphal prefers, with SI units. A 16-bit integer has a fixed resolution and is readable in a `candump`.
+- **The fault codes in `motion_state`.** It has 4 bits left, room for the three faults of today and one more, and it would tie each fault to the motion.
+- **One wider meaning of "fault".** The vehicle enters the manual mode only without a fault, so a harmless one would keep it from driving. The minor fault is a term of its own.
+
+**Consequences.**
+
+- `Nexus-Physical-01-R050` and `R065` name the fault state instead of the fault mode and the motion state, and `R067` clears the stored faults. The glossary defines the terms.
+- **A generic Cyphal tool such as `yakut` cannot decode our messages**, since they have no DSDL file. The generator can write one if it is missed.
+- **The types have version 0.1**, which Cyphal lets change. They become 1.0 when the vehicle has driven with them.
+- **The test messages of SW-15 stay until T2.3 has passed**, then they go.
+- No requirement says yet that the RT-Node refuses a mode request of another node than the Linux-Node. `R032` says it for the motion requests only.
+
+**To confirm.**
+
+- The bus load. The estimate, with each frame at its longest, is 1.3 % for the driving messages and both heartbeats, and 2.2 % while an emergency stop is repeated.
+- The period of `motion_state`: 50 ms is chosen for the odometry and the recordings, not measured.

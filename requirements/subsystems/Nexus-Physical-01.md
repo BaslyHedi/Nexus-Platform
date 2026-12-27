@@ -562,15 +562,15 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R050
 
-**Statement.** When the node enters the fault mode, the node shall publish the code of the fault.
+**Statement.** When the present faults change, the node shall publish the fault state.
 
 - Function: Nexus-Logical-503-F02
 - Derived-from: Nexus-Vehicle-R054
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
-- Verification: Test The code of each fault
+- Verification: Test The code of each fault, when it appears and when it is gone
 - Realised-by: SW
-- Decisions: SYS-05
+- Decisions: SYS-05, SW-35
 
 ### Nexus-Physical-01-R051
 
@@ -742,15 +742,15 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R065
 
-**Statement.** While the vehicle is in the fault mode, the node shall repeat the code of each fault detected since the last standby mode or manual mode in each motion state.
+**Statement.** The node shall report the code of each stored fault in each fault state.
 
-- Function: Nexus-Logical-503-F02, Nexus-Logical-203-F07
+- Function: Nexus-Logical-503-F02
 - Derived-from: Nexus-Vehicle-R054
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
 - Verification: Test A wheel is held and released, and the Linux-Node is started after the stop
 - Realised-by: SW
-- Decisions: SYS-05, SW-25
+- Decisions: SYS-05, SW-35
 
 ### Nexus-Physical-01-R066
 
@@ -763,3 +763,15 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Verification: Test A reset of the RT-Node while the wheels turn on the stand
 - Realised-by: SW
 - Decisions: SYS-05, SW-24
+
+### Nexus-Physical-01-R067
+
+**Statement.** When the node receives a request for the standby mode, the node shall clear each stored fault that is gone.
+
+- Function: Nexus-Logical-503-F02
+- Derived-from: Nexus-Vehicle-R054
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The stored faults after a request, with one fault present and one gone
+- Realised-by: SW
+- Decisions: SYS-05, SW-35

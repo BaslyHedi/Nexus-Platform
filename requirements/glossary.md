@@ -49,6 +49,7 @@ A term in a requirement means exactly what this file says.
 | **Drive branch** | The circuit SW1 switches: the motor driver and the steering UBEC (HW-08, HW-14) |
 | **Failed start** | A start of the image in the application region that ends in a reset before the image has cleared the start record (SW-24). A power loss ends the count |
 | **FBL-Updater** | Software element `Nexus-Physical-01-05`: an image whose only job is to rewrite the bootloader region. Built from the same repository as the bootloader |
+| **Fault state** | The message in which the RT-Node reports the present and the stored faults, minor faults included (SW-35) |
 | **Heartbeat** | The periodic Cyphal message by which a node announces that it runs (SW-01) |
 | **Heartbeat program** | The name of the vehicle gateway in Phase 1, in the phase plan and the decisions |
 | **Image** | A program in the binary form that is written to flash or to the SD card |
@@ -57,10 +58,12 @@ A term in a requirement means exactly what this file says.
 | **Linux-Node** | The node for high-level compute, `Nexus-Physical-02`: the FRDM-IMX91S with its SD card and software. It drives the RT-Node. "FRDM node" in the decisions before SW-15 |
 | **Logic branch** | The circuit SW2 switches: the 5 V converter, which feeds both nodes (HW-08, HW-17) |
 | **Memory map** | The division of the STM32 flash into the bootloader region and the application region, a design artefact of the RT-Node, fixed by SW-09 |
-| **Motion state** | The message in which the RT-Node reports the measured speed, the commanded steering angle, the mode and the pack voltage |
+| **Minor fault** | A condition that the RT-Node reports in the fault state and that leaves the mode as it is, since the vehicle can still drive safely. It is not a fault (SW-35) |
+| **Motion state** | The message in which the RT-Node reports the measured speed, the commanded steering angle, the mode, the pack voltage, the low and the empty pack, and the reason of the last safe stop (SW-35) |
 | **Node** | The general term for whatever takes part in the CAN bus with its own node ID. NEXUS has four: the **RT-Node**, the **Linux-Node**, the **Linux-Flasher** and the **Tester**. In the file of a node, "the node" is that node. The node IDs are in the CAN matrix |
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
+| **Present fault**, **stored fault** | A fault or a minor fault that is there now; one that has been there since the stored faults were last cleared. A present fault is a stored fault too |
 | **RT-Node** | The node for real-time control, `Nexus-Physical-01`: the NUCLEO-H533RE on its carrier boards with its software. "STM32 node" in the decisions before SW-15 |
 | **Software element** | A system element made of software, handed over to the team that implements it |
 | **Start record** | The record in the backup SRAM that counts the starts of the image in the application region since the last confirmed one. The image confirms its start by clearing it (SW-24) |
