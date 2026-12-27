@@ -39,6 +39,7 @@ Format, and how to add one: [README](README.md).
 | **SW-31** | The Linux applications are built with the standard Yocto SDK, released with the image under the same tag |
 | **SW-32** | `Nexus-Common` is tagged at the end of a phase; between two tags its users pin a commit |
 | **SW-33** | The recorder writes MCAP files |
+| **SW-34** | C++ for the vehicle gateway and the motion manager, Rust for the recorder and the remote gateway |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -1323,7 +1324,7 @@ in `Nexus-Common` describes it (SW-14).
 
 **To confirm.**
 
-- The language of each application: C++ first, Rust where it earns its place. Proposed on 2026-12-27: C++ for the first three, Rust for `remote-gateway`, the other two when they start.
+- ~~The language of each application.~~ Decided in SW-34.
 
 ---
 
@@ -1487,7 +1488,7 @@ in their CI, at a version that each repository pins.
 **Consequences.**
 
 - **A library has to be in the SDK to compile and in the image to run.** One list in the Yocto repository gives both.
-- First contents: C++, Paho MQTT and Protobuf. Rust and Zenoh join when `remote-gateway` starts (SW-28).
+- First contents: C++, Paho MQTT and Protobuf. Rust joins with the `recorder` (SW-34), Zenoh with `remote-gateway` (SW-28).
 - A release is public, so what the SDK contains has to be free to redistribute: no proprietary NXP package, and the source of the GPL parts available.
 
 - **An application pins a version of the container**, never `latest`, or a new SDK would change its build without a commit.
@@ -1545,7 +1546,8 @@ topic and, once per file, its Protobuf definition.
 - **The last seconds before a power cut matter most.** MCAP collects messages in chunks before it writes them, so the chunks are kept small and the recorder writes
   to the card about once a second.
 - **The recordings get a size limit**, and the oldest files are deleted first. A rough estimate is 150 MB per hour, for 500 small messages per second.
-- No recipe for MCAP was found in the Yocto layers in use, so one has to be written. The C++ library is header-only. It joins the SDK (SW-31).
+- No recipe for MCAP was found in the Yocto layers in use, so one has to be written. *Updated by SW-34:* the recorder is in Rust,
+  so MCAP comes as a Rust package that its recipe lists, and not as a library of the SDK.
 - `candump` stays the tool for the raw traffic of the bus.
 - A replay into MQTT needs a small tool of our own.
 
@@ -1553,3 +1555,45 @@ topic and, once per file, its Protobuf definition.
 
 - The loss at a power cut, tested on the board, and the load of writing once a second on the SD card.
 - The size limit, once the real data rate is known.
+
+---
+
+## SW-34 · C++ for the vehicle gateway and the motion manager, Rust for the recorder and the remote gateway
+
+**Decision (2026-12-27).** The Linux applications (SW-26) are written in two languages:
+
+| Application | Language | What decides it |
+|---|---|---|
+| `vehicle-gateway` | C++ | The library: the in-house Cyphal stack is C++17 (SW-02) |
+| `motion-manager` | C++ | It is in the path of the drive commands, which is no place for a first program in a new language |
+| `recorder` | Rust | If it fails, a recording is lost and the vehicle still drives |
+| `remote-gateway` | Rust | The library: Zenoh is written in Rust (SW-28). It is also the one that faces the network |
+| `odometry`, `supervisor` | open | Decided when they start, with the experience of the recorder |
+
+**How a language is chosen**, for the next application too. The first question with a clear answer decides:
+
+1. Which library can it not do without, and in which language is that library?
+2. What happens when it fails while the language is still being learned?
+3. What does it mostly do? Rust pays off for data from the network, for concurrent work and for programs that run for long.
+4. What does the project want to learn?
+
+**Why.**
+
+- **The applications share messages, not code** (SW-27, SW-29), so none of them can tell the language of another.
+- **The recorder prepares the remote gateway**: Rust and its Yocto build are learned on a simple program, before Zenoh and TLS are added.
+
+**Rejected.**
+
+- **C++ for all of them.** One toolchain, but the remote gateway would use Zenoh through a binding.
+- **Rust for all of them.** The Cyphal stack would need a wrapper or a second implementation.
+
+**Consequences.**
+
+- **`vehicle-gateway` is written first**, so that MQTT and Protobuf are known when Rust begins.
+- The SDK needs the Rust toolchain from the recorder on, earlier than SW-31 had it.
+- The Yocto recipe of a Rust application lists each Rust package that it uses.
+
+**To confirm.**
+
+- That the Yocto release in use gives a Rust toolchain in the SDK. To test before much of the recorder is written.
+- The Rust libraries for MQTT, Protobuf and MCAP.
