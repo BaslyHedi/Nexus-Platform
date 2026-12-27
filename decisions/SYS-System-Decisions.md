@@ -10,6 +10,7 @@ Numbering is `SYS-nn`, unique across the project and never reused. Format, and h
 | **SYS-02** | Five phases, paced by learning; Phase 1 is foundation, not driving |
 | **SYS-03** | Conventional systems engineering: one physical hierarchy, logical and physical views at each level |
 | **SYS-04** | Downstream trace: each repository keeps its software requirements in `docs/requirements.md`, each link written once, read back by the checker |
+| **SYS-05** | The RT-Node owns what is real-time, moves an actuator or must work without Linux; the Linux-Node only asks |
 
 ---
 
@@ -154,3 +155,43 @@ as a black box, the enabling system beside it, the system elements, and the elem
   is answered, `Derived-from` is mandatory.
 
 **To confirm.** The format has not carried a real software requirement yet; the first ones written may change it.
+
+---
+
+## SYS-05 · The RT-Node owns what is real-time, moves an actuator or must work without Linux; the Linux-Node only asks
+
+**Decision (2026-12-27).** A function goes to the **RT-Node** if it has a hard deadline, if it moves an actuator, or if it must still work when Linux does not.
+Each other function goes to the **Linux-Node**. For the driving vehicle, from Phase 2:
+
+| The vehicle has to | RT-Node | Linux-Node | Functions (`Nexus-Logical-`) |
+|---|---|---|---|
+| Follow a requested speed and curvature | Kinematics, control loops, limits | Sends one motion request at a fixed rate | 203-F02 to F04, 201, 202 |
+| Obey one source at a time | Takes motion requests from the Linux-Node only | Arbitrates manual, teleop and later autonomous requests | 203-F01 |
+| Stop when the commands stop | Times out the request and stops by itself | Times out each source | 501-F03, 203-F06 |
+| Manage its modes | **Owns the state machine**, can refuse a request | Asks for a mode | 501-F01 |
+| Stop in an emergency | Executes the stop | Can request it | 501-F02 |
+| Report its motion | Measured speed, commanded steering angle | Pose, integrated from them | 203-F05, F07 |
+| Protect the pack | Measures it, stops the drive, warns | Shuts Linux down cleanly | 101-F06, 501-F05 |
+| Be driven from a remote station | - | The link, the session, the operator's input | 402-F03, 403 |
+| Explain each stop and fault | Sends a fault code with its reason | Adds the time, stores it | 503-F02, F03 |
+
+**Why.**
+
+- **A crash of Linux can then only stop the vehicle**, never move it.
+- It is the automotive split of the platform, high-level compute against real-time control, applied function by function.
+
+**Rejected.**
+
+- **The mode state machine on the Linux-Node.** The node that can crash would decide whether the vehicle may move.
+- **The arbitration on the RT-Node.** Its inputs come from the network and later from planning, which are on the Linux side.
+
+**Consequences.**
+
+- **The time-out on the RT-Node is the last line of defence in software.** SW1 stays the one in hardware.
+- The Linux-Node's share is split into applications in [SW-26](SW-Software-Decisions.md).
+- The Phase 2 requirements of the vehicle (Nexus-Vehicle-R029 on) and of the two nodes follow this table.
+
+**To confirm.**
+
+- The time-outs, 0.2 s in each node, and the 50 ms of the motion request, on the vehicle.
+- The steering angle is the commanded one, since the servo is driven by PWM and reports nothing back.

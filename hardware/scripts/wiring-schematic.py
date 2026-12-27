@@ -175,7 +175,7 @@ def power_train_lane():
     w(I + line(PX, 1120, 168, 1175, 168, stroke=NET['switched'], stroke_width=3))
     w(I + rect(PX, 1175, 143, 120, 50, fill='#ede9fe', stroke='#6d28d9', stroke_width=1.4, rx=2))
     w(I + text(PX, 1235, 161, '2 × REAR MOTOR', font_size=10, font_weight=700, fill='#4c1d95', text_anchor='middle'))
-    w(I + text(PX, 1235, 175, '12 V · 8.3 W · 2.3 A stall', font_size=8.5, fill='#5b21b6', text_anchor='middle'))
+    w(I + text(PX, 1235, 175, '12 V · 1:30 · 3.2 A stall', font_size=8.5, fill='#5b21b6', text_anchor='middle'))
     w(I + text(PX, 1235, 187, 'PH2.0: M+ VCC A B GND M−', font_size=8, fill='#5b21b6', text_anchor='middle'))
     w('')
     w(I + line(PX, 880, 238, 894, 238, stroke=NET['switched'], stroke_width=3))

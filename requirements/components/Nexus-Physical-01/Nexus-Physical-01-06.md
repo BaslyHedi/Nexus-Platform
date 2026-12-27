@@ -81,7 +81,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-01-06-R007
 
-**Statement.** When a software-update request arrives, the application shall hand the request over to the bootloader.
+**Statement.** When the node accepts a software-update request, the application shall hand the request over to the bootloader.
 
 - Function: Nexus-Logical-504-F01
 - Derived-from: Nexus-Physical-01-R006

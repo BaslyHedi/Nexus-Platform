@@ -394,6 +394,9 @@ The full fuse table and current budget live in the BOM, section *Fuse plan and w
 - **The SM-2P connector is typically rated ~3 A**, below the ~7 A worst case. Kept for now: feel
   it after a stalled-wheel test and after a long drive, and move to **XT30 (15 A)** if it runs warm.
 
+**Open since 2026-12-27.** Hiwonder's page for the 1:30 motor gives **3.2 A** of stall current, not 2.3 A: 6.4 A for both, above the 5 A of F1 and, with the
+servo stalled, above the 7.5 A main. The plan stands until it is looked at again; the software ends a stall within about 1 s (Nexus-Physical-01-R039).
+
 **To confirm.** Motor stall current on the INA226 with a wheel held; the pack PCM's overcurrent
 cut-off, which isn't published and may trip before our fuses do.
 
@@ -537,7 +540,8 @@ What is left is two steady loads totalling **~1.2–1.8 A against the converter'
 - Bring-up independence: powering one board without the other now means unplugging a wire.
 
 **Mitigation - test this early.** With the vehicle on blocks and driving, cut the STM32's 5 V and
-watch the wheels. If the motor module keeps turning, it has no command timeout and the drive branch
+watch the wheels. Then do it again with the **I2C lead of the motor module unplugged** instead: the STM32 sees the error
+and cannot send the stop. If the motor module keeps turning in either case, it has no command timeout and the drive branch
 needs an independent cutoff before autonomous running - the relay deferred in HW-12, driven by a
 watchdog. If the wheels stop, the module times out and this decision costs nothing.
 

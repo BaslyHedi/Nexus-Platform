@@ -22,7 +22,11 @@ single-plate version and only ever had the 50 mm standoff.
 | Rear cross-slot (every plate) | **5.38 wide**, x −34.22 … 39.19, y 121.94 … 127.32 - back edge 4.22 from the rear edge |
 | Existing M3 holes near the rear | ⌀3.2 at (−41.34, 124.54) and (46.30, 124.54); four more at y 107.5 |
 | Rear motors | ⌀37, axis along x at y 83.25, z 51.45; body y 64.8 … **101.7**, z 33.0 … 69.9 - i.e. in the **lower gap** |
-| Rear wheels | ⌀58.7, x ±67 … ±96, y 53.8 … 112.5 |
+| Rear wheels, **rims only** | ⌀58.7, x ±67 … ±96, y 53.8 … 112.5. The CAD has no tyres |
+| Wheels with tyres | **⌀75, 30 wide**, from the dimension drawing on Hiwonder's product page, which is to scale. Circumference 236 mm. The 3D model uses 68, scaled off a photo; Hiwonder's example code uses 60. **Measure one** |
+| Wheelbase | **171.5** (Hiwonder's code: 170) |
+| Track, wheel centre to wheel centre | **167.4**, front and rear |
+| Steering limit in Hiwonder's code | ±36°, which gives a turning radius of about 0.24 m |
 
 **Real kit, confirmed from photos:** standoffs are male–female and thread into each other through
 each plate (no screw between decks); screw heads only on top of deck 3 and under deck 1.

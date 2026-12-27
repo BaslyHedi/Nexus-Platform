@@ -115,7 +115,7 @@
   <line x1="1120" y1="168" x2="1175" y2="168" stroke="#e8821a" stroke-width="3"/>
   <rect x="1175" y="143" width="120" height="50" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.4" rx="2"/>
   <text x="1235" y="161" font-size="10" font-weight="700" fill="#4c1d95" text-anchor="middle">2 × REAR MOTOR</text>
-  <text x="1235" y="175" font-size="8.5" fill="#5b21b6" text-anchor="middle">12 V · 8.3 W · 2.3 A stall</text>
+  <text x="1235" y="175" font-size="8.5" fill="#5b21b6" text-anchor="middle">12 V · 1:30 · 3.2 A stall</text>
   <text x="1235" y="187" font-size="8" fill="#5b21b6" text-anchor="middle">PH2.0: M+ VCC A B GND M−</text>
 
   <line x1="880" y1="238" x2="894" y2="238" stroke="#e8821a" stroke-width="3"/>

@@ -149,12 +149,12 @@ containers, secure boot, signed images, OTA of the Linux side, the Pi 5, ROS 2, 
 | Deliverable | Notes |
 |---|---|
 | Actuator and sensor bring-up | First step: test the motors both ways, the steering through its range, the encoders (including whether the Encoder Motor Module times out when I²C commands stop, [HW-17](../decisions/HW-Electrical-Decisions.md)), the INA226 and the fascia controls, from the STM32 app |
-| Application layer and CAN matrix | Decide whether the application messages are also Cyphal, then write the matrix: message set, cycle times, time-outs, versioning ([SW-01](../decisions/SW-Software-Decisions.md)) |
+| Application layer and CAN matrix | The application messages are Cyphal ([SW-25](../decisions/SW-Software-Decisions.md)). Write the matrix: message set, cycle times, time-outs, versioning |
 | Speed and steering loops on the STM32 | Encoder feedback, PID with limits on speed, acceleration, jerk and steer rate; kinematics from speed + curvature to wheel setpoints (Ackermann) |
 | Motion state and odometry | Wheel speed to pose; the IMU joins here if it is bought |
 | Vehicle modes and safe stop | A small state machine (off, standby, manual, fault), watchdogs, command time-outs end to end, emergency stop, low-pack shutdown from the pack measurement ([SYS-01](../decisions/SYS-System-Decisions.md)) |
 | Diagnostics on the bus | fault codes and live data over the bus (Cyphal services or UDS, decided then); the data logger and replay on the Linux side |
-| Linux services | A motion gateway and a status service as proper C++/Rust services with a defined lifecycle, not a script |
+| Linux services | The applications of [SW-26](../decisions/SW-Software-Decisions.md) as proper C++/Rust services with a defined lifecycle, not scripts: vehicle gateway, motion manager and recorder first. The split between the two nodes is [SYS-05](../decisions/SYS-System-Decisions.md) |
 | Operator interface and link | Gamepad or keyboard teleop from a laptop over Wi-Fi, vehicle status on the fascia LEDs and in a telemetry stream |
 
 **Done when** the vehicle can be driven around a room from a laptop with a visible speed and steering response

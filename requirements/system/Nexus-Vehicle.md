@@ -3,9 +3,9 @@
 System-of-interest, level 0. Its requirements are the system requirements, written as a black box. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
 - **Purpose and boundary.** The assembled vehicle, inside the system boundary of both [architecture](../../system/renders/Nexus-Platform-Logical-Architecture.svg) [views](../../system/renders/Nexus-Platform-Physical-Architecture.svg). It names no element of its own.
-- **Interfaces.** Operator, charger, environment, and a PC with the USB-CAN adapter at the diagnostic port (test equipment, part of the enabling system). The remote station joins in Phase 2.
-- **Allocated functions.** All functions of the logical view; Phase 1 uses those listed in the [allocation](../../system/physical-architecture.md).
-- **Modes.** Unpowered; computing only (logic switch on); drive and computing (both switches on).
+- **Interfaces.** Operator, charger, environment, and a PC with the USB-CAN adapter at the diagnostic port (test equipment, part of the enabling system). The remote station, from Phase 2, over a wireless link.
+- **Allocated functions.** All functions of the logical view; Phases 1 and 2 use those listed in the [allocation](../../system/physical-architecture.md).
+- **Modes.** Unpowered; computing only (logic switch on); drive and computing (both switches on). From Phase 2, with the computing on: standby, manual, fault. "Off" of the phase plan is the unpowered vehicle.
 
 ## Requirements
 
@@ -325,3 +325,422 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Phase: 1
 - Verification: Integration Nexus-Physical-01-R026
 - Decisions: SW-24
+
+### Nexus-Vehicle-R029
+
+**Statement.** While the vehicle is in the manual mode, the vehicle shall drive in the requested direction, forward or backward.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F02, Nexus-Logical-201-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-07
+- Phase: 2
+- Verification: Demo The vehicle drives forward and backward on request
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R030
+
+**Statement.** While the vehicle is in the manual mode with the pack voltage above 10.5 V, the vehicle shall hold each requested speed from 0.1 m/s to 0.9 m/s on a straight course within 0.05 m/s from 1.5 s after a change of the request in the same direction.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F03, Nexus-Logical-201-F02, Nexus-Logical-201-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-07
+- Phase: 2
+- Verification: Test The speed over a measured distance and in the recording, at 0.1, 0.5 and 0.9 m/s
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R031
+
+**Statement.** While the vehicle is in the manual mode, the vehicle shall follow each requested curvature that corresponds to a radius from 0.35 m to 2 m, to the left and to the right, with an error of 15 % of the radius at most.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F02, Nexus-Logical-202-F01, Nexus-Logical-202-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-08
+- Phase: 2
+- Verification: Test The diameter of circles driven to the left and to the right
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R032
+
+**Statement.** The vehicle shall limit the driving speed to 1.1 m/s.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test A request of 2 m/s gives 1.1 m/s at most
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R033
+
+**Statement.** The vehicle shall limit the increase of the driving speed to 1.0 m/s in each second.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test A step of the request in the recording
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R034
+
+**Statement.** While more than one source requests motion, the vehicle shall follow the request of one source only.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-203-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test Two sources send different requests
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R035
+
+**Statement.** When the on-board software has started, the vehicle shall enter the standby mode.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Demo The mode after each power-up
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R036
+
+**Statement.** While the vehicle is in the standby mode, the vehicle shall keep the rear wheels stationary.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test Motion requests in standby move nothing
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R037
+
+**Statement.** While the vehicle is stationary in the standby mode without a fault and without an empty pack, when the operator requests the manual mode together with a speed of zero, the vehicle shall enter the manual mode.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01, Nexus-Logical-402-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Demo The change of the mode on request, and the refusal with the throttle held, with a fault and with an empty pack
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R038
+
+**Statement.** If a fault occurs that prevents safe driving, then the vehicle shall enter the fault mode.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test Each fault of the fault list, provoked on the stand
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R039
+
+**Statement.** The vehicle shall show the mode on the vehicle without tools.
+
+- Need: Phase 2 Operator interface and link
+- Function: Nexus-Logical-402-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Demo Each mode is recognised at arm's length
+
+### Nexus-Vehicle-R040
+
+**Statement.** If the motion requests of the operator end, then the vehicle shall start a safe stop within 0.5 s.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F03, Nexus-Logical-203-F06
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test The remote link is cut at the highest speed
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R041
+
+**Statement.** If a part of the computing stops, then the vehicle shall start a safe stop within 0.5 s.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F03, Nexus-Logical-203-F06
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-07
+- Phase: 2
+- Verification: Test Each node is halted in turn while the wheels turn on the stand
+- Decisions: SYS-05, HW-17
+
+### Nexus-Vehicle-R042
+
+**Statement.** When the operator requests an emergency stop, the vehicle shall start a safe stop within 0.2 s.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F02, Nexus-Logical-402-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test The time from the request to the falling speed in the recording
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R043
+
+**Statement.** When a safe stop starts, the vehicle shall reach standstill within 1 s.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-203-F06
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test Safe stops from the highest speed
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R044
+
+**Statement.** When a safe stop has ended, the vehicle shall remain stationary until the operator requests the manual mode again.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test Motion requests after a safe stop move nothing
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R045
+
+**Statement.** If the pack voltage stays below 10.5 V for 5 s, then the vehicle shall warn the operator.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-101-F06, Nexus-Logical-402-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-05, Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A bench supply in place of the pack
+- Decisions: SYS-01
+
+### Nexus-Vehicle-R046
+
+**Statement.** If the pack voltage stays below 9.9 V for 5 s, then the vehicle shall start a safe stop.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-101-F06, Nexus-Logical-501-F05, Nexus-Logical-203-F06
+- Derived-from: -
+- Allocated-to: Nexus-Physical-05, Nexus-Physical-01
+- Phase: 2
+- Verification: Test A bench supply in place of the pack
+- Decisions: SYS-01, SYS-05
+
+### Nexus-Vehicle-R047
+
+**Statement.** If the pack voltage stays below 9.9 V for 5 s, then the vehicle shall shut down the high-level computing without damage to the stored data.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-101-F06, Nexus-Logical-501-F05
+- Derived-from: -
+- Allocated-to: Nexus-Physical-05, Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A bench supply in place of the pack; the file system is clean at the next start
+- Decisions: SYS-01, SW-30
+
+### Nexus-Vehicle-R048
+
+**Statement.** The vehicle shall take motion requests from the remote station over a wireless link.
+
+- Need: Phase 2 Operator interface and link
+- Function: Nexus-Logical-403-F01, Nexus-Logical-403-F02, Nexus-Logical-402-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Demo The vehicle is driven around a room from a laptop
+- Decisions: SW-28
+
+### Nexus-Vehicle-R049
+
+**Statement.** If a remote station is unknown to the vehicle, then the vehicle shall refuse the connection.
+
+- Need: Phase 2 Operator interface and link
+- Function: Nexus-Logical-403-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Test A laptop without the credentials
+- Decisions: SW-28
+
+### Nexus-Vehicle-R050
+
+**Statement.** The vehicle shall encrypt each message exchanged with the remote station.
+
+- Need: Phase 2 Operator interface and link
+- Function: Nexus-Logical-403-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Test A capture of the wireless link shows no readable message
+- Decisions: SW-28
+
+### Nexus-Vehicle-R051
+
+**Statement.** While a remote station is connected, the vehicle shall send the speed, the steering angle, the mode and the pack voltage to the remote station at 5 Hz.
+
+- Need: Phase 2 Operator interface and link
+- Function: Nexus-Logical-403-F03, Nexus-Logical-402-F05, Nexus-Logical-203-F07
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Demo The values on the laptop while driving
+- Decisions: SW-28
+
+### Nexus-Vehicle-R052
+
+**Statement.** The vehicle shall estimate the position relative to the start point with an error of 10 % of the distance travelled at most.
+
+- Need: Phase 2 Motion state and odometry
+- Function: Nexus-Logical-203-F05
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A course of known length, driven on a flat floor
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R053
+
+**Statement.** When a safe stop or a reset ends a drive, the vehicle shall record the reason of the stop with a timestamp.
+
+- Need: Phase 2 Diagnostics on the bus
+- Function: Nexus-Logical-503-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test The reason of each stop provoked in the tests above
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R054
+
+**Statement.** When a fault occurs, the vehicle shall record the fault with a timestamp.
+
+- Need: Phase 2 Diagnostics on the bus
+- Function: Nexus-Logical-503-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test Each fault of the fault list
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R055
+
+**Statement.** The vehicle shall record each message that the on-board programs exchange, with a timestamp.
+
+- Need: Phase 2 Diagnostics on the bus
+- Function: Nexus-Logical-503-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Test The recording of a drive, opened on a PC
+- Decisions: SW-33
+
+### Nexus-Vehicle-R056
+
+**Statement.** The vehicle shall keep the calibration values while unpowered.
+
+- Need: Phase 2 Actuator and sensor bring-up
+- Function: Nexus-Logical-504-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Demo A changed value after a power cycle
+- Decisions: SW-09
+
+### Nexus-Vehicle-R057
+
+**Statement.** While the vehicle is in the manual mode with a requested curvature of zero, the vehicle shall deviate from a straight line by 0.5 m at most over a distance of 5 m.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F02, Nexus-Logical-202-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-08
+- Phase: 2
+- Verification: Test The deviation after 5 m on a flat floor, forward and backward
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R058
+
+**Statement.** When the operator requests the standby mode, the vehicle shall start a safe stop.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01, Nexus-Logical-203-F06
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A request for the standby mode while driving
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R059
+
+**Statement.** When the pack is empty, the vehicle shall refuse the manual mode until the next power-up.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F05, Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test A bench supply in place of the pack, raised again after the stop
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R060
+
+**Statement.** While the vehicle is in the manual mode or a rear wheel turns, the vehicle shall refuse a software update.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-504-F01, Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test An update is started from the diagnostic port while the wheels turn on the stand
+- Decisions: SYS-05, SW-09
+
+### Nexus-Vehicle-R061
+
+**Statement.** While a safe stop runs, the vehicle shall ignore each motion request.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-203-F06, Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test The throttle is held during an emergency stop, and the link returns during a safe stop
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R062
+
+**Statement.** The vehicle shall limit the turning rate of the steering to 120 degrees in each second, as the angle of a single wheel in the middle of the front axle.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-202-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test A step of the requested curvature
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R063
+
+**Statement.** The vehicle shall leave the fault mode only when the operator requests the standby mode and each fault is gone.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01, Nexus-Logical-402-F04
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A wheel is held and released, and the mode is observed before and after the request
+- Decisions: SYS-05

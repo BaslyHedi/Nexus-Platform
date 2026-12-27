@@ -53,7 +53,7 @@ def group(o, x, y, w, h, label, node):
           f'<text x="{x + 10}" y="{y - 6}" font-size="8.5" font-weight="700" fill="{ink}" letter-spacing="1">{esc(label)}</text>']
 
 
-def key(o, y, node):
+def key(o, y, node, phases='every element of the node exists from Phase 1'):
     stroke, fill = system_colour(node)
     o += [f'<line x1="30" y1="{y}" x2="1610" y2="{y}" stroke="#e5e7eb"/>',
           f'<text x="30" y="{y + 22}" font-size="10" font-weight="700" fill="#1a1a1a">CONNECTIONS</text>']
@@ -65,7 +65,7 @@ def key(o, y, node):
           f'{node}-NN, in the colour of the node · dashed grey boxes are neighbouring elements outside the node</text>',
           f'<text x="760" y="{y + 48}" font-size="10" font-weight="700" fill="#1a1a1a">FIRST PHASE</text>']
     o += pill(838, y + 37, 1)
-    o.append(f'<text x="{838 + P.PILL_W + 8}" y="{y + 48}" font-size="10" fill="#374151">every element of the node exists from Phase 1</text>')
+    o.append(f'<text x="{838 + P.PILL_W + 8}" y="{y + 48}" font-size="10" fill="#374151">{phases}</text>')
 
 
 def build():
