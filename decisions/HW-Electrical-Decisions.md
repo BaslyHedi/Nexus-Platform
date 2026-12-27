@@ -394,6 +394,9 @@ The full fuse table and current budget live in the BOM, section *Fuse plan and w
 - **The SM-2P connector is typically rated ~3 A**, below the ~7 A worst case. Kept for now: feel
   it after a stalled-wheel test and after a long drive, and move to **XT30 (15 A)** if it runs warm.
 
+**Open since 2026-12-27.** Hiwonder's page for the 1:30 motor gives **3.2 A** of stall current, not 2.3 A: 6.4 A for both, above the 5 A of F1 and, with the
+servo stalled, above the 7.5 A main. The plan stands until it is looked at again; the software ends a stall within about 1 s (Nexus-Physical-01-R039).
+
 **To confirm.** Motor stall current on the INA226 with a wheel held; the pack PCM's overcurrent
 cut-off, which isn't published and may trip before our fuses do.
 

@@ -25,7 +25,7 @@ two 5 V rails purely logic rails.
 | Parameter | Value |
 |---|---|
 | Rated voltage | 12 V |
-| Rated power | ~7 W each, 0.36 A rated current |
+| Rated power | ~7 W and 0.36 A per Hiwonder, which do not agree: 12 V x 0.36 A is 4.3 W, and 1.2 kg·cm at 280 rpm is 3.5 W at the shaft |
 | Gear ratio | **1:30**, read off the sticker on the motors, 2026-12-27 (JGB37-520R30-12) |
 | Speed | 320 rpm no-load · 280 rpm rated |
 | Stall torque | 5.8 kg·cm; rated 1.2 kg·cm |

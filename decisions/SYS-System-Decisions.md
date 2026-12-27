@@ -189,9 +189,9 @@ Each other function goes to the **Linux-Node**. For the driving vehicle, from Ph
 
 - **The time-out on the RT-Node is the last line of defence in software.** SW1 stays the one in hardware.
 - The Linux-Node's share is split into applications in [SW-26](SW-Software-Decisions.md).
-- The vehicle requirements of Phase 2, and those of the two nodes, are still to be written, and follow this table.
+- The Phase 2 requirements of the vehicle (Nexus-Vehicle-R029 on) and of the two nodes follow this table.
 
 **To confirm.**
 
-- The time-outs and the rate of the motion request, with the Phase 2 requirements.
+- The time-outs, 0.2 s in each node, and the 50 ms of the motion request, on the vehicle.
 - The steering angle is the commanded one, since the servo is driven by PWM and reports nothing back.

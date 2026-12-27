@@ -1319,7 +1319,7 @@ in `Nexus-Common` describes it (SW-14).
 
 - `vehicle-gateway` grows out of the heartbeat program of Phase 1 (`Nexus-Physical-02-04`), whose requirements do not change.
 - The flashing client (`Nexus-Physical-02-05`) stays a program and a node of its own (SW-15).
-- The applications become elements of `Nexus-Physical-02`, with IDs and requirements, when the Phase 2 requirements are written.
+- The applications are the elements 02-04 and 02-07 to 02-11 of `Nexus-Physical-02`. The first three have requirements of their own.
 - They are Phase 2 work. None of them gates Phase 1.
 
 **To confirm.**
@@ -1334,7 +1334,9 @@ in `Nexus-Common` describes it (SW-14).
 connections only.
 
 - **A command is never kept.** Motion and mode requests go out with QoS 0, not retained, and with a sequence number, so that a receiver drops an old one.
-- **A state is retained**, such as the current mode, so that an application that starts late has it at once.
+- **The emergency stop is the exception**: QoS 1, never discarded for its age, and repeated on the bus until the vehicle has left the manual mode. A late or a double stop does no harm, a lost one does.
+- **A state is retained**, such as the current mode or a low pack, so that an application that starts late has it at once. The broker keeps nothing over a restart.
+- **A state does not outlive its source**: the mode becomes unknown when the RT-Node or the vehicle gateway is lost.
 
 **Why.**
 
@@ -1389,6 +1391,8 @@ connections only.
 **Consequences.**
 
 - **An unprotected link is not an option, not even for a first test on Wi-Fi.** The laptop can move the vehicle. PX4 gives the same warning for its own Zenoh link.
+- **The age of a request counts on the clock of the vehicle.** The gateway sends a time stamp each 50 ms, and the laptop returns the last one with each request. So the
+  clocks need no synchronisation, and requests that the Wi-Fi held back are seen as old.
 - **The lost link is detected by our own time-outs**, in the gateway and the motion manager. The default lease of a Zenoh link is 10 s, too long
   for a moving vehicle.
 - Zenoh has no recipe in the layers in use: one has to be written, with its Rust build.

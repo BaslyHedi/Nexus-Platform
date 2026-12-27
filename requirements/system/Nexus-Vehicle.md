@@ -340,7 +340,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R030
 
-**Statement.** While the vehicle is in the manual mode, the vehicle shall hold each requested speed from 0.1 m/s to 0.9 m/s within 0.05 m/s from 1 s after a change of the request.
+**Statement.** While the vehicle is in the manual mode with the pack voltage above 10.5 V, the vehicle shall hold each requested speed from 0.1 m/s to 0.9 m/s on a straight course within 0.05 m/s from 1.5 s after a change of the request in the same direction.
 
 - Need: Phase 2 Speed and steering loops
 - Function: Nexus-Logical-203-F03, Nexus-Logical-201-F02, Nexus-Logical-201-F03
@@ -352,7 +352,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R031
 
-**Statement.** While the vehicle is in the manual mode, the vehicle shall drive each requested turning radius from 0.3 m to 2 m with an error of 15 % at most.
+**Statement.** While the vehicle is in the manual mode, the vehicle shall follow each requested curvature that corresponds to a radius from 0.35 m to 2 m, to the left and to the right, with an error of 15 % of the radius at most.
 
 - Need: Phase 2 Speed and steering loops
 - Function: Nexus-Logical-203-F02, Nexus-Logical-202-F01, Nexus-Logical-202-F02
@@ -364,14 +364,14 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R032
 
-**Statement.** The vehicle shall limit the driving speed to 1.0 m/s.
+**Statement.** The vehicle shall limit the driving speed to 1.1 m/s.
 
 - Need: Phase 2 Speed and steering loops
 - Function: Nexus-Logical-203-F04
 - Derived-from: -
 - Allocated-to: Nexus-Physical-01
 - Phase: 2
-- Verification: Test A request of 2 m/s gives 1.0 m/s at most
+- Verification: Test A request of 2 m/s gives 1.1 m/s at most
 - Decisions: SYS-05
 
 ### Nexus-Vehicle-R033
@@ -424,14 +424,14 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 
 ### Nexus-Vehicle-R037
 
-**Statement.** While no fault is present, when the operator requests the manual mode, the vehicle shall enter the manual mode.
+**Statement.** While the vehicle is stationary without a fault and without an empty pack, when the operator requests the manual mode together with a speed of zero, the vehicle shall enter the manual mode.
 
 - Need: Phase 2 Vehicle modes and safe stop
 - Function: Nexus-Logical-501-F01, Nexus-Logical-402-F04
 - Derived-from: -
 - Allocated-to: Nexus-Physical-01, Nexus-Physical-02
 - Phase: 2
-- Verification: Demo The change of the mode on request
+- Verification: Demo The change of the mode on request, and the refusal with the throttle held, with a fault and with an empty pack
 - Decisions: SYS-05
 
 ### Nexus-Vehicle-R038
@@ -660,3 +660,75 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Phase: 2
 - Verification: Demo A changed value after a power cycle
 - Decisions: SW-09
+
+### Nexus-Vehicle-R057
+
+**Statement.** While the vehicle is in the manual mode with a requested curvature of zero, the vehicle shall deviate from a straight line by 0.5 m at most over a distance of 5 m.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-203-F02, Nexus-Logical-202-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02, Nexus-Physical-08
+- Phase: 2
+- Verification: Test The deviation after 5 m on a flat floor, forward and backward
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R058
+
+**Statement.** When the operator requests the standby mode, the vehicle shall start a safe stop.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F01, Nexus-Logical-203-F06
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test A request for the standby mode while driving
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R059
+
+**Statement.** When the pack is empty, the vehicle shall refuse the manual mode until the next power-up.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-501-F05, Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test A bench supply in place of the pack, raised again after the stop
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R060
+
+**Statement.** While the vehicle is in the manual mode or a rear wheel turns, the vehicle shall refuse a software update.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-504-F01, Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test An update is started from the diagnostic port while the wheels turn on the stand
+- Decisions: SYS-05, SW-09
+
+### Nexus-Vehicle-R061
+
+**Statement.** While a safe stop runs, the vehicle shall ignore each motion request.
+
+- Need: Phase 2 Vehicle modes and safe stop
+- Function: Nexus-Logical-203-F06, Nexus-Logical-501-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test The throttle is held during an emergency stop, and the link returns during a safe stop
+- Decisions: SYS-05
+
+### Nexus-Vehicle-R062
+
+**Statement.** The vehicle shall limit the turning rate of the front wheels to 120 degrees in each second.
+
+- Need: Phase 2 Speed and steering loops
+- Function: Nexus-Logical-202-F02
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01
+- Phase: 2
+- Verification: Test A step of the requested curvature
+- Decisions: SYS-05

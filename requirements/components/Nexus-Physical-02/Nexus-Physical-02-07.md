@@ -11,7 +11,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-07-R001
 
-**Statement.** While the operator requests motion, the motion manager shall publish one motion request on the broker each 50 ms.
+**Statement.** While the operator requests motion, a speed of zero included, the motion manager shall publish one motion request on the broker each 50 ms.
 
 - Function: Nexus-Logical-203-F01
 - Derived-from: Nexus-Physical-02-R018
@@ -35,7 +35,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-07-R003
 
-**Statement.** The motion manager shall give each motion request the time of sending.
+**Statement.** The motion manager shall give each motion request the time of origin of the request that the motion request carries.
 
 - Function: Nexus-Logical-203-F01
 - Derived-from: Nexus-Physical-02-R018
@@ -59,7 +59,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-07-R005
 
-**Statement.** If the last request of a source is older than 0.3 s, then the motion manager shall end the motion requests that come from that source.
+**Statement.** If the last request of the active source is older than 0.2 s, then the motion manager shall end the motion requests.
 
 - Function: Nexus-Logical-501-F03
 - Derived-from: Nexus-Physical-02-R020
@@ -92,3 +92,15 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test Requests published while the motion manager is stopped stay unseen
 - Realised-by: SW
 - Decisions: SW-27
+
+### Nexus-Physical-02-07-R008
+
+**Statement.** When the active source passes the time-out, the motion manager shall publish the requests of another source only after the mode has left the manual mode.
+
+- Function: Nexus-Logical-203-F01, Nexus-Logical-501-F03
+- Derived-from: Nexus-Physical-02-R035
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The operator falls silent while a second source publishes
+- Realised-by: SW
+- Decisions: SYS-05

@@ -190,10 +190,10 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R018
 
-**Statement.** While the operator requests motion, the node shall send one motion request to the RT-Node each 50 ms.
+**Statement.** While the operator requests motion, a speed of zero included, the node shall send one motion request to the RT-Node each 50 ms.
 
 - Function: Nexus-Logical-203-F01, Nexus-Logical-401-F01
-- Derived-from: Nexus-Vehicle-R029, Nexus-Vehicle-R030, Nexus-Vehicle-R031
+- Derived-from: Nexus-Vehicle-R029, Nexus-Vehicle-R030, Nexus-Vehicle-R031, Nexus-Vehicle-R057
 - Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-07
 - Phase: 2
 - Verification: Test A candump while driving
@@ -212,7 +212,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-02-R020
 
-**Statement.** If the last request of the operator is older than 0.3 s, then the node shall end the motion requests to the RT-Node.
+**Statement.** If the last request of the active source is older than 0.2 s, then the node shall end the motion requests to the RT-Node.
 
 - Function: Nexus-Logical-501-F03
 - Derived-from: Nexus-Vehicle-R040
@@ -237,7 +237,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 **Statement.** When the operator requests a mode, the node shall send the mode request to the RT-Node.
 
 - Function: Nexus-Logical-402-F04, Nexus-Logical-501-F01
-- Derived-from: Nexus-Vehicle-R037
+- Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R058
 - Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
 - Phase: 2
 - Verification: Test The request on the bus
@@ -377,3 +377,108 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 2
 - Verification: Test A small limit
 - Decisions: SW-33
+
+### Nexus-Physical-02-R035
+
+**Statement.** When the active source falls silent, the node shall pass on another source only after the vehicle has left the manual mode.
+
+- Function: Nexus-Logical-203-F01, Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R034, Nexus-Vehicle-R040
+- Allocated-to: Nexus-Physical-02-07
+- Phase: 2
+- Verification: Test The operator falls silent while a second source publishes
+- Decisions: SYS-05, SW-26
+
+### Nexus-Physical-02-R036
+
+**Statement.** When the operator requests an emergency stop, the node shall repeat the emergency stop request each 50 ms until the RT-Node reports a mode other than the manual mode.
+
+- Function: Nexus-Logical-501-F02
+- Derived-from: Nexus-Vehicle-R042
+- Allocated-to: Nexus-Physical-02-04
+- Phase: 2
+- Verification: Test The first request is suppressed on the bus
+- Decisions: SYS-05, SW-27
+
+### Nexus-Physical-02-R037
+
+**Statement.** While a remote station is connected, the node shall send a time stamp of the node to the remote station each 50 ms.
+
+- Function: Nexus-Logical-403-F01, Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R040
+- Allocated-to: Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test The interval at the laptop
+- Realised-by: SW
+- Decisions: SW-28
+
+### Nexus-Physical-02-R038
+
+**Statement.** If a motion request or a mode request of the remote station returns a time stamp older than 0.2 s, then the node shall discard the request.
+
+- Function: Nexus-Logical-403-F02, Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R040
+- Allocated-to: Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test A link that holds messages back for 1 s
+- Realised-by: SW
+- Decisions: SW-28
+
+### Nexus-Physical-02-R039
+
+**Statement.** The node shall pass on each request of the remote station once.
+
+- Function: Nexus-Logical-403-F02, Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R040
+- Allocated-to: Nexus-Physical-02-11 (as-is)
+- Phase: 2
+- Verification: Test The count of requests before and after the remote gateway
+- Realised-by: SW
+- Decisions: SW-28
+
+### Nexus-Physical-02-R040
+
+**Statement.** The broker of the node shall accept connections from programs of the node only.
+
+- Function: Nexus-Logical-403-F01
+- Derived-from: Nexus-Vehicle-R049
+- Allocated-to: Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Test A connection attempt from the laptop
+- Realised-by: SW
+- Decisions: SW-27
+
+### Nexus-Physical-02-R041
+
+**Statement.** If a program of the node ends or stops answering the software watchdog, then the node shall restart the program.
+
+- Function: Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R041
+- Allocated-to: Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Test Each program is killed, and halted
+- Realised-by: SW
+- Decisions: SW-30
+
+### Nexus-Physical-02-R042
+
+**Statement.** When the node starts, the broker of the node shall start without the messages of the run before.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037
+- Allocated-to: Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Test The retained messages after a restart
+- Realised-by: SW
+- Decisions: SW-27
+
+### Nexus-Physical-02-R043
+
+**Statement.** If the motion state of the RT-Node is missing for 0.5 s, then the node shall record the loss of the RT-Node with a timestamp.
+
+- Function: Nexus-Logical-503-F02, Nexus-Logical-503-F03
+- Derived-from: Nexus-Vehicle-R054
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-08
+- Phase: 2
+- Verification: Test The RT-Node is switched off
+- Decisions: SYS-05, SW-33

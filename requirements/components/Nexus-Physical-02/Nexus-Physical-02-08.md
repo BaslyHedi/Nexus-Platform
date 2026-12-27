@@ -5,7 +5,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - **Purpose and boundary.** The Linux program that writes each message of the applications to a file, to explain a stop or a fault, to tune the control and to replay a drive (SW-26, SW-33).
 - **Interfaces.** The broker, over MQTT with Protobuf messages (SW-27, SW-29); the SD card [02-02](Nexus-Physical-02-02.md).
 - **Allocated functions.** 501 F5, 503 F3.
-- **Modes.** Recording; closed after an empty pack.
+- **Modes.** Recording; closed.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 **Statement.** The recorder shall write each message that the applications publish on the broker to an MCAP file, with the topic and the time of arrival.
 
 - Function: Nexus-Logical-503-F03
-- Derived-from: Nexus-Physical-02-R031, Nexus-Physical-02-R032, Nexus-Physical-02-R033
+- Derived-from: Nexus-Physical-02-R031, Nexus-Physical-02-R032, Nexus-Physical-02-R033, Nexus-Physical-02-R043
 - Allocated-to: -
 - Phase: 2
 - Verification: Test A recording against the counters of the messages
@@ -71,7 +71,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-08-R006
 
-**Statement.** When the empty pack is published on the broker, the recorder shall close the MCAP file within 2 s.
+**Statement.** When the recorder is asked to stop, the recorder shall close the MCAP file within 2 s.
 
 - Function: Nexus-Logical-501-F05, Nexus-Logical-503-F03
 - Derived-from: Nexus-Physical-02-R025

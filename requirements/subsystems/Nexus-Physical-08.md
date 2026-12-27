@@ -22,10 +22,10 @@ System element, level 1. Realised in hardware; the recursion stops here. Written
 
 ### Nexus-Physical-08-R002
 
-**Statement.** The element shall turn the front wheels up to 36 degrees to each side in response to the servo PWM.
+**Statement.** The element shall turn the front wheels in response to the servo PWM by the angles that correspond to 36 degrees to each side of a single wheel in the middle of the front axle.
 
 - Function: Nexus-Logical-202-F01
-- Derived-from: Nexus-Vehicle-R031
+- Derived-from: Nexus-Vehicle-R031, Nexus-Vehicle-R057
 - Allocated-to: -
 - Phase: 2
 - Verification: Test The wheel angle over the pulse width

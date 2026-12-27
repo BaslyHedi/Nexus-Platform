@@ -2,7 +2,7 @@
 
 The requirements of NEXUS, written to the method in [`../system/method.md`](../system/method.md) and the rules in
 [rules.md](rules.md), with the terms of [glossary.md](glossary.md): **one file per system-of-interest or system element**, named
-by its ID. Phase 1 is written in full, Phase 2 down to the nodes and the first three Linux applications: 318 requirements in 27 files: 72 system, 116 subsystem, 130 component. Each
+by its ID. Phase 1 is written in full, Phase 2 down to the nodes and the first three Linux applications: 350 requirements in 27 files: 78 system, 138 subsystem, 134 component. Each
 statement is in an EARS pattern.
 
 **Checked and traced by one tool**, [`../tools/check-requirements.py`](../tools/check-requirements.py). It checks the format,
@@ -156,15 +156,20 @@ result or its evidence (method question 5).
 - 102 F4 (heat and vibration) has no requirement, for lack of a measured limit;
 - Phase 1 start-up is traced to `Nexus-Logical-501-F01` as its first form;
 - the checker does not yet check that a `Need` names a real deliverable, that terms are in the glossary, or combinators;
-- the drawings are still marked Draft A or B, and the 154 statements have been checked by the tool, not yet read through in review.
+- the drawings are still marked Draft A or B, and the Phase 1 statements have been checked by the tool, not yet read through in review.
 
-**4. Phase 2, recorded on 2026-12-27:**
-- **Not written yet**: the own requirements of the RT-Node's application (01-06), of the odometry, the supervisor and the remote gateway. Until then the requirements of the nodes are allocated to them as they are;
-- `Nexus-Physical-07-R004`: whether the motor module stops by itself is not known. It covers two cases, a dead RT-Node and a failed I2C bus. In the second one the RT-Node runs and detects the fault, and has no way to tell the module to stop. If the module keeps turning, the drive branch needs a cut-off of its own (HW-17);
-- `Nexus-Physical-01-R036` and `Nexus-Physical-02-R020`: 0.2 s and 0.3 s share the 0.5 s of `Nexus-Vehicle-R040`. At 1 m/s the vehicle travels up to 0.5 m in that time, and up to 0.5 m more while it brakes;
+**6. Phase 2, recorded on 2026-12-27, after an independent review:**
+- **Not written yet**: the own requirements of the RT-Node's application (01-06), of the Linux image (02-03) for Phase 2, of the odometry, the supervisor and the remote gateway. Until then the requirements of the nodes are allocated to them as they are. Nor are there requirements on the replay of a recording and on live diagnostic data;
+- **Before the vehicle drives on the floor**: `Nexus-Physical-07-R004`, whether the motor module stops by itself, is not known, and HW-17 describes it as holding its last command. It covers three cases: a dead RT-Node, an RT-Node whose application hangs until it is reset, and a failed I2C bus. In the last one the RT-Node runs and detects the fault, and has no way to tell the module to stop. If the module keeps turning, the drive branch needs a cut-off of its own;
+- `Nexus-Physical-01-R059`: the watchdog of SW-24 takes about 2 s and watches the thread of the bus only. How the control loop is watched in 0.2 s, and how long the reset and the bootloader take until the speed command is zero again, is a design question;
+- **The lost link**: 0.2 s in the Linux-Node (`R020`) and 0.2 s in the RT-Node (`R036`) leave 0.1 s of the 0.5 s of `Nexus-Vehicle-R040` for the periods and the transport. At 1 m/s the vehicle travels up to 0.5 m in 0.5 s, and about 0.3 m more while it brakes;
+- **The age of a request** includes the way of the time stamp to the laptop and back. Whether the Wi-Fi stays below 0.2 s often enough to drive without stops is to measure;
 - `Nexus-Vehicle-R042`: 0.1 s in each node uses up the 0.2 s and leaves nothing for the wireless link. To measure;
-- `Nexus-Vehicle-R030`: 1 m/s is calculated from the data of the 1:30 motors, not driven;
-- `Nexus-Vehicle-R031`: the tightest radius, about 0.24 m, is calculated and not measured. Beyond 2 m, 15 % of the radius is less than about 0.6 degrees of wheel angle;
+- **The stall current**: Hiwonder gives 3.2 A for each motor, HW-13 counts with 2.3 A. Two stalled motors take 6.4 A, above the 5 A fuse of the branch, and each is above the 2.5 A peak of the driver module. `Nexus-Physical-01-R039` ends a stall after 0.5 s and the ramp of the safe stop. The fuse plan is to be looked at before the motors run under load;
+- `Nexus-Vehicle-R030`: the speeds are calculated from the data of the 1:30 motors, not driven;
+- `Nexus-Vehicle-R031`: whether the steering reaches 36 degrees is not measured. A radius of 0.35 m needs about 33 degrees at the inner wheel. Beyond 2 m, 15 % of the radius is less than about 0.6 degrees of wheel angle;
+- `Nexus-Physical-01-R043`: the mode patterns replace the application pattern of Phase 1 (`Nexus-Physical-01-06-R005`), which is then to be changed;
 - `Nexus-Physical-01-R051`: whether the calibration values go to the NvM or to the CFG area (SW-09), and in which form;
+- the Rust toolchain in the SDK (SW-34);
 - the time of the recordings after a start without a network, and the Wi-Fi of the FRDM: not checked;
 - after the shutdown on an empty pack the pack still feeds both nodes, so the operator has to switch off (SYS-01).

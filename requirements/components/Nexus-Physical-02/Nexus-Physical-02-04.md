@@ -165,13 +165,13 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-04-R014
 
-**Statement.** If a request message on the broker is older than 0.1 s, then the vehicle gateway shall discard the request message.
+**Statement.** If a motion request message or a mode request message on the broker is older than 0.2 s, then the vehicle gateway shall discard the message.
 
 - Function: Nexus-Logical-501-F03
 - Derived-from: Nexus-Physical-02-R018, Nexus-Physical-02-R022
 - Allocated-to: -
 - Phase: 2
-- Verification: Test A message with an old time of sending
+- Verification: Test A message with an old time of origin
 - Realised-by: SW
 - Decisions: SW-27
 
@@ -216,7 +216,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 **Statement.** If the motion state from the RT-Node is missing for 0.5 s, then the vehicle gateway shall publish the loss of the RT-Node on the broker.
 
 - Function: Nexus-Logical-501-F03
-- Derived-from: Nexus-Physical-02-R029
+- Derived-from: Nexus-Physical-02-R043
 - Allocated-to: -
 - Phase: 2
 - Verification: Test The RT-Node is switched off
@@ -225,7 +225,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-04-R019
 
-**Statement.** When the RT-Node reports the low pack, the vehicle gateway shall publish the low pack on the broker.
+**Statement.** When the RT-Node reports the low pack, the vehicle gateway shall publish the low pack on the broker as a retained message.
 
 - Function: Nexus-Logical-402-F02
 - Derived-from: Nexus-Physical-02-R024
@@ -237,7 +237,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 ### Nexus-Physical-02-04-R020
 
-**Statement.** When the RT-Node reports the empty pack, the vehicle gateway shall publish the empty pack on the broker.
+**Statement.** When the RT-Node reports the empty pack, the vehicle gateway shall publish the empty pack on the broker as a retained message.
 
 - Function: Nexus-Logical-501-F05
 - Derived-from: Nexus-Physical-02-R025
@@ -270,3 +270,39 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test The code of each fault
 - Realised-by: SW
 - Decisions: SW-26
+
+### Nexus-Physical-02-04-R023
+
+**Statement.** When an emergency stop message arrives on the broker, the vehicle gateway shall repeat the emergency stop request of the CAN matrix each 50 ms until the RT-Node reports a mode other than the manual mode.
+
+- Function: Nexus-Logical-501-F02
+- Derived-from: Nexus-Physical-02-R036
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The mode is held at manual by a simulated RT-Node
+- Realised-by: SW
+- Decisions: SW-25, SW-27
+
+### Nexus-Physical-02-04-R024
+
+**Statement.** If the motion state from the RT-Node is missing for 0.5 s, then the vehicle gateway shall publish the mode as unknown.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Physical-02-R029, Nexus-Physical-02-R043
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The RT-Node is switched off
+- Realised-by: SW
+- Decisions: SW-27
+
+### Nexus-Physical-02-04-R025
+
+**Statement.** When the vehicle gateway connects to the broker, the vehicle gateway shall register a retained message with the mode unknown, which the broker publishes if the connection breaks.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Physical-02-R029
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The vehicle gateway is killed
+- Realised-by: SW
+- Decisions: SW-27

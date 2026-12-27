@@ -31,12 +31,12 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-201-F02` Track wheel-speed setpoints | Phase 2: speed loop | 01 (01-06) |
 | `Nexus-Logical-201-F03` Measure wheel speed | Phase 2: encoders, read over I2C | 07; 01 (01-06) |
 | `Nexus-Logical-202-F01` Set front wheel angle | Fitted and supplied, not driven. Phase 2: driven by PWM | 08; 01 (01-01, 01-02, 01-06) |
-| `Nexus-Logical-202-F02` Enforce steer angle & rate limits | Phase 2: 36 degrees to each side | 01 (01-06) |
+| `Nexus-Logical-202-F02` Enforce steer angle & rate limits | Phase 2: 36 degrees to each side, 120 degrees in each second | 01 (01-06) |
 | `Nexus-Logical-202-F03` Report steering state | Phase 2: the commanded angle, the servo reports nothing back | 01 (01-06) |
 | `Nexus-Logical-203-F01` Arbitrate motion requests (manual · teleop · autonomous) | Phase 2: one source, chosen on the Linux-Node | 02 (02-04, 02-07); 01 (01-06) takes requests from the Linux-Node only |
 | `Nexus-Logical-203-F02` Translate speed + curvature into wheel-speed & steer-angle setpoints | Phase 2: Ackermann kinematics | 01 (01-06) |
 | `Nexus-Logical-203-F03` Close speed & steering control loops | Phase 2: speed loop; steering without feedback | 01 (01-06) |
-| `Nexus-Logical-203-F04` Enforce speed, accel. & jerk limits | Phase 2: speed and its rate of change | 01 (01-06) |
+| `Nexus-Logical-203-F04` Enforce speed, accel. & jerk limits | Phase 2: speed, also of each wheel, its rate of change and jerk | 01 (01-06) |
 | `Nexus-Logical-203-F05` Estimate vehicle motion state (odometry from wheel speed, inertial data) | Phase 2: odometry | 02 (02-09) |
 | `Nexus-Logical-203-F06` Execute safe-stop requests | Phase 2: the speed command brought to zero | 01 (01-06) |
 | `Nexus-Logical-203-F07` Report motion state | Phase 2: a message on the bus | 01 (01-06); 02 (02-04) |
@@ -50,7 +50,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-403-F03` Stream telemetry off-board | Phase 2: 5 Hz | 02 (02-11) |
 | `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage. Phase 2: the state machine on the RT-Node | 01 (01-06); 02 (02-01, 02-02, 02-03, 02-04, 02-11) |
 | `Nexus-Logical-501-F02` Emergency stop & safe stop | SW1 cuts the drive. Phase 2: also on request | 05, 06; 01 (01-06); 02 (02-04, 02-11) |
-| `Nexus-Logical-501-F03` Watchdogs & command time-outs | Phase 2: the age of the motion request, checked in both nodes | 01 (01-06); 02 (02-04, 02-07, 02-11); 07 stops when the commands end |
+| `Nexus-Logical-501-F03` Watchdogs & command time-outs | Phase 2: the age of the motion request, checked in both nodes | 01 (01-06); 02 (02-03, 02-04, 02-07, 02-11); 07 stops when the commands end |
 | `Nexus-Logical-501-F04` Detect faults, enter degraded mode | Phase 2: motor driver, held wheel, pack measurement | 01 (01-06) |
 | `Nexus-Logical-501-F05` Shut down gracefully on low pack | Phase 2: safe stop, then the power-off of Linux | 01 (01-06); 02 (02-04, 02-08, 02-10) |
 | `Nexus-Logical-503-F02` Record fault codes & event data | Phase 2: reasons and codes from the RT-Node, stored on the Linux-Node | 01 (01-06); 02 (02-04, 02-08) |
