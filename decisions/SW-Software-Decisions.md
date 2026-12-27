@@ -36,6 +36,8 @@ Format, and how to add one: [README](README.md).
 | **SW-28** | Zenoh over TLS carries the link to the laptop, through our own remote gateway |
 | **SW-29** | The messages between the applications, and to the laptop, are Protobuf |
 | **SW-30** | systemd starts, watches and restarts the applications; D-Bus is used only to power off |
+| **SW-31** | The Linux applications are built with the standard Yocto SDK, released with the image under the same tag |
+| **SW-32** | `Nexus-Common` is tagged at the end of a phase; between two tags its users pin a commit |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -1067,6 +1069,8 @@ through only the services addressed to the node. No interrupt is used for the bu
 
 ## SW-20 · The STM32 repositories take `Nexus-Common` as a git submodule at a tag, and generate the header in their build
 
+**Updated by SW-32** (2026-12-27): between two phases the submodule is at a commit of `main`, not at a tag.
+
 **Updated by SW-22** (2026-12-25): the submodule also brings the Cyphal stack and the STM32 contract. The application pins the same repository in its west manifest.
 
 **Decision (2026-12-24).** `Nexus-STM32-FBL` holds `Nexus-Common` as a git submodule at a tag. Its build runs the generator of the
@@ -1416,14 +1420,14 @@ shared by the applications and the laptop.
 
 **Consequences.**
 
-- By SW-22 the definitions belong in `Nexus-Common`. Its one version then also rises when an application message changes, which the STM32 programs do
-  not use.
+- **The definitions are in `Nexus-Common`** (SW-22), beside the CAN matrix, and with them the names of the MQTT topics (SW-27). They are few and small, and
+  tags are rare (SW-32), so a change of an application message does not make the STM32 programs move.
+- **The generated code is not committed.** Each application generates it in its build, as the header of the matrix (SW-20).
+- `protoc` and the library have to be of one version. Both come from the SDK (SW-31).
 - A field number is never reused.
 - The bus keeps its Cyphal types (SW-25). `vehicle-gateway` converts between the two.
 
-**To confirm.**
-
-- Whether the shared version of `Nexus-Common` becomes a burden for the STM32 programs. If so, the definitions get a repository of their own.
+**Rejected as well: a repository of its own for the messages.** One more repository and pin, for a few small files.
 
 ---
 
@@ -1451,3 +1455,61 @@ watchdog, which each application refreshes. **D-Bus** is used only for the `supe
 
 - The watchdog time of each application, when it is written.
 - How containers change this, in Phase 3.
+
+---
+
+## SW-31 · The Linux applications are built with the standard Yocto SDK, released with the image under the same tag
+
+**Decision (2026-12-27).** `Nexus-IMX91S-Yocto` produces the image and, from the same layers, the **standard SDK**: the cross-toolchain, the build
+tools that run on the PC, and the headers and libraries of the image. **Both are released under one tag.** The applications are built with the SDK, by hand and
+in their CI, at a version that each repository pins.
+
+| What | Built with |
+|---|---|
+| An application, daily and in its CI | the SDK |
+| The applications in the image | Yocto, from source, each at its release tag (Nexus-Enabling-R009) |
+| The unit tests of an application | the compiler of the PC, as in SW-21 |
+| Work on a recipe | `devtool`, in the Yocto build |
+
+**Why.**
+
+- **The application links against the libraries that the image has**, not against those of the PC.
+- **`protoc` and `libprotobuf` match**, since one recipe gives both (SW-29).
+- **An application needs no Yocto build**, neither on a PC nor in its CI.
+
+**Rejected.**
+
+- **The extensible SDK.** It adds `devtool` for those who have no Yocto build. We have one.
+- **The cross-compiler and libraries of Ubuntu.** Their versions are not those of the image.
+- **The message definitions inside the SDK.** Each new field would need a new SDK.
+
+**Consequences.**
+
+- **A library has to be in the SDK to compile and in the image to run.** One list in the Yocto repository gives both.
+- First contents: C++, Paho MQTT and Protobuf. Rust and Zenoh join when `remote-gateway` starts (SW-28).
+- A release is public, so what the SDK contains has to be free to redistribute: no proprietary NXP package, and the source of the GPL parts available.
+
+**To confirm.**
+
+- The form of the release: the installer, a container image with the SDK installed, or both.
+
+---
+
+## SW-32 · `Nexus-Common` is tagged at the end of a phase; between two tags its users pin a commit
+
+**Decision (2026-12-27).** A commit or a merge in `Nexus-Common` gets no tag of its own. **A tag is made between phases**, on Hedi's word. During a phase,
+each program pins a **commit of `main`**.
+
+**Why.**
+
+- **A tag then means something**: the interfaces with which a phase was finished.
+- **A pinned commit is as exact as a tag.** A submodule and a west manifest hold a commit anyway.
+
+**Consequences.**
+
+- **The version in `matrix/nexus.yaml` still rises with each change that a user has to follow** (SW-22), without a tag. The check in the builds compares this
+  number (SW-20), so it works as before.
+- The bootloader and the application still move together to a commit that changes their contract.
+- **At the end of a phase each program moves to the tag**, before the phase is closed. The requirements that ask for a pinned tag (Nexus-Enabling-R010 and
+  R011, Nexus-Physical-02-03-R006, Nexus-Physical-04-R006) are checked then.
+- The other repositories keep their own release tags. This rule is for `Nexus-Common` only.
