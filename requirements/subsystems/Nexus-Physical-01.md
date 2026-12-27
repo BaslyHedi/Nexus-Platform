@@ -775,3 +775,15 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Verification: Test The stored faults after a request, with one fault present and one gone
 - Realised-by: SW
 - Decisions: SYS-05, SW-35
+
+### Nexus-Physical-01-R068
+
+**Statement.** The node shall accept requests for a mode from the Linux-Node only.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R063
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test Each mode requested by the Tester is answered with "not authorized" and leaves the mode as it is
+- Realised-by: SW
+- Decisions: SYS-05, SW-35

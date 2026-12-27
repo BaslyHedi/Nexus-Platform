@@ -1656,7 +1656,7 @@ topic and, once per file, its Protobuf definition.
 - **A generic Cyphal tool such as `yakut` cannot decode our messages**, since they have no DSDL file. The generator can write one if it is missed.
 - **The types have version 0.1**, which Cyphal lets change. They become 1.0 when the vehicle has driven with them.
 - **The test messages of SW-15 stay until T2.3 has passed**, then they go.
-- No requirement says yet that the RT-Node refuses a mode request of another node than the Linux-Node. `R032` says it for the motion requests only.
+- `Nexus-Physical-01-R068` lets the Linux-Node only request a mode, as `R032` does for the motion requests.
 
 **To confirm.**
 
