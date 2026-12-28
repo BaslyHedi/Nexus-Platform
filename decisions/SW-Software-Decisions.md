@@ -41,6 +41,7 @@ Format, and how to add one: [README](README.md).
 | **SW-33** | The recorder writes MCAP files |
 | **SW-34** | C++ for the vehicle gateway and the motion manager, Rust for the recorder and the remote gateway |
 | **SW-35** | Three messages of our own and three commands drive the vehicle; integers with a factor and an offset on the bus, the layout in the CAN matrix |
+| **SW-36** | Ten MQTT topics carry the driving messages; the mode is sent all the time, says why it is unknown, and a refused mode request is answered, not a fault |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -1335,6 +1336,8 @@ in `Nexus-Common` describes it (SW-14).
 
 ## SW-27 · The applications of the Linux-Node talk over MQTT, with a local Mosquitto broker
 
+**Updated by SW-36** (2026-12-28): the topics are written, and what is sent on each.
+
 **Decision (2026-12-27).** The applications exchange messages over **MQTT**. The broker is **Mosquitto**, on the Linux-Node, and it accepts local
 connections only.
 
@@ -1413,6 +1416,8 @@ connections only.
 ---
 
 ## SW-29 · The messages between the applications, and to the laptop, are Protobuf
+
+**Updated by SW-36** (2026-12-28): the messages are written.
 
 **Decision (2026-12-27).** The payload of each MQTT and Zenoh message is a **Protocol Buffers** (proto3) message. The definitions are written once and
 shared by the applications and the laptop.
@@ -1662,3 +1667,41 @@ topic and, once per file, its Protobuf definition.
 
 - The bus load. The estimate, with each frame at its longest, is 1.3 % for the driving messages and both heartbeats, and 2.2 % while an emergency stop is repeated.
 - The period of `motion_state`: 50 ms is chosen for the odometry and the recordings, not measured.
+
+---
+
+## SW-36 · Ten MQTT topics carry the driving messages; the mode is sent all the time, says why it is unknown, and a refused mode request is answered, not a fault
+
+**Decision (2026-12-28).** The topics and the messages that SW-27 and SW-29 left open are in `proto/` of `Nexus-Common`. The table of the topics is
+generated there, in `docs/mqtt-topics.md`, and is not repeated here. The choices behind them:
+
+- **The mode has a topic of its own and is sent with each motion state**, each 50 ms, not only on a change. It is retained.
+- **One message tells each loss.** The mode is then unknown, with the reason: the RT-Node is lost, or the vehicle gateway is lost.
+- **A refused mode request is no fault.** The vehicle gateway publishes an answer to each mode request that it has sent: accepted, refused, or no answer. The mode stays as it is.
+- **The pack, the last safe stop and the faults are sent on a change** and retained. While the mode is unknown, they are the last known ones.
+- **The values are physical, as floats.** The factor and the offset stay on the bus.
+- **The number of a mode, a stop reason or a fault is the one of the CAN matrix plus one.** Zero means that nothing was sent. A check in `Nexus-Common` compares the two.
+
+**Why.**
+
+- **The motion manager waits for a later report** of standby or fault before it lets another source move the vehicle (`Nexus-Physical-02-07-R008`). If the vehicle is in standby already, a message on a change would never come.
+- **MQTT has one last will for each connection.** With a second topic for the RT-Node, a gateway that crashes would leave "RT-Node present" on the broker.
+- **A refusal means that the RT-Node has protected the vehicle.** It is an event, so it is never "gone", as a fault has to be before the vehicle leaves the fault mode.
+- **Protobuf does not send a zero.** An empty message then reads as an unknown mode and a request that is too old.
+
+**Rejected.**
+
+- **A refused mode request as a fault.** A request for the manual mode with the throttle held would need a fault to be cleared, and a request from the Tester, which is refused (`Nexus-Physical-01-R068`), would stop a moving vehicle.
+- **The mode only on a change**, and **a topic for the loss of the RT-Node**, for the reasons above.
+- **The numbers of the faults without names.** A recording would show a number where a viewer can show the name.
+
+**Consequences.**
+
+- `Nexus-Physical-02-04-R026` and `R027` publish the answer to a mode request, and the missing one after 0.2 s.
+- A new mode, stop reason or fault goes into the matrix and into the Protobuf definition in one change.
+- **The software requirements of the vehicle gateway that read the faults from the motion state** (`VGW-SWR-018` and `VGW-SWR-019`) need new wording: the faults are in the fault state (SW-35).
+
+**To confirm.**
+
+- **The clean stop of the vehicle gateway.** The broker sends the last will only when the connection breaks, so a gateway that is stopped normally leaves its last mode on the broker. Open, part of the design of the startup and the shutdown.
+- The 0.2 s without an answer, on the bus.

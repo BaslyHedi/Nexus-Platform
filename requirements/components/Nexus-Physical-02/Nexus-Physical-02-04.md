@@ -317,7 +317,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 2
 - Verification: Test An accepted request, and a request for the manual mode refused by a simulated RT-Node
 - Realised-by: SW
-- Decisions: SW-27, SW-35
+- Decisions: SW-27, SW-35, SW-36
 
 ### Nexus-Physical-02-04-R027
 
@@ -329,4 +329,4 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Phase: 2
 - Verification: Test A mode request while the RT-Node is switched off
 - Realised-by: SW
-- Decisions: SW-27, SW-35
+- Decisions: SW-27, SW-35, SW-36
