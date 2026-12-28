@@ -40,6 +40,8 @@ Format, and how to add one: [README](README.md).
 | **SW-32** | `Nexus-Common` is tagged at the end of a phase; between two tags its users pin a commit |
 | **SW-33** | The recorder writes MCAP files |
 | **SW-34** | C++ for the vehicle gateway and the motion manager, Rust for the recorder and the remote gateway |
+| **SW-35** | Three messages of our own and three commands drive the vehicle; integers with a factor and an offset on the bus, the layout in the CAN matrix |
+| **SW-36** | Ten MQTT topics carry the driving messages; the mode is sent all the time, says why it is unknown, and a refused mode request is answered, not a fault |
 
 The rest of what Phase 1 has to settle is listed in [`../system/phases.md`](../system/phases.md) under
 *Decided in Phase 1*: the Zephyr board port, the
@@ -796,6 +798,8 @@ rejects) and no `ld` suffix (`K`, which C rejects).
 
 ## SW-14 · The CAN matrix is one YAML file in `Nexus-Common`, with a generator beside it; fixed node IDs, one for the whole STM32 node
 
+**Updated by SW-35** (2026-12-27): NEXUS has types of its own now, and their fields are in the YAML file, not in DSDL files.
+
 **Updated by SW-20** (2026-12-24): the STM32 repositories take the tag as a submodule and generate the header, instead of downloading it from the release. **Updated by SW-22** (2026-12-25): the repository, `Nexus-CAN-Utils` until then, is `Nexus-Common`; the version of the matrix is the version of the whole repository.
 
 **Decision (2026-12-24).** The CAN matrix is written by hand once, in `matrix/nexus.yaml` of `Nexus-Common`. A Python
@@ -1267,6 +1271,8 @@ A record with another magic value, or whose two numbers do not match, counts as 
 
 ## SW-25 · The messages that drive are Cyphal over CAN, like the flashing and the test messages
 
+**Updated by SW-35** (2026-12-27): the messages, their types and their periods are written.
+
 **Decision (2026-12-27).** The RT-Node and the Linux-Node exchange the messages of the vehicle (motion request, mode request, motion state, faults) as
 **Cyphal** messages on the 500 kbit/s classic CAN bus. This answers the question SW-01 left open. One protocol runs on the bus, and one matrix
 in `Nexus-Common` describes it (SW-14).
@@ -1329,6 +1335,8 @@ in `Nexus-Common` describes it (SW-14).
 ---
 
 ## SW-27 · The applications of the Linux-Node talk over MQTT, with a local Mosquitto broker
+
+**Updated by SW-36** (2026-12-28): the topics are written, and what is sent on each.
 
 **Decision (2026-12-27).** The applications exchange messages over **MQTT**. The broker is **Mosquitto**, on the Linux-Node, and it accepts local
 connections only.
@@ -1408,6 +1416,8 @@ connections only.
 ---
 
 ## SW-29 · The messages between the applications, and to the laptop, are Protobuf
+
+**Updated by SW-36** (2026-12-28): the messages are written.
 
 **Decision (2026-12-27).** The payload of each MQTT and Zenoh message is a **Protocol Buffers** (proto3) message. The definitions are written once and
 shared by the applications and the laptop.
@@ -1602,3 +1612,97 @@ topic and, once per file, its Protobuf definition.
 
 - That the Yocto release in use gives a Rust toolchain in the SDK. To test before much of the recorder is written.
 - The Rust libraries for MQTT, Protobuf and MCAP.
+
+---
+
+## SW-35 · Three messages of our own and three commands drive the vehicle; integers with a factor and an offset on the bus, the layout in the CAN matrix
+
+**Decision (2026-12-27).** The set that SW-25 left open is three messages and three commands, in the CAN matrix of `Nexus-Common` from version 0.4.0 on.
+
+| Message | From, to | Sent | Bytes | Content |
+|---|---|---|---|---|
+| `motion_request` | Linux-Node, RT-Node | each 50 ms | 4 | speed, curvature |
+| `motion_state` | RT-Node, Linux-Node | each 50 ms | 7 | measured speed, commanded steering angle, pack voltage, mode, low and empty pack, reason of the last safe stop, stop counter |
+| `fault_state` | RT-Node, Linux-Node | each 1000 ms and on a change | 6 | the present faults and the stored faults, one bit each |
+
+| Command | Accepted from | Refused |
+|---|---|---|
+| `enter_standby` | Linux-Node | while a fault is present in the fault mode |
+| `enter_manual` | Linux-Node | unless the conditions of `Nexus-Physical-01-R034` hold |
+| `emergency_stop` | each node | never |
+
+- **The commands use the standard service `uavcan.node.ExecuteCommand`**, with numbers of our own. An answer of success means accepted: the mode is the one in `motion_state`.
+- **The emergency stop has a higher priority** (1, immediate) than the rest of the bus (4, nominal).
+- **The bus carries integers.** The matrix gives each signal a factor and an offset: physical value = raw value * factor + offset. The steering angle is in degrees.
+- **The faults have a message of their own.** It carries faults, which stop the vehicle, and minor faults, which are only reported. A request for the standby mode clears the stored ones that are gone.
+- **The code that packs the messages is shared**, in `drive/` of `Nexus-Common`, for the application and the vehicle gateway.
+
+**Why.**
+
+- **No public Cyphal type fits.** None has a curvature. Its types for a motion along or around an axis take 12 bytes each, two frames. A single speed or angle has a type, but then each value needs a message. Checked at commit `86e2f332`.
+- **Speed and curvature belong together.** In two messages, the RT-Node could apply a new speed with an old curvature.
+- **One frame for each message.** A classic CAN frame has 7 bytes for the content, and a second frame costs as much bus time as the first.
+- **A command is an event, not a state.** A mode that is repeated in each motion request would take the vehicle back to manual after a safe stop, against `Nexus-Vehicle-R044`. An emergency stop must also work when no motion request is sent.
+- **The service answers**, so a refusal is seen, and the stack has it already for the software update.
+- **One bit for each fault** shows each fault in one frame, however many there are.
+- **The stop counter** tells two safe stops with the same reason apart, in a recording.
+
+**Rejected.**
+
+- **The standard emergency stop command, 65531.** It means a safe state until a restart. Our vehicle returns to the standby mode without one.
+- **The setpoint types of UDRAL**, such as `Vector2`. They are the right size, but the meaning of their fields is written nowhere in the type.
+- **Floats on the bus**, which Cyphal prefers, with SI units. A 16-bit integer has a fixed resolution and is readable in a `candump`.
+- **The fault codes in `motion_state`.** It has 4 bits left, room for the three faults of today and one more, and it would tie each fault to the motion.
+- **One wider meaning of "fault".** The vehicle enters the manual mode only without a fault, so a harmless one would keep it from driving. The minor fault is a term of its own.
+
+**Consequences.**
+
+- `Nexus-Physical-01-R050` and `R065` name the fault state instead of the fault mode and the motion state, `R067` clears the stored faults, and `R069` sets the period. The glossary defines the terms.
+- **A generic Cyphal tool such as `yakut` cannot decode our messages**, since they have no DSDL file. The generator can write one if it is missed.
+- **The types have version 0.1**, which Cyphal lets change. They become 1.0 when the vehicle has driven with them.
+- **The test messages of SW-15 stay until T2.3 has passed**, then they go.
+- `Nexus-Physical-01-R068` lets the Linux-Node only request a mode, as `R032` does for the motion requests.
+
+**To confirm.**
+
+- The bus load. The estimate, with each frame at its longest, is 1.3 % for the driving messages and both heartbeats, and 2.2 % while an emergency stop is repeated.
+- The period of `motion_state`: 50 ms is chosen for the odometry and the recordings, not measured.
+
+---
+
+## SW-36 · Ten MQTT topics carry the driving messages; the mode is sent all the time, says why it is unknown, and a refused mode request is answered, not a fault
+
+**Decision (2026-12-28).** The topics and the messages that SW-27 and SW-29 left open are in `proto/` of `Nexus-Common`. The table of the topics is
+generated there, in `docs/mqtt-topics.md`, and is not repeated here. The choices behind them:
+
+- **The mode has a topic of its own and is sent with each motion state**, each 50 ms, not only on a change. It is retained.
+- **One message tells each loss.** The mode is then unknown, with the reason: the RT-Node is lost, or the vehicle gateway is lost.
+- **A refused mode request is no fault.** The vehicle gateway publishes an answer to each mode request that it has sent: accepted, refused, or no answer. The mode stays as it is.
+- **The pack, the last safe stop and the faults are sent on a change** and retained. While the mode is unknown, they are the last known ones.
+- **The values are physical, as floats.** The factor and the offset stay on the bus.
+- **The number of a mode, a stop reason or a fault is the one of the CAN matrix plus one.** Zero means that nothing was sent. A check in `Nexus-Common` compares the two.
+
+**Why.**
+
+- **The motion manager waits for a later report** of standby or fault before it lets another source move the vehicle (`Nexus-Physical-02-07-R008`). If the vehicle is in standby already, a message on a change would never come.
+- **MQTT has one last will for each connection.** With a second topic for the RT-Node, a gateway that crashes would leave "RT-Node present" on the broker.
+- **A refusal means that the RT-Node has protected the vehicle.** It is an event, so it is never "gone", as a fault has to be before the vehicle leaves the fault mode.
+- **Protobuf does not send a zero.** An empty message then reads as an unknown mode and a request that is too old.
+
+**Rejected.**
+
+- **A refused mode request as a fault.** A request for the manual mode with the throttle held would need a fault to be cleared, and a request from the Tester, which is refused (`Nexus-Physical-01-R068`), would stop a moving vehicle.
+- **The mode only on a change**, and **a topic for the loss of the RT-Node**, for the reasons above.
+- **The numbers of the faults without names.** A recording would show a number where a viewer can show the name.
+
+**Consequences.**
+
+- `Nexus-Physical-01-R070` has the RT-Node answer each mode request, and `R071` refuse the manual mode during a safe stop instead of ignoring the request.
+- `Nexus-Physical-02-04-R026` and `R027` publish the answer to a mode request, and the missing one after 0.2 s.
+- A new mode, stop reason or fault goes into the matrix and into the Protobuf definition in one change.
+- **The software requirements of the vehicle gateway that read the faults from the motion state** (`VGW-SWR-018` and `VGW-SWR-019`) need new wording: the faults are in the fault state (SW-35).
+
+**To confirm.**
+
+- **The clean stop of the vehicle gateway.** The broker sends the last will only when the connection breaks, so a gateway that is stopped normally leaves its last mode on the broker. Open, part of the design of the startup and the shutdown.
+- The 0.2 s without an answer, on the bus.

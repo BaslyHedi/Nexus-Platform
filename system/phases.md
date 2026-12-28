@@ -149,7 +149,7 @@ containers, secure boot, signed images, OTA of the Linux side, the Pi 5, ROS 2, 
 | Deliverable | Notes |
 |---|---|
 | Actuator and sensor bring-up | First step: test the motors both ways, the steering through its range, the encoders (including whether the Encoder Motor Module times out when I²C commands stop, [HW-17](../decisions/HW-Electrical-Decisions.md)), the INA226 and the fascia controls, from the STM32 app |
-| Application layer and CAN matrix | The application messages are Cyphal ([SW-25](../decisions/SW-Software-Decisions.md)). Write the matrix: message set, cycle times, time-outs, versioning |
+| Application layer and CAN matrix | The application messages are Cyphal ([SW-25](../decisions/SW-Software-Decisions.md)). The message set and the periods are [SW-35](../decisions/SW-Software-Decisions.md) |
 | Speed and steering loops on the STM32 | Encoder feedback, PID with limits on speed, acceleration, jerk and steer rate; kinematics from speed + curvature to wheel setpoints (Ackermann) |
 | Motion state and odometry | Wheel speed to pose; the IMU joins here if it is bought |
 | Vehicle modes and safe stop | A small state machine (off, standby, manual, fault), watchdogs, command time-outs end to end, emergency stop, low-pack shutdown from the pack measurement ([SYS-01](../decisions/SYS-System-Decisions.md)) |
