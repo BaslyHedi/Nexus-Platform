@@ -562,13 +562,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R050
 
-**Statement.** When the present faults change, the node shall publish the fault state.
+**Statement.** When the present faults or the stored faults change, the node shall publish the fault state.
 
 - Function: Nexus-Logical-503-F02
 - Derived-from: Nexus-Vehicle-R054
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
-- Verification: Test The code of each fault, when it appears and when it is gone
+- Verification: Test The code of each fault, when it appears, when it is gone and when it is cleared
 - Realised-by: SW
 - Decisions: SYS-05, SW-35
 
@@ -634,13 +634,13 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-01-R056
 
-**Statement.** While a safe stop runs, the node shall ignore each motion request and each request for the manual mode.
+**Statement.** While a safe stop runs, the node shall ignore each motion request.
 
-- Function: Nexus-Logical-203-F06, Nexus-Logical-501-F01
+- Function: Nexus-Logical-203-F06
 - Derived-from: Nexus-Vehicle-R061
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
-- Verification: Test Requests sent during each kind of safe stop
+- Verification: Test Motion requests sent during each kind of safe stop
 - Realised-by: SW
 - Decisions: SYS-05
 
@@ -785,5 +785,41 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Allocated-to: Nexus-Physical-01-06 (as-is)
 - Phase: 2
 - Verification: Test Each mode requested by the Tester is answered with "not authorized" and leaves the mode as it is
+- Realised-by: SW
+- Decisions: SYS-05, SW-35
+
+### Nexus-Physical-01-R069
+
+**Statement.** The node shall publish the fault state at the period set in the CAN matrix.
+
+- Function: Nexus-Logical-503-F02
+- Derived-from: Nexus-Vehicle-R054
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A candump of the bus, with and without a fault
+- Realised-by: SW
+- Decisions: SYS-05, SW-35
+
+### Nexus-Physical-01-R070
+
+**Statement.** When the node receives a request for a mode, the node shall answer the request with accepted or refused.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R058, Nexus-Vehicle-R063
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test The answer to an accepted request, and to a request refused for each reason
+- Realised-by: SW
+- Decisions: SYS-05, SW-35, SW-36
+
+### Nexus-Physical-01-R071
+
+**Statement.** While a safe stop runs, the node shall refuse each request for the manual mode.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R061
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test Requests for the manual mode during each kind of safe stop
 - Realised-by: SW
 - Decisions: SYS-05, SW-35

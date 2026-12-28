@@ -1657,7 +1657,7 @@ topic and, once per file, its Protobuf definition.
 
 **Consequences.**
 
-- `Nexus-Physical-01-R050` and `R065` name the fault state instead of the fault mode and the motion state, and `R067` clears the stored faults. The glossary defines the terms.
+- `Nexus-Physical-01-R050` and `R065` name the fault state instead of the fault mode and the motion state, `R067` clears the stored faults, and `R069` sets the period. The glossary defines the terms.
 - **A generic Cyphal tool such as `yakut` cannot decode our messages**, since they have no DSDL file. The generator can write one if it is missed.
 - **The types have version 0.1**, which Cyphal lets change. They become 1.0 when the vehicle has driven with them.
 - **The test messages of SW-15 stay until T2.3 has passed**, then they go.
@@ -1697,6 +1697,7 @@ generated there, in `docs/mqtt-topics.md`, and is not repeated here. The choices
 
 **Consequences.**
 
+- `Nexus-Physical-01-R070` has the RT-Node answer each mode request, and `R071` refuse the manual mode during a safe stop instead of ignoring the request.
 - `Nexus-Physical-02-04-R026` and `R027` publish the answer to a mode request, and the missing one after 0.2 s.
 - A new mode, stop reason or fault goes into the matrix and into the Protobuf definition in one change.
 - **The software requirements of the vehicle gateway that read the faults from the motion state** (`VGW-SWR-018` and `VGW-SWR-019`) need new wording: the faults are in the fault state (SW-35).
