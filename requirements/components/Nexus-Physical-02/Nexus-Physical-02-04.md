@@ -306,3 +306,27 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test The vehicle gateway is killed
 - Realised-by: SW
 - Decisions: SW-27
+
+### Nexus-Physical-02-04-R026
+
+**Statement.** When the RT-Node answers a mode request, the vehicle gateway shall publish the requested mode and the answer, accepted or refused, on the broker within 10 ms.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Physical-02-R022
+- Allocated-to: -
+- Phase: 2
+- Verification: Test An accepted request, and a request for the manual mode refused by a simulated RT-Node
+- Realised-by: SW
+- Decisions: SW-27, SW-35
+
+### Nexus-Physical-02-04-R027
+
+**Statement.** If the RT-Node leaves a mode request without an answer for 0.2 s, then the vehicle gateway shall publish the missing answer on the broker.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Physical-02-R022
+- Allocated-to: -
+- Phase: 2
+- Verification: Test A mode request while the RT-Node is switched off
+- Realised-by: SW
+- Decisions: SW-27, SW-35
