@@ -70,10 +70,10 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 ### Nexus-Physical-04-R006
 
-**Statement.** The bus traffic shall use the identifiers and the timing of the CAN matrix released by tag in Nexus-CAN-Utils.
+**Statement.** The bus traffic shall use the identifiers and the timing of the CAN matrix released by tag in Nexus-Common.
 
 - Function: Nexus-Logical-401-F01
-- Derived-from: Nexus-Vehicle-R011, Nexus-Vehicle-R012, Nexus-Vehicle-R013, Nexus-Vehicle-R016
+- Derived-from: Nexus-Vehicle-R011, Nexus-Vehicle-R012, Nexus-Vehicle-R013, Nexus-Vehicle-R016, Nexus-Vehicle-R024
 - Allocated-to: -
 - Phase: 1
 - Verification: Test T1.1 and T2.3, against the tagged matrix

@@ -14,16 +14,25 @@ Which repository implements each software element, and as which build target. Th
 architecture: requirements are allocated to the elements, never to the repositories. Each repository cites the requirement
 IDs of the elements it implements.
 
-| Software element | Repository | Build target |
-|---|---|---|
-| [Nexus-Physical-01-04](../components/Nexus-Physical-01/Nexus-Physical-01-04.md) Bootloader | `Nexus-STM32-FBL` | the bootloader |
-| [Nexus-Physical-01-05](../components/Nexus-Physical-01/Nexus-Physical-01-05.md) FBL-Updater | `Nexus-STM32-FBL` | the FBL-Updater |
-| [Nexus-Physical-01-06](../components/Nexus-Physical-01/Nexus-Physical-01-06.md) Application | `Nexus-STM32-App` | the application |
-| [Nexus-Physical-02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md) Linux image | `Nexus-IMX91-Yocto` | the image |
-| [Nexus-Physical-02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md) Heartbeat program | its own repository, named when created | the program |
-| [Nexus-Physical-02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md) Flashing client | `Nexus-CAN-Utils` | the flashing client |
-| [Nexus-Physical-02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md) Test applications | one repository each, named when created | one program each |
-| The CAN matrix, an interface definition and not an element | `Nexus-CAN-Utils` | the matrix release and its generated bindings |
+*Prefix* starts the IDs of the software requirements the repository derives, such as `FBL-SWR-001` (SYS-04). It is given
+when the repository gets its `docs/requirements.md`, `-` until then.
+
+| Software element | Repository | Build target | Prefix |
+|---|---|---|---|
+| [Nexus-Physical-01-04](../components/Nexus-Physical-01/Nexus-Physical-01-04.md) Bootloader | `Nexus-STM32-FBL` | the bootloader | `FBL` |
+| [Nexus-Physical-01-05](../components/Nexus-Physical-01/Nexus-Physical-01-05.md) FBL-Updater | `Nexus-STM32-FBL` | the FBL-Updater | `FBL` |
+| [Nexus-Physical-01-06](../components/Nexus-Physical-01/Nexus-Physical-01-06.md) Application | `Nexus-STM32-App` | the application | `APP` |
+| [Nexus-Physical-02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md) Linux image | `Nexus-IMX91S-Yocto` | the image | - |
+| [Nexus-Physical-02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md) Vehicle gateway | `Nexus-Vehicle-Gateway` | the program | `VGW` |
+| [Nexus-Physical-02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md) Flashing client | `Nexus-Common` | the flashing client | `CAN` |
+| [Nexus-Physical-02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md) Test applications | one repository each, named when created | one program each | - |
+| [Nexus-Physical-02-07](../components/Nexus-Physical-02/Nexus-Physical-02-07.md) Motion manager | `Nexus-Motion-Manager` | the program | `MOM` |
+| [Nexus-Physical-02-08](../components/Nexus-Physical-02/Nexus-Physical-02-08.md) Recorder | `Nexus-Recorder` | the program | `REC` |
+| [Nexus-Physical-02-09](../components/Nexus-Physical-02/Nexus-Physical-02-09.md) Odometry | its own repository, named when created | the program | - |
+| [Nexus-Physical-02-10](../components/Nexus-Physical-02/Nexus-Physical-02-10.md) Supervisor | its own repository, named when created | the program | - |
+| [Nexus-Physical-02-11](../components/Nexus-Physical-02/Nexus-Physical-02-11.md) Remote gateway | its own repository, named when created | the program | - |
+| The CAN matrix, an interface definition and not an element | `Nexus-Common` | the matrix release and its generated bindings | - |
+| The Cyphal stack and the STM32 contract, shared parts and not elements (SW-22) | `Nexus-Common` | header-only, no target of their own | - |
 
 ## Requirements
 
@@ -110,7 +119,7 @@ IDs of the elements it implements.
 
 ### Nexus-Enabling-R010
 
-**Statement.** Each consumer of the CAN matrix shall build against a pinned Nexus-CAN-Utils tag.
+**Statement.** Each consumer of the CAN matrix shall build against a pinned Nexus-Common tag.
 
 - Need: Deliverable 1.2
 - Phase: 1

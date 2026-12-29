@@ -268,10 +268,11 @@ def build():
     # and front (S8) face; the run to the switches leaves the front of S8 and U-turns into the lane over the driver
     taped_clip("splice-s8-switch-feed", 157, 175.6, 51, 69.4, (54, 60.2, 66.4), 157)
     taped_clip("splice-s9-sw1-out", 178, 196.6, 32.4, 50.8, (35.5, 41.7, 47.9), 196.6)
-    # S6 / S7 sit on the carrier tray (MEC-17), 4 mm above plate 2, either side of the Bauer, each beside one of the plate's two
-    # tie slots: they would not fit under board C on 8 mm standoffs, and out here their levers have room to open
-    clip("splice-s6-bauer-plus", 42, 60.6, 96, 114.4, PLATE2_TOP + 4, PLATE2_TOP + 12.5, (99, 105.2, 111.4), 60.6, (64.5, 66))      # 3-port: SW2 out, SW2 LED (+), the Bauer's red lead
-    clip("splice-s7-bauer-minus", 42, 60.6, 11.5, 24.5, PLATE2_TOP + 4, PLATE2_TOP + 12.5, (15, 21), 60.6, (64.5, 66))
+    # S6 / S7 are taped under plate 2 at its rear corners, outboard of the rear pad's R3 / R4 heads and inboard of the chassis
+    # standoffs (as built, Hedi 2026-11-10; MEC-17), ports to the front. The Bauer's leads come down the open x 75-80 end of the
+    # plate's tie slots and run back along the trunk; over the motor cans the clips keep 3.6 mm at x 233
+    taped_clip("splice-s6-bauer-plus", 233, 251.6, 100, 118.4, (103, 109.2, 115.4), 233)    # 3-port: the Bauer's red lead, SW2 out, SW2 LED (+)
+    taped_clip("splice-s7-bauer-minus", 234.5, 253.1, 4, 17, (7.5, 13.5), 234.5)
 
     # SM-2P, the battery disconnect: the female half stays on the pack lead (plate 1),
     # the male half is on a drop from plate 2 and is plugged in last (DROPS)
@@ -391,24 +392,27 @@ def build():
       [(248.3, 40.8, 27.5), (242.5, 40.8, 27.5), (239, 40.8, 27.5), (236, 44, F), (219.2, 44, FH), (219.2, 46.5, FV),
        (219.2, 76, FV), (219.2, 78.4, FH), (138, 78.4, FH), (135, 78.4, 43.5), (133.6, 79.5, FV), (133.6, 100, FV),
        (135.6, 102, FV), (137.2, 102, pz)])
-    # SW2's output and LED (+) run the trunk to the front and go up the left tie slot to S6 on the carrier tray (MEC-17)
+    # SW2's output and LED (+) cross the motors to S6 at plate 2's rear left corner
     L("run15a-sw2-green-to-s6", "wire_green", AWG18,
-      [(248.3, 40.8, 22.5), (242.5, 40.8, 22.5), (236, 40.8, 22.5), (233, 41.6, F - 2.4), (230, 41.6, FH), (216.8, 41.6, FH),
-       (216.8, 44, FV), (216.8, 73.6, FV), (216.8, 76, FH), (78.5, 76, FH), (78.5, 78.5, FV), (78.5, 87, FV), (77, 91, 54),
-       (76.5, 92.5, 58), (76.5, 96.5, 60.5), (76.5, 99, 60.5), (60.6, 99, 60.5)])
+      [(248.3, 40.8, 22.5), (242.5, 40.8, 22.5), (236, 40.8, 22.5), (233, 41.6, F - 2.4), (230, 41.6, FH), (227, 41.6, FV),
+       (224, 41.6, FV), (224, 106.8, FV), (226, 109.2, pz), (233, 109.2, pz)])
     L("run15c-sw2-led-plus-to-s6", "wire_red", AWG22,
-      [(248.3, 35.8, 27.5), (242.5, 35.8, 27.5), (239, 35.8, 27.5), (236, 39.2, F), (214.4, 39.2, FH), (214.4, 41.5, FV),
-       (214.4, 71.5, FV), (214.4, 73.8, FH), (81, 73.8, FH), (81, 76, FV), (81, 86, FV), (80.7, 88.5, 54), (80.5, 89.5, 58),
-       (80.5, 103, 60.5), (80.5, 105.2, 60.5), (60.6, 105.2, 60.5)])
-    # on the tray: the Bauer's red lead over S6's levers into S6, its black lead over the slot and down the 10.5 mm lane before board C into S7
+      [(248.3, 35.8, 27.5), (242.5, 35.8, 27.5), (239, 35.8, 27.5), (236, 39.2, F), (227, 39.2, FH), (224, 39.2, FV),
+       (221.6, 39.2, FV), (221.6, 113, FV), (224, 115.4, pz), (233, 115.4, pz)])
+    # the Bauer's red lead down the left slot's open end and back along the trunk into S6; its black lead round the Bauer's rear
+    # (the 10.5 mm lane before board C), down the right slot's open end and along the trunk into S7 (both under plate 2's rear since 2026-11-10)
     L("run15b-bauer-plus-lead", "wire_orange", AWG18,
-      [(50, 91.6, 65.5), (50, 94, 66.5), (50, 96, 67.5), (64, 96, 67.5), (64, 108, 67.5), (64, 111.4, 62), (60.6, 111.4, 60.5)])
+      [(50, 91.6, 65.5), (50, 94.5, 62), (74, 95, 57.5), (77, 91.5, 56), (78.5, 87, FV), (78.5, 78.5, FV), (78.5, 76, FH),
+       (216.8, 76, FH), (216.8, 78.5, FV), (216.8, 100.5, FV), (216.8, 103, FH), (229, 103, pz), (233, 103, pz)])
     L("run16a-bauer-minus-lead", "wire_black", AWG18,
-      [(46, 91.6, 65.5), (46, 93.3, 63.8), (82, 93.3, 63.8), (82, 86, 57.2), (82, 15, 57.2), (64, 15, 59.5), (60.6, 15, 60.5)])
-    # S7 down the right tie slot, along the trunk's front edge and into the opening
+      [(46, 91.6, 65.5), (46, 93.5, 62), (60, 97, 58), (80, 97.5, 57), (83, 93, 57), (83, 33, 57), (78, 31, 56), (78, 31, FH),
+       (78, 34, FV), (78, 71.3, FV), (78, 73.8, FH), (214.4, 73.8, FH), (214.4, 71.3, FV), (214.4, 10, FV), (217, 7.5, pz),
+       (234.5, 7.5, pz)])
+    # S7 forward between the motor fuse and S9, under the (-) bus's corner and into the opening. (-) port 3: the loom's battery return
+    # has port 1, and HW-25 gives port 5 to the INA226
     L("run16b-s7-to-minus-bus", "wire_black", AWG18,
-      [(60.6, 21, 60.5), (66, 21, 59), (66, 31, 57.5), (66, 31, 52), (66, 31, FH), (66, 35, FV), (66, 69, FV), (66, 71.6, FH),
-       (129.6, 71.6, FH), (132.2, 71.6, 46), (132.2, 68.5, pz), (132.2, 67, pz), M(67)])
+      [(234.5, 13.5, pz), (230, 13.5, pz), (219.5, 13.5, FH), (216.8, 13.5, FV), (216.8, 28, FV), (216.8, 30.6, FH), (157, 30.6, FH),
+       (153.5, 30.6, UZ), (127.4, 30.6, UZ), (127.4, 34, FV), (127.4, 52.5, FV), (129.5, 55, pz), M(55)])
     finalize_runs()
 
 

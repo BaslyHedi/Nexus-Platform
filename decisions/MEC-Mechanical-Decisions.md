@@ -22,7 +22,7 @@ Drawings: [chassis layout](../hardware/renders/chassis-layout.svg). Geometry and
 | **MEC-12** | Component allocation across the three plates |
 | **MEC-13** | The debug ports mount from behind, in two horizontal rows |
 | **MEC-14** | The switch drawing closes the lower panel - and its holes open to 22.4 |
-| **MEC-15** | The carrier is two kit boards joined by the Discovery, not one board |
+| **MEC-15** | The carrier is two kit boards joined by the Discovery, not one board. *The NUCLEO-H533RE joins them since 2026-10-25, CN7 over A since 2026-11-01* |
 | **MEC-16** | Plate 2's lower face is the harness board - plate 1 carries only the battery and the driver |
 | **MEC-17** | One tray carries boards A, B and C and bolts to plate 2 |
 | **MEC-18** | One wide tray on plate 3 - a spare nose, the Pi 5, a plug gap, the FRDM, all turned across |
@@ -385,6 +385,8 @@ the pad bands.
 ## MEC-08 · The STM32 rides on a perfboard carrier, not on the chassis directly
 
 **Updated by MEC-15:** no kit board is large enough, so the carrier is two boards, A under P1 and B under P2, and the 130 × 85 outline is gone.
+
+**Updated by MEC-15 (revision 2026-10-25) and HW-22:** the Discovery failed and a NUCLEO-H533RE drops onto the carrier by its ST morpho headers, CN10 on A and CN7 on B. The decision stands; the Discovery's pins and headers below are history.
 
 **Resolved 2026-09-20:** the Discovery's P1/P2 pins protrude **downward**, so the carrier sits
 **below** the board and the Discovery drops onto female headers. The open question about pin
@@ -808,6 +810,11 @@ cover a 22.4 hole with 1.2 mm to spare a side.
 
 ## MEC-15 · The carrier is two kit boards joined by the Discovery, not one board
 
+**Revised 2026-10-25: the NUCLEO-H533RE replaces the Discovery (HW-22).** The decision stands with a
+different board: A and B are rebuilt on fresh boards and joined by the Nucleo's morpho headers. See
+"Revision 2026-10-25", the two 2026-10-26 revisions and the 2026-10-27 one at the end. Everything about P1, P2 and the
+Discovery below is the earlier build.
+
 **Hole names changed 2026-09-29.** Holes are now named as **printed on the kit boards**: letters
 A-X along the 70 mm side, numbers across, A1 bottom-left with the print readable, written board·hole
 (A·K12). On A and B, header row n is letter X for row 1 back to A for row 24; P1 sits on A's
@@ -1023,6 +1030,121 @@ chain. The Discovery ties all its GND pins together, so A's servo, I²C and INA2
 the STM32 through it, as on B. **One wire still crosses between the boards: the 3V3 bridge**
 (B·V12 → A·D16), built as a soldered end and a plug. Routing check passes.
 
+**Revision 2026-10-25 · the NUCLEO-H533RE on A and B.** The Discovery failed (HW-22) and the
+NUCLEO-H533RE takes its place. Boards A, B and C, their standoffs and the tray (MEC-17) keep their
+places on plate 2; A and B are rebuilt on fresh boards (Hedi: no desoldering of the old sockets).
+
+- **Sockets.** The Nucleo plugs in by its ST morpho headers, whose rows are **63.50 mm apart** (25
+  pitches, UM3121 Fig. 7). Each board's sockets move two columns outboard of the Discovery's: **A g/h
+  under CN10, B i/j under CN7**, four 1×19 female strips, every tail in a hole (A rows 5-23, B 6-24).
+- **Position.** The board sits 5 rows forward of the Discovery's row 1, **rear edge at plate 2 x 202.7**.
+  Its top is at z 113.8, 4.8 mm under the plate-3 screw heads, none of which is over a tall part.
+- **The parts follow the pins.** Every CAN and I2C1 pin the carrier uses is on CN10, and the only supply
+  pins are on CN7 (HW-22), so **A carries the CAN side**: the SN65HVD230 module, the CAN terminal and
+  the two I2C headers; **B carries power and the servo**: 5V IN to E5V, 6V IN, C2, R4 and the SERVO header.
+- **One wire crosses between the boards: 3V3**, from CN7-16 on B to I2C-A's VCC on A, which feeds the
+  transceiver. A takes its ground from its own CN10-9 and CN10-20; the Nucleo ties its grounds.
+- **I2C headers in each module's own order**, so a straight lead is right: I2C-A is VCC, SDA, SCL, GND
+  (the INA226 module), I2C-B is SCL, SDA, GND (the motor module) with pin 4 not wired. The mismatched
+  order is what took the Discovery. Both are 90° headers **on top of A**, along the gap to B, pointing
+  forward; their leads leave A's front edge over the tray window. **The solder side carries wires only**
+  (Hedi).
+- **Left out:** R3a, R3b and the TERM jumper (HW-09: the module's own 120 Ω terminates this end), and
+  any LED on the carrier (Hedi). The node's only user LED is the Nucleo's LD2.
+- The drawing, the 3D model, the routing check and the layout follow (`stm32-carrier.py`,
+  `carrier_model.py`, `check-carrier-routing.py`).
+
+**Revision 2026-10-26 · board B on a 3×7.** A and B are rebuilt on fresh boards for the NUCLEO-H533RE
+(revision 2026-10-25 above), and only one 5×7 is left in the kit.
+
+- **A keeps the 5×7.** It uses all 18 columns: the CAN module and its terminal outboard (a-d), the
+  CN10 sockets (g/h) and I2C-A out to column r.
+- **B moves to a 3×7 (10 × 24).** Every part on B is in columns i-q: the CN7 sockets (i/j), R4 (k),
+  SERVO (m-o), C2 (n) and both terminals (q). The 3×7 covers i-r, flush with the old outboard edge
+  (plate 2 y 81.15-111.15, 0.16 mm further out), with the same 24 rows, so no part and no wire moves.
+  The scripts keep the 18-column letters; the printed names follow the 3×7's own print, as on C:
+  numbers 1-24 from the front, letters A-J from column r inward, A1 at the front outboard corner.
+- **The gap between A and B is 26 mm, not 5.9.** Only the 3V3 bridge crosses it, one insulated wire,
+  laid along the tray.
+- **Three corner holes on B, not four** (MEC-17). The front inboard one is 2 mm from the end of the
+  CN7 socket, so a screw head or nut there would sit against it.
+- **Not used:** the 7×9 (90 mm across where the carrier needs 106, and none of its holes meets the
+  tray), the 4×6 and the 2×8 (too short for the 19-row socket and the terminals, or too narrow).
+- **Kit use:** the last 5×7 (A) and a second 3×7 (B; C is the first).
+- **The routing check** now also fails any pad or wire that is off its board's columns.
+
+**Revision 2026-10-26 · no wire on a pin: it lands on a free hole, bridged to the pin.** Soldering a
+wire onto a pin whose tail already fills the hole is hard (Hedi). On A and B every wire end now lands
+on a free hole orthogonally beside its pin, one wire per hole, and a solder bridge joins that hole to
+the pin. Board C is built and stays as it is.
+
+- **Rules the routing check enforces:** a bridge holds pins of one net only; none of its free holes
+  has another net's pin beside it; a pin with two wires gets two free holes, or a bridge over two
+  holes. That is why I2C-B's SDA bridge runs down its column (k20-k18), and SCL and CN10-9's GND fork
+  at the socket over two holes: every I2C header pin has only the hole behind it, because the plug
+  lies on the row in front and its neighbours are pins.
+- **Short same-net runs are bridges, not wires:** C2 + to SERVO + (n20-n23) and R4 to SERVO SIG
+  (k23-m23).
+- **Two pins move to CN7's outer row, where column k gives them a free hole:** B's ground to the
+  Nucleo now uses **CN7-19** (was CN7-22), and the servo PWM uses **PA15 on CN7-17** (was PA0 on
+  CN7-28). PA15 has TIM2_CH1 on AF1 (DS14539 Rev 3), the same timer channel PA0 had, so only the pin
+  changes in firmware. After reset PA15 is JTDI with its pull-up on, so the servo line idles high
+  through R4 until software takes it; the bootloader should drive it low early.
+- **Two exceptions stay, in B's column i:** E5V (CN7-6) and 3V3 (CN7-16) take the wire straight on
+  the pin. Neither exists on the outer row: E5V is the only 5 V input (UM3121 Table 8), and the
+  other 3V3 is Arduino CN6-4, on top, where a plug would have to fit in about 7 mm under plate 3.
+  Shifting B one column inboard (h-q) would give them a free hole, but its outboard corners would
+  then fall 2.38 mm from the tray's printed holes, so every new hole would run into an old one.
+  Hedi kept i-r and the printed tray as it is.
+- The drawing shows the bridges in silver on the solder side and rings the two exceptions.
+
+**Revision 2026-10-27 · the servo PWM on PC2, R4 turned round.** PA15 is tied to the ST-LINK's JTDI on
+the Nucleo, and the Nucleo is not modified (HW-22), so the servo PWM moves to **PC2 on CN7-35**, B·I2,
+on CN7's outer row. Its only free neighbour, B·H2, is where R4's lead was, so **R4 is turned round**: its
+MCU end now sits in B·H2, bridged straight to PC2 (two pins, no wire), and its servo end stays in B·H6.
+One wire runs from B·G6 (bridged to R4's B·H6) to B·F1, bridged to SERVO SIG at B·F2. CN7-17 is now
+free, and so is B·H11, the hole that served it. Routing check passes.
+
+**Revision 2026-10-27 · a header for the LED stick at B's rear.** The optional WS2812B stick (BOM 1.3,
+HW-22) sits on top of plate 3, just behind the FRDM, facing the rear; how it stands is decided when plate 3
+is assembled. On the carrier it takes a **straight 1×3 male header on top of B at B·F22, E22, D22**
+(DIN, 5V, GND), behind the CN7 sockets and outboard of the Nucleo's edge, so nothing is above the plug.
+Data comes from **PC12 on CN7-3** (B·I18, bridged to the free hole B·H18), 5 V from a second free hole on
+5V IN + (B·B13), GND from a fourth hole on 5V IN − (B·A11); each header pin is bridged to a free hole
+beside it, as everywhere on B. No level shifter is fitted (Hedi). The 3-wire lead to plate 3 is made when
+the stick is mounted. Routing check passes.
+*As built 2026-11-15 (Hedi): the stick is at the front of plate 3, over the compute tray's U1 and U2, held by
+the 3M tape (BOM 3.25), and wired; the header is on A's rear since HW-24 (A·V15-V17). LEDs face up. The lead leaves from
+the vehicle's right, down through the compute tray's right window (x 61-75, y 32) to A's rear. Plate 3 and the compute tray are built since 2026-11-15; the Pi 5 is not fitted in
+Phase 1.*
+
+**Revision 2026-11-01 · A under CN7, B under CN10: the parts change boards (HW-24).** The drawing showed
+the Nucleo mirrored across the vehicle. Seen from above with CN1 at the rear, CN7 is over A and CN10
+over B (Hedi's photo of the Nucleo on the boards as soldered, sockets at A·B11-T12 and B·I1-J19, as
+drawn). The sockets, the boards, their corner holes and the tray stay; the parts follow the pins, with
+no GPIO change (HW-24):
+
+- **A carries power, the servo and the LED stick, all tall parts on its outboard strip (a-e):** 5V IN
+  at A·P17 / N17 and 6V IN at A·K17 / I17, entry outboard; C2 at A·D16 (+) / F16 (−); SERVO, straight,
+  across the front at A·B15 (SIG) / B16 / B17 (GND outboard); the LED header, straight, across the rear
+  at A·V15 (DIN) / V16 / V17. R4 lies flat in column f under the Nucleo's edge, its MCU end A·C13
+  bridged straight to PC2 (CN7-35, A·C12), its servo end A·G13. E5V, 3V3, PC12, PC2 and GND (CN7-19)
+  each land on a free hole beside the pin; A has no wire straight on a pin.
+- **B carries CAN and I2C:** the face-down module in columns l-o, its 1×4 at B·G13-D13 (CTX, CRX, GND,
+  3V3) and its CANH / CANL at B·F19 / E19 (six holes behind, where the 2-pin header landed; it was drawn at
+  F20 / E20, seven behind), pointing to the rear, 0.5 mm outboard of the Nucleo's edge;
+  the CAN terminal in the outer column at B·A13 (H), A11 (L), A9 (GND), entry outboard, under plate
+  3's left slot; I2C-B (B·G7-E7: GND, SDA, SCL) and I2C-A (B·D7-A7: 3V3, SDA, SCL, GND), 90°,
+  across the front, pointing forward. The headers sit on hole row 18, so the plugs stop 1 mm short of
+  B's front outboard screw head. I2C-B is a 1×3: a fourth pin for the motor module's unwired 5V, in
+  column k, does not clear the CN10 socket (Hedi, 2026-11-01). PB6 and PB7 are the board's only wires straight on a pin (B's first column).
+- **One wire crosses: 3V3**, A·M10 to B·D12, behind the sockets (A row 2.5 = B row 3.5).
+- **Routing check passes:** 29 wires (9 in 18 AWG), 35 solder bridges, 2 wires on a pin. The check
+  now takes the board of the 5V IN terminal from the data instead of assuming B.
+- **The Nucleo model is mirrored** in `stm32-carrier.py` (`ny()`): CN1 is nearer CN10, CN12 on A's
+  side, CN11 on B's, CN5 / CN9 beside CN10 and CN6 / CN8 beside CN7. The 3D model takes it from there;
+  the animations are not re-rendered.
+
 ---
 
 ## MEC-16 · Plate 2's lower face is the harness board - plate 1 carries only the battery and the driver
@@ -1042,8 +1164,8 @@ Positions, x from the front of plate 1 and y from its right edge, as modelled in
 |---|---|---|
 | **Battery** | x 85-162, y 30-93, lengthwise right behind the tie rod | plate 1, felt pad, felt straps and zip ties - fixed 2026-09-28 |
 | **Motor driver** | x 168-210, y 22.6-80.6 | plate 1, as mounted 21 Sep |
-| **(+) bus**, 221-415, 2 of 5 ports (INA226, S8) | x 88-107, y 40-70, entry face towards the opening | plate 2, levers down |
-| **(−) bus**, 221-415, 4 of 5 ports (battery, S4, S5, S7) | x 134-153, y 40-70, entry face towards the opening | plate 2, levers down |
+| **(+) bus**, 221-415, 3 of 5 ports (INA226 I−, S8, INA226 V+ since HW-25) | x 88-107, y 40-70, entry face towards the opening | plate 2, levers down |
+| **(−) bus**, 221-415, 5 of 5 ports (battery, S4, S5, S7, INA226 V− since HW-25) | x 134-153, y 40-70, entry face towards the opening | plate 2, levers down |
 | **Main fuse** 7.5 A | x 96-146, y 2-29: base 34 x 12 (x 104-138), cap 26 x 15 (x 108-134) toward the right | plate 2 |
 | **Motor fuse** 5 A | x 152-202, y 2-29, base x 160-194, cap x 164-190 toward the right | plate 2 |
 | **UBEC fuse** 5 A | x 157-207 (moved 5 mm rear, clear of S5), y 91-118, cap toward the left | plate 2 |
@@ -1055,7 +1177,7 @@ Positions, x from the front of plate 1 and y from its right edge, as modelled in
 | **S1** (SM-2P + to main fuse) | x 83-96, y 21-40 | plate 2 |
 | **S2 / S4** (driver VM + and −) | x 157-176, y 35-48, stacked | plate 2 |
 | **S3 / S5** (UBEC + and −) | x 139-157; **S5 is a 5-port clip** (y 87-117, taped to the plate) with the 2-port S3 (y 104-117) hanging under it | plate 2 |
-| **S6 / S7** (Bauer + and −) | beside the Bauer; **S6 is a 3-port clip** (y 96-114) | plate 2, top face |
+| **S6 / S7** (Bauer + and −) | **at plate 2's rear corners since 2026-11-10** (MEC-17): S6 x 233-251.6, y 100-118.4; S7 x 234.5-253.1, y 4-17; **S6 is a 3-port clip** | plate 2, lower face |
 
 The two buses face each other across **plate 2's 22.7 × 35.4 opening** (x 110-133). Every wire that
 has to reach plate 2's top face - the UBEC's 6 V pair to carrier board A, the Bauer's feed and
@@ -1143,10 +1265,10 @@ return - goes up through it, between the buses. The rearward runs lie flat on pl
   *Decided 2026-10-07: no calipers, so the estimates stand (fuse holders, the kit boards' corner holes at 2.5 mm in, the switch harness). They are checked by dry-fit instead: tape the holders to plate 2 before wiring, lay boards A and B on a 1:1 printout, measure the harness length with a ruler and read its gauge off the ferrule that fits.*
 - The pack's height with its felt (modelled 21 + 3) and the driver's top height.
 - **The switch wiring (decided 2026-10-06).** Each switch has four wires: **two green** (the contact, no polarity), **red** (LED +) and **black** (LED −); the LED has its own resistor and runs on 12 V (tested). To light the LED only when the switch is on, **LED + is joined to the switched output, never to the (+) bus**. Every join ends in a clip, so no wire meets another without one:
-  - **S8** (3-port, toward the rear) takes **(+) bus port 2** and both switches' first green wires. One bus port feeds both switches, so the switch harness reaches (run 05, 06a, 06b). (+) bus port 3 is spare.
+  - **S8** (3-port, toward the rear) takes **(+) bus port 2** and both switches' first green wires. One bus port feeds both switches, so the switch harness reaches (run 05, 06a, 06b). (+) bus port 3 is spare. *Updated by HW-25: port 3 takes the INA226's V+ sense wire.*
   - **SW1's output** (second green) and **its red LED +** meet in **S9** (3-port), and one wire goes from S9 to the SW1 split (runs 07a-07c).
   - **SW2's output** and **its red LED +** meet in **S6**, which becomes a **3-port** clip with the Bauer's red lead (runs 15a, 15c, 15b). Two wires pass up the left slot instead of one: 2.4 + 1.6 mm in an opening about 5 x 10 mm, so check it on the real tray.
-  - **Both black LED − wires** go into **S5**, which becomes a **5-port** clip: UBEC (−), the run to the (−) bus (port 4), and the two LED returns (runs 13a, 13b). The (−) bus is then **4 of 5** ports, one spare.
+  - **Both black LED − wires** go into **S5**, which becomes a **5-port** clip: UBEC (−), the run to the (−) bus (port 4), and the two LED returns (runs 13a, 13b). The (−) bus is then **4 of 5** ports, one spare. *Updated by HW-25: the spare takes the INA226's V− wire, so the bus is full.*
   - S9's pigtail enters the split's second port. Nothing is crimped on the switch tabs: the supplied socket harness is used, so BOM 3.17 (flag receptacles) is not needed.
   [`../tools/check-harness-clearance.py`](../tools/check-harness-clearance.py) fails if a part overlaps another, a wire runs through a part, two wires share space, or wires meet with no clip.
   Clips used: **3-port x 4** (split, S8, S9, S6), **5-port x 1** (S5), **2-port x 5** (S1, S2, S3, S4, S7). The positions of S8, S9 and S5 are stand-ins in the model; what must hold is the height over the motors (9 mm: no clip there, 8.5 mm + 1 mm of tape).
@@ -1156,8 +1278,10 @@ return - goes up through it, between the buses. The rearward runs lie flat on pl
   along y 71-84 from the opening to the rear; SW1's four wires go straight on to it, SW2's four down a lane over the motors.
   To keep the bundles from crossing, some wires take a different port of the same bus or clip (the circuit is unchanged): the INA226
   return takes (+) bus port 5 (was 1; ports 1, 3 and 4 spare); on the (−) bus the battery return takes port 1, S4 port 2, S5 port 4
-  and S7 port 5 (port 3 spare); S8 and S5 swap which port each of their wires takes. The cut table follows: the switch runs and the
-  6 V pair are 1-6 cm longer, the runs in the opening 2-3 cm shorter. The Bauer's black lead is modelled at 137 mm of its ~150.
+  and S7 port 3; S8 and S5 swap which port each of their wires takes. The cut table follows: the switch runs and the
+  6 V pair are 1-6 cm longer, the runs in the opening 2-3 cm shorter. *2026-12-29:* the five runs of S6 and S7 follow the lanes to their
+  as-built place (MEC-17, 2026-11-10). The lanes are the model's: the real routes are as built and not recorded. The bus ports are the model's too;
+  HW-25 owns the INA226's, and the model does not show its I− on (+) port 1, nor its V+ and V− wires, yet.
 - The screw heads under plate 2 - carrier F1-F4 and board C's F5, F6 - against the taped parts. *Done for the tray's own six fixings in MEC-17 (2026-10-05); the direct-fixing scheme it replaces would have clashed.*
   F3 lands at the motor fuse's lid edge.
 - **Checked on the real parts (2026-10-11):** battery and driver are about 20 mm tall; the clips and fuse holders went in as designed and the wiring is clean. The layout stands unchanged.
@@ -1389,6 +1513,43 @@ which is why the second lane is the mirror of the first. The tray has a wing for
 - **The M3 nut's real depth and across-flats** (assumed 2.4 and 5.5 mm), before printing the Bauer's two pockets.
 - **Print or sheet.** The model serves both.
 
+**Update 2026-10-26 · board B is a 3×7 (MEC-15).** The printed tray stays as ordered.
+
+- **B's two outboard corner holes** land on the tray's B outboard pair, 0.16 mm off, inside the 4.0 mm
+  holes' play. The tray's B inboard pair is left empty, in the gap between A and B.
+- **One hole is drilled by hand** for B's rear inboard corner, at plate 2 **(187.04, 83.65)**, clear of
+  every copied plate hole. Mark it through B itself, set on its other three standoffs. It is only 2.5 mm from the tray's rear edge: the tray follows the board's
+  outline there and has no corner pad, so a 6.4 mm counterbore would break out. Instead, **drill 2.1 mm
+  and screw in an 8 mm male-female nylon standoff** from the M2.5 kit (3.31), its 6 mm stud cut to
+  3.5 mm so that it cuts its own thread in the 4 mm PETG and does not reach plate 2. The board screws
+  onto it from above like the others. *(The hand-made tray's straight rear edge is 4.5 mm away and
+  takes the usual countersunk screw.)*
+- **B's front inboard corner takes no screw.** On top, the CN7 socket ends 2 mm from it; below, the
+  copied plate hole at (120.06, 84.53) is 2 mm away. Three screws and the Nucleo in CN7 hold B.
+- **Eleven board fixings, not twelve.** On the printed tray that is ten screws from below and B's
+  threaded standoff; the hand-made tray's template and its PDF carry B's three holes as countersunk
+  screws. Window W3 now sits beside B, not under it.
+
+**Revision 2026-11-10 · plate 2 frozen as built; S6 and S7 under its rear corners (Hedi).** Plate 2 is
+built and wired: both faces, the carrier tray, the rear pad and the harness board are **frozen as built**
+(marked on `chassis-layout.svg`). A change to plate 2 from now on is a new decision, not an edit.
+S6 and S7 are not on the tray beside the Bauer, as "Where the splices go" placed them, but taped under
+plate 2 at its rear corners, ports to the front:
+
+| Splice | Where, plate 2 frame | Nearest neighbours |
+|---|---|---|
+| **S6** (Bauer +, 3-port: the Bauer's red lead, SW2 out, SW2 LED +) | x 233-251.6, y 100-118.4 | R4's head 5 mm in front; the chassis standoff at (256.82, 98.36) 5.5 mm from its corner |
+| **S7** (Bauer −, 2-port: the Bauer's black lead, the run to the (−) bus) | x 234.5-253.1, y 4-17 | R3's head 6.6 mm in front; the plate edge 2.4 mm outside; the standoff at (256.82, 22.17) 5.6 mm from its corner |
+
+- **Over the motor cans:** both clips overhang the cans' rear flank (x 203-240). The cans are round, so at
+  x 233 their top is 3.6 mm below the clips; the elevation draws the cans as boxes and shows them touching.
+- **Wiring** (`plate1.py`, the cut table): SW2's two wires now reach S6 directly (17 and 18 cm, were 31).
+  The Bauer's leads come down the open x 75-80 end of the tie slots, as before, and run back along the
+  trunk: red to S6 about 31 cm, black to S7 about 48 cm, then S7 to the (−) bus about 22 cm. **These are
+  modelled lengths, not measured:** the real wiring is as built and not recorded in detail (Hedi, 2026-11-15).
+- **Orientation marks** on the drawing: every board's connector edges are drawn as thick bars with what
+  sits on them (FRDM, Pi 5, Nucleo, board C), and each plan carries its own compass.
+
 ---
 
 ## MEC-18 · One wide tray on plate 3 - a spare nose, the Pi 5, a plug gap, the FRDM, all turned across
@@ -1431,7 +1592,7 @@ FRDM screw holes are loose (4.2 mm, counterbore 7.2 mm) so the +-1 mm in the pho
 |---|---|---|---|
 | **J1 power**, C-to-C 20 cm (5.1), from board C's USB-C socket (plate 2, HW-19) | socket plug -> up through plate 3's right-hand slot (x 109-158, y 10-15) -> along the right edge, over the right rib -> J1 on the nose edge | about 13 cm | **fits**, about 3 cm to spare. The big slot in the plug gap is the second way up |
 | **J11 console**, USB-C extension 0.2 m (5.9), from the fascia's USB-C port | the port's body ends at x 225, y 41.3 (z 101) -> along the upper gap to the left edge (78 mm) -> up outside the plate edge (35 mm) -> J11's plug, 25 mm past the edge | about 14 cm | **fits**, the cable is 20 cm beyond the port's own 40 mm body. The slot at x 219.5 above the body's end is under the FRDM pad, which is why the route goes round the edge instead |
-| **J7 CAN**, 2x5 mating lead (4.4, not yet bought) to board B's transceiver (4.1), twisted pair, BOM 4.3 says about 30 cm | the plug on J7 -> 10 mm over the rear edge -> down plate 3's cross-slot (x 260-265, clear: the fascia's wall is at x 267-270) -> forward on plate 2 | about 15 cm | **fits** with a 30 cm lead |
+| **J7 CAN**, 2x5 mating lead (4.4, not yet bought) to the CAN terminal (4.1's end of the bus), twisted pair, BOM 4.3 says about 30 cm. *Updated 2026-10-27: since the NUCLEO-H533RE (MEC-15) the transceiver and its terminal are on **board A**, at A·F17 / D17 / B17, plate 2 x 125-135, opening to the vehicle's right edge; they were on board B* | the plug on J7 -> 10 mm over the rear edge -> down plate 3's cross-slot (x 260-265, clear: the fascia's wall is at x 267-270) -> on plate 2, diagonally over the rear pad to the right edge **behind** the Nucleo (x 203 and more: the Nucleo covers x 120-203, y 20-90) -> forward along the right edge to the terminal | about 22 cm (15 cm to board B before) | **fits** with a 30 cm lead; the run along plate 2's right edge is to confirm on the vehicle. *2026-10-30 (HW-23): the lead is the 20 cm Dupont jumpers, cut at A's terminal, and the DE-9 tails (20 cm) end in the same clamps. Both are short for this estimate: lay them on the vehicle before cutting.* *2026-11-01 (HW-24): the terminal is on **board B** again, at B·A13 / A11 / A9, plate 2 x 146-156, y 107.6, opening to the vehicle's left edge. The route goes to the left edge behind the Nucleo instead; the left edge is nearer the slot's y 74, so the estimate drops by about 4 cm, to about 18 cm. Still to lay on the vehicle* *2026-11-13: wired on the vehicle (Hedi, HW-23)* |
 
 No other BOM item touches the FRDM (Ethernet, USB-A, audio and the 40-pin header are unused). Nothing here needs a change to the tray. **To confirm on the vehicle:** the J11 cable's bend behind the fascia, and the J1 plug's clearance
 over the right rib.
@@ -1459,7 +1620,7 @@ swapping the file. A separate pad changes nothing else. It was first drawn small
 - the cross-slot (x 260.3-265.7) and the fascia's pads and clamp holes (x 262.9);
 - the Discovery, which overhangs the carrier tray to x 217.5 at z 95 and above. The pad is 4 mm tall, so nothing meets it.
 
-**The J7 lane and the harness cross it.** The CAN lead (MEC-18) comes down the cross-slot at about y 74 and runs forward to board B (y 92 at x 190): a diagonal over the pad's top, where it lies like any wire. Keep that lane (about y 70-96) free of drilled parts, or tie the lead down.
+**The J7 lane and the harness cross it.** The CAN lead (MEC-18) comes down the cross-slot at about y 74 and runs to plate 2's right edge behind the Nucleo, then forward to board A's CAN terminal: a diagonal over the pad's top, where it lies like any wire. Keep that lane (from about y 74 at the slot to the right edge) free of drilled parts, or tie the lead down. *Updated 2026-10-27: it ran to board B (y 92 at x 190, lane y 70-96) until the Nucleo moved the transceiver to A (MEC-15).* *Updated 2026-11-01 (HW-24): the terminal is on board B again, so the lane runs from the slot at about y 74 to plate 2's left edge.*
 The harness to the fascia's ports (MEC-12) lies over the pad the same way. The pad has no windows, so plate 2's three long slots under it (x 203.5, 219.5, 235.5, y 26-94) are covered; nothing in the BOM passes through them.
 
 **Six fixings, from below** into nuts held in pockets on top, each on an opening plate 2 already has: two places along the long slot at x 203.47-207.77 ((205.62, 40) and (205.62, 80); the slot is 4.29 mm wide, so the screw may slide along it, a washer under the head, and the pad can be moved along y by hand before it is tightened),

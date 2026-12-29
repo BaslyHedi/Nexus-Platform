@@ -86,7 +86,7 @@ module routes() {
     dot([232, 122], "blue");                                 // goes down outside the plate edge, then forward to the fascia USB-C's body end
     j7 = frdm_at(67, 4.5);
     cable([j7, [262.5, j7[1]]], 2.4, "green");
-    dot([262.5, j7[1]], "green");                            // goes down plate 3's rear cross-slot, then forward to board B's transceiver
+    dot([262.5, j7[1]], "green");                            // goes down plate 3's rear cross-slot, then to board B's CAN terminal (MEC-18, HW-24)
 }
 real() {
     plate3(); chassis_bits(); tray(); frdm(); pi();

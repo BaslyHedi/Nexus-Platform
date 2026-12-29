@@ -23,7 +23,7 @@ SVG in a browser; to render, point headless Chrome at it.
 |---|---|
 | [chassis-layout.svg](renders/chassis-layout.svg) | Where components sit on the **three** decks, to scale at 1.7 px/mm, plus the side elevation of the deck stack |
 | [wiring-schematic.svg](renders/wiring-schematic.svg) | What connects to what - fuses, switches, wire gauges, 5 V rails, CAN, I²C, motor control |
-| [stm32-carrier.svg](renders/stm32-carrier.svg) | Soldering and wiring for the three kit boards: A and B, which the Discovery drops onto, and C, the 5 V split. Component side and solder side, hole by hole, with netlist and pre-solder checks (MEC-08, MEC-15, HW-19). **Generated** by `python3 stm32-carrier.py`, which also feeds the 3D animation in [`../mechanical/scripts/animate-stm32-carrier.py`](../mechanical/scripts/animate-stm32-carrier.py) |
+| [stm32-carrier.svg](renders/stm32-carrier.svg) | Soldering and wiring for the three kit boards: A and B, which the NUCLEO-H533RE drops onto, and C, the 5 V split. Component side and solder side, hole by hole, with netlist and pre-solder checks (MEC-08, MEC-15, HW-19). **Generated** by `python3 stm32-carrier.py`, which also feeds the 3D animation in [`../mechanical/scripts/animate-stm32-carrier.py`](../mechanical/scripts/animate-stm32-carrier.py) |
 | [`../decisions/README.md`](../decisions/README.md) | **Why** the drawings look the way they do - HW, MEC, SYS and SW entries, each with its reasoning and consequences. Not in this folder any more |
 
 Part numbers, prices and status live in [`../bom/BOM.md`](../bom/BOM.md);
@@ -85,7 +85,7 @@ is [`../mechanical/scripts/plate1.py`](../mechanical/scripts/plate1.py). What it
 - **The pack's real capacity is unknown.** 63 x 77 x 20 with the leads on a 63 face is three
   21700s in a single row, so 3S1P and **4300-5000 mAh, not the 6000 on the label**. Measure it on
   the first full discharge through the INA226 - it is the denominator for coulomb counting.
-- **The CAN matrix is still to draw** - Phase 1 needs only the flashing identifiers and a heartbeat, the application messages come in Phase 2 ([`../system/phases.md`](../system/phases.md)).
+- **The CAN matrix has no messages that drive yet** - its Phase 1 content is in `Nexus-Common` ([SW-14](../decisions/SW-Software-Decisions.md)), the rest comes in Phase 2 ([`../system/phases.md`](../system/phases.md)).
 - Switch depth and mounting-nut OD, once SW1/SW2 arrive (MEC-07).
 - USB-C and Mini-B aperture sizes on the parts ordered 20 Sep (MEC-05).
 

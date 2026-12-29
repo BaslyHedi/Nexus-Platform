@@ -12,14 +12,24 @@ models from it.
 ## What this is, and where it stands
 
 NEXUS is a learning platform: a 4-wheel Ackermann robot with an **NXP i.MX 91** (Embedded Linux, Yocto) for
-high-level compute and an **STM32F407** (real-time control) on a **CAN** bus between them. It is built to get
+high-level compute and an **STM32H533** (real-time control) on a **CAN** bus between them. It is built to get
 hands-on with the architecture of a modern vehicle, and the repository is written the way such a project would be:
 numbered decisions with their reasons and the options rejected, a bill of materials, a functional decomposition, and
 a phase plan with testable exit criteria.
 
-The pace is set by learning, not by the calendar, so nothing here has a date. **Phase 1 (Foundation) is under way**:
-the vehicle hardware is largely defined and built, and the software repositories below were created on
-2026-10-11 and are still empty. What each phase delivers is in [`system/phases.md`](system/phases.md).
+The pace is set by learning, not by the calendar, so nothing here has a date. **Phase 1 (Foundation) is under way**,
+and none of its six bench tests has passed yet:
+
+- **Hardware:** the vehicle is defined and largely built. The STM32F4 Discovery failed and was replaced by a
+  **NUCLEO-H533RE** ([HW-22](decisions/HW-Electrical-Decisions.md)). Its carrier boards are soldered as the drawing now
+  shows ([HW-24](decisions/HW-Electrical-Decisions.md), MEC-15) and are going through their unpowered checks; nothing
+  has been powered from the battery yet.
+- **Software:** the flash bootloader has started in
+  [Nexus-STM32-FBL](https://github.com/BaslyHedi/Nexus-STM32-FBL): LED patterns, the first layer of the in-house Cyphal
+  stack and the port to the H533, with its design recorded as SW-01 to SW-11. The Yocto repository is created and
+  started; the STM32 application and the CAN tools are not started yet.
+
+What each phase delivers, and the tests that close Phase 1, are in [`system/phases.md`](system/phases.md).
 
 Worth reading first: [`decisions/`](decisions/README.md) (why it is this way), [`system/phases.md`](system/phases.md)
 (what is built when), and [`system/renders/Nexus-Platform-Logical-Architecture.svg`](system/renders/Nexus-Platform-Logical-Architecture.svg)
@@ -27,15 +37,20 @@ Worth reading first: [`decisions/`](decisions/README.md) (why it is this way), [
 
 ## Repositories
 
+Started repositories are public; the ones not started yet are still private, so they are named without a link.
+
 | Repository | What it holds |
 |---|---|
-| **Nexus-Platform** (this one) | Definition: system, decisions, hardware, mechanical, BOM, phase plan |
-| [Nexus-STM32-FBL](https://github.com/BaslyHedi/Nexus-STM32-FBL) | Bare-metal flash bootloader for the STM32, updated over CAN with Cyphal |
-| [Nexus-STM32-App](https://github.com/BaslyHedi/Nexus-STM32-App) | The Zephyr application the bootloader loads |
-| [Nexus-CAN-Utils](https://github.com/BaslyHedi/Nexus-CAN-Utils) | The CAN matrix, its generators and the flashing client |
-| [Nexus-IMX91-Yocto](https://github.com/BaslyHedi/Nexus-IMX91-Yocto) | The Yocto build (`kas`) of the Linux image for the FRDM-IMX91 |
+| ![active](https://img.shields.io/badge/status-active-brightgreen) **Nexus-Platform** (this one) | Definition: system, decisions, hardware, mechanical, BOM, phase plan |
+| ![started](https://img.shields.io/badge/status-started-blue) [Nexus-STM32-FBL](https://github.com/BaslyHedi/Nexus-STM32-FBL) | Bare-metal flash bootloader for the STM32, updated over CAN with Cyphal |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-STM32-App** | The Zephyr application the bootloader loads |
+| ![started](https://img.shields.io/badge/status-started-blue) [Nexus-Common](https://github.com/BaslyHedi/Nexus-Common) | What the programs share: the CAN matrix and its generators, the Cyphal stack, the STM32 contract (memory map, records); and the flashing client |
+| ![started](https://img.shields.io/badge/status-started-blue) [Nexus-IMX91S-Yocto](https://github.com/BaslyHedi/Nexus-IMX91S-Yocto) | The Yocto build (`kas`) of the Linux image for the FRDM-IMX91S |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-Vehicle-Gateway** | The Linux application between the CAN bus and the other applications |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-Motion-Manager** | The Linux application that chooses who drives, and sends one motion request |
+| ![not started](https://img.shields.io/badge/status-not%20started-lightgrey) **Nexus-Recorder** | The Linux application that records each message to a file |
 
-Each Linux application will get its own repository, with its own CI and releases.
+Each further Linux application gets its own repository, with its own CI and releases.
 
 ## How it is made
 
@@ -65,7 +80,7 @@ NXP's design files). **No vendor document is redistributed here**; see below.
 | [`system/README.md`](system/README.md) | What NEXUS must **do** - the logical and physical views of the architecture with their `Nexus-Logical-DNN` and `Nexus-Physical-NN` IDs, the method, the **phase plan** (`phases.md`); its diagram is in `renders/`, written by the script in `scripts/` |
 | [`decisions/README.md`](decisions/README.md) | Every settled decision and the reasoning behind it, split **HW / MEC / SYS / SW**. Its README owns the numbering rules |
 | [`hardware/README.md`](hardware/README.md) | Build drawings, to scale - chassis layout, wiring schematic, STM32 carrier - the SVGs in `renders/`, the script that writes the carrier's in `scripts/` |
-| [`mechanical/README.md`](mechanical/README.md) | The parts we make, in `cad/` (`fascia.scad` is the source of truth, plus the print files and the proposed carrier tray), the scripts that build and animate the model in `scripts/`, and their output in `renders/` |
+| [`mechanical/README.md`](mechanical/README.md) | The parts we make, in `cad/` (`fascia.scad` is the source of truth, plus the print files and the trays), the scripts that build and animate the model in `scripts/`, and their output in `renders/` (only the SVGs are committed; videos and stills are rebuilt) |
 | [`bom/README.md`](bom/README.md) | What it is made of - [`bom/BOM.md`](bom/BOM.md) for status, price and sourcing; `parts/<item>/SPECS.md` for measured numbers |
 
 Every folder that draws or renders something follows one pattern: **`scripts/`** holds what makes

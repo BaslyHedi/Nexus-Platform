@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The local physical view of the STM32 node, Nexus-Physical-01 (../method.md: the node as a system-of-interest in turn).
+"""The local physical view of the RT-Node, Nexus-Physical-01 (../method.md: the node as a system-of-interest in turn).
 
     python3 Nexus-Physical-01-Local-View.py      # -> ../renders/Nexus-Physical-01-Local-View.svg
     python3 ../../tools/check-drawings.py        # fails if the SVG is not what this script writes
@@ -53,7 +53,7 @@ def group(o, x, y, w, h, label, node):
           f'<text x="{x + 10}" y="{y - 6}" font-size="8.5" font-weight="700" fill="{ink}" letter-spacing="1">{esc(label)}</text>']
 
 
-def key(o, y, node):
+def key(o, y, node, phases='every element of the node exists from Phase 1'):
     stroke, fill = system_colour(node)
     o += [f'<line x1="30" y1="{y}" x2="1610" y2="{y}" stroke="#e5e7eb"/>',
           f'<text x="30" y="{y + 22}" font-size="10" font-weight="700" fill="#1a1a1a">CONNECTIONS</text>']
@@ -65,18 +65,18 @@ def key(o, y, node):
           f'{node}-NN, in the colour of the node · dashed grey boxes are neighbouring elements outside the node</text>',
           f'<text x="760" y="{y + 48}" font-size="10" font-weight="700" fill="#1a1a1a">FIRST PHASE</text>']
     o += pill(838, y + 37, 1)
-    o.append(f'<text x="{838 + P.PILL_W + 8}" y="{y + 48}" font-size="10" fill="#374151">every element of the node exists from Phase 1</text>')
+    o.append(f'<text x="{838 + P.PILL_W + 8}" y="{y + 48}" font-size="10" fill="#374151">{phases}</text>')
 
 
 def build():
     o = []
-    header(o, 'Nexus-Physical-01 · STM32 Node · Local View',
-           'The STM32 node as a system-of-interest: its elements, hardware and software, and the connections between them · '
+    header(o, 'Nexus-Physical-01 · RT-Node · Local View',
+           'The RT-Node as a system-of-interest: its elements, hardware and software, and the connections between them · '
            'requirements are allocated to these elements, never to the repositories that implement the software ones',
            f'ID scheme <tspan font-family="{MONO}" font-weight="700">Nexus-Physical-01-NN</tspan> · numbers in brackets are BOM items · '
            'the carrier wiring is owned by the stm32-carrier drawing (HW-19), the memory map by the bootloader')
     o += ['<rect x="232" y="104" width="1146" height="626" rx="8" fill="none" stroke="#9ca3af" stroke-width="1" stroke-dasharray="2 3"/>',
-          '<text x="240" y="118" font-size="9" font-weight="700" fill="#9ca3af" letter-spacing="1">NEXUS-PHYSICAL-01 · STM32 NODE - BOUNDARY</text>']
+          '<text x="240" y="118" font-size="9" font-weight="700" fill="#9ca3af" letter-spacing="1">NEXUS-PHYSICAL-01 · RT-Node - BOUNDARY</text>']
 
     o += neighbour(30, 160, 170, 80, 'Bench PC', 'enabling system, ST-LINK')
     o += neighbour(30, 440, 170, 80, 'Vehicle CAN bus', 'Nexus-Physical-04')
@@ -84,11 +84,11 @@ def build():
     o += neighbour(1440, 560, 170, 70, 'Rear drive', 'Nexus-Physical-07')
     o += neighbour(1440, 650, 170, 70, 'Steering actuator', 'Nexus-Physical-08')
 
-    o += element('Nexus-Physical-01-01', 'Discovery board', 1, 600, 140, 740, 115, [
-        'STM32F4DISCOVERY, board MB997B (1.2)', 'STM32F407: CAN1 on PD0 / PD1', 'I2C2 on PB10 / PB11, TIM1 channel 1 on PE9'], [
-        'Four user LEDs', 'ST-LINK V2, SWD over USB', 'Runs from 5 V on header P2'])
+    o += element('Nexus-Physical-01-01', 'MCU board', 1, 600, 140, 740, 115, [
+        'NUCLEO-H533RE, board MB1814 (1.2)', 'STM32H533: FDCAN2 on PB12 / PB13', 'I2C1 on PB6 / PB7, TIM4 channel 4 on PC2'], [
+        'User LED LD2', 'STLINK-V3EC, SWD over USB-C', 'Runs from 5 V on E5V, CN7-6'])
 
-    group(o, 600, 360, 740, 185, 'SOFTWARE ELEMENTS · IN THE FLASH OF THE STM32F407', NODE)
+    group(o, 600, 360, 740, 185, 'SOFTWARE ELEMENTS · IN THE FLASH OF THE STM32H533', NODE)
     ink, fill = system_colour(NODE)
     o += [f'<rect x="610" y="370" width="220" height="16" rx="2" fill="{fill}"/>',
           f'<text x="720" y="381.5" font-size="8.5" font-weight="700" fill="{ink}" text-anchor="middle">BOOTLOADER REGION</text>',
@@ -101,18 +101,21 @@ def build():
     o += element('Nexus-Physical-01-06', 'Application', 1, 1090, 395, 240, 140, [
         'Zephyr', 'Heartbeat out, heartbeat in', 'Version in node info', 'Own LED pattern'])
 
+    o += element('Nexus-Physical-01-07', 'LED stick', 1, 260, 235, 280, 120, [
+        'WS2812B, 8 RGB LEDs (1.3), on plate 3', 'Data from PC12, SPI3 MOSI', '5 V from the carrier, never the Nucleo'])
     o += element('Nexus-Physical-01-03', 'CAN transceiver module', 1, 260, 420, 280, 125, [
         'SN65HVD230 (4.1)', '3.3 V logic side', "Own 120 Ω: this end's termination"])
     o += element('Nexus-Physical-01-02', 'Carrier boards A and B', 1, 260, 580, 1100, 135, [
-        'Kit boards A and B (5.11), drawn in stm32-carrier', '5 V into header P2, pins 3 and 4', 'PD0, PD1 to the transceiver; R3 jumper open',
-        'PB10, PB11 to the motor driver header'], [
-        'PE9 through R4, 1 kΩ, to the servo header', '6 V from the UBEC to the servo header', 'C2, 470 µF, across the servo header'])
+        'Kit boards A and B (5.11), drawn in stm32-carrier', '5 V into E5V, CN7 pin 6', 'PB12, PB13 to the transceiver; no termination',
+        'PB6, PB7 to the motor driver header'], [
+        'PC2 through R4, 1 kΩ, to the servo header', '6 V from the UBEC to the servo header', 'C2, 470 µF, across the servo header'])
 
     FL = flow
     o += FL('M200,200 L598,200', 'i', start=True, size=8, labels=[(400, 192, 'SWD, ST-LINK USB at the fascia')])
     o += FL('M200,480 L258,480', 'i', start=True, size=8, anchor='start', labels=[(204, 470, 'CAN_H, CAN_L')])
     o += FL('M400,547 L400,578', 'i', start=True, size=8, anchor='start', labels=[(406, 566, 'RXD, TXD')])
-    o += FL('M570,578 L570,240 L598,240', 'i', start=True, size=8, anchor='end', labels=[(564, 330, 'headers P1, P2')])
+    o += FL('M570,578 L570,240 L598,240', 'i', start=True, size=8, anchor='start', labels=[(576, 330, 'headers P1, P2')])
+    o += FL('M555,578 L555,295 L542,295', 'i', size=8, anchor='end', labels=[(549, 395, 'DIN, 5 V')])
     o += FL('M970,257 L970,358', 'p', start=True, size=8, anchor='start', labels=[(976, 312, 'stored in, run from the flash')])
     o += FL('M160,768 L160,700 L258,700', 'e', size=8, anchor='start', labels=[(166, 740, '5 V (board C), 6 V (UBEC)')])
     o += FL('M1362,605 L1438,605', 'c', start=True, size=8, labels=[(1400, 597, 'I2C')])
