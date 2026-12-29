@@ -33,7 +33,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-202-F01` Set front wheel angle | Fitted and supplied, not driven. Phase 2: driven by PWM | 08; 01 (01-01, 01-02, 01-06) |
 | `Nexus-Logical-202-F02` Enforce steer angle & rate limits | Phase 2: 36 degrees to each side, 120 degrees in each second | 01 (01-06) |
 | `Nexus-Logical-202-F03` Report steering state | Phase 2: the commanded angle, the servo reports nothing back | 01 (01-06) |
-| `Nexus-Logical-203-F01` Arbitrate motion requests (manual · teleop · autonomous) | Phase 2: one source, chosen on the Linux-Node | 02 (02-04, 02-07); 01 (01-06) takes requests from the Linux-Node only |
+| `Nexus-Logical-203-F01` Arbitrate motion requests (manual · teleop · autonomous) | Phase 2: one source, chosen on the Linux-Node | 02 (02-04, 02-07, 02-12); 01 (01-06) takes requests from the Linux-Node only |
 | `Nexus-Logical-203-F02` Translate speed + curvature into wheel-speed & steer-angle setpoints | Phase 2: Ackermann kinematics | 01 (01-06) |
 | `Nexus-Logical-203-F03` Close speed & steering control loops | Phase 2: speed loop; steering without feedback | 01 (01-06) |
 | `Nexus-Logical-203-F04` Enforce speed, accel. & jerk limits | Phase 2: speed, also of each wheel, its rate of change and jerk | 01 (01-06) |
@@ -42,15 +42,15 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-203-F07` Report motion state | Phase 2: a message on the bus | 01 (01-06); 02 (02-04) |
 | `Nexus-Logical-401-F01` Exchange signals between nodes | Cyphal heartbeat and update transfer at 500 kbit/s. Phase 2: the messages that drive | 04; 01 (01-01 to 01-06); 02 (02-01, 02-03, 02-04) |
 | `Nexus-Logical-402-F02` Show vehicle status | Phase 2: LED stick, and warnings at the remote station | 01 (01-06, 01-07); 02 (02-04, 02-11) |
-| `Nexus-Logical-402-F03` Take manual / teleop drive input | Phase 2: from the remote station | 02 (02-11) |
-| `Nexus-Logical-402-F04` Take mode & mission requests | Phase 2: from the remote station | 02 (02-11) |
+| `Nexus-Logical-402-F03` Take manual / teleop drive input | Phase 2: from the remote station, and from the gamepad (SW-37) | 02 (02-03, 02-11, 02-12) |
+| `Nexus-Logical-402-F04` Take mode & mission requests | Phase 2: from the remote station, and from the gamepad (SW-37) | 02 (02-11, 02-12) |
 | `Nexus-Logical-402-F05` Present telemetry to the operator | Phase 2: at the remote station | 02 (02-11) |
 | `Nexus-Logical-403-F01` Link to remote station | Phase 2: Zenoh over TLS on Wi-Fi | 02 (02-03, 02-11) |
 | `Nexus-Logical-403-F02` Carry remote sessions & teleop | Phase 2: motion requests | 02 (02-11) |
 | `Nexus-Logical-403-F03` Stream telemetry off-board | Phase 2: 5 Hz | 02 (02-11) |
-| `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage. Phase 2: the state machine on the RT-Node | 01 (01-06); 02 (02-01, 02-02, 02-03, 02-04, 02-11) |
-| `Nexus-Logical-501-F02` Emergency stop & safe stop | SW1 cuts the drive. Phase 2: also on request | 05, 06; 01 (01-06); 02 (02-04, 02-11) |
-| `Nexus-Logical-501-F03` Watchdogs & command time-outs | Phase 2: the age of the motion request, checked in both nodes | 01 (01-06); 02 (02-03, 02-04, 02-07, 02-11); 07 stops when the commands end |
+| `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage. Phase 2: the state machine on the RT-Node | 01 (01-06); 02 (02-01, 02-02, 02-03, 02-04, 02-07, 02-11, 02-12) |
+| `Nexus-Logical-501-F02` Emergency stop & safe stop | SW1 cuts the drive. Phase 2: also on request | 05, 06; 01 (01-06); 02 (02-04, 02-11, 02-12) |
+| `Nexus-Logical-501-F03` Watchdogs & command time-outs | Phase 2: the age of the motion request, checked in both nodes | 01 (01-06); 02 (02-03, 02-04, 02-07, 02-11, 02-12); 07 stops when the commands end |
 | `Nexus-Logical-501-F04` Detect faults, enter degraded mode | Phase 2: motor driver, held wheel, pack measurement | 01 (01-06) |
 | `Nexus-Logical-501-F05` Shut down gracefully on low pack | Phase 2: safe stop, then the power-off of Linux | 01 (01-06); 02 (02-04, 02-08, 02-10) |
 | `Nexus-Logical-503-F02` Record fault codes & event data | Phase 2: reasons and codes from the RT-Node, stored on the Linux-Node | 01 (01-06); 02 (02-04, 02-08) |
@@ -116,14 +116,17 @@ from the FRDM-IMX91S schematic SCH-95020 rev B.
 | [02-09](../requirements/components/Nexus-Physical-02/Nexus-Physical-02-09.md) | Odometry, from Phase 2 (SW-26) | software |
 | [02-10](../requirements/components/Nexus-Physical-02/Nexus-Physical-02-10.md) | Supervisor, from Phase 2 (SW-26) | software |
 | [02-11](../requirements/components/Nexus-Physical-02/Nexus-Physical-02-11.md) | Remote gateway, from Phase 2 (SW-26) | software |
+| [02-12](../requirements/components/Nexus-Physical-02/Nexus-Physical-02-12.md) | Gamepad gateway, optional, from Phase 2 (SW-37) | software |
 
 | From | To | What passes |
 |---|---|---|
 | power element (Nexus-Physical-05) | 02-01 FRDM board | 5 V at USB-C J1, no power delivery (HW-02) |
 | 02-01 FRDM board | the bus (Nexus-Physical-04) | CAN_H, CAN_L on J7 pins 8 and 10, terminated by JP1 |
 | 02-02 SD card | 02-01 FRDM board | the boot medium, holding 02-03 |
-| 02-03 Linux image | each program, 02-04 to 02-11 | runs them; SocketCAN to the bus for 02-04 and 02-05; the Mosquitto broker for 02-04 and 02-07 to 02-11 (SW-27) |
+| 02-03 Linux image | each program, 02-04 to 02-12 | runs them; SocketCAN to the bus for 02-04 and 02-05; the Mosquitto broker for 02-04 and 02-07 to 02-12 (SW-27) |
 | 02-11 remote gateway | the remote station | Zenoh with TLS over Wi-Fi (SW-28) |
+| the gamepad | 02-03 Linux image | sticks and buttons over Bluetooth Low Energy (SW-37) |
+| 02-03 Linux image | 02-12 gamepad gateway | the gamepad as a Linux input device (SW-37) |
 | 02-01 FRDM board | bench PC | the UART console at USB-C J11, by USB at the fascia |
 
 ## How the two views compare

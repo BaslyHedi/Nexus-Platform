@@ -1299,6 +1299,8 @@ in `Nexus-Common` describes it (SW-14).
 
 ## SW-26 · Six applications on the Linux-Node; the vehicle gateway, the motion manager and the recorder come first
 
+**Updated by SW-37** (2026-12-29): a seventh application, `gamepad-gateway`, optional and after the others.
+
 **Decision (2026-12-27).** The Linux-Node's share of the vehicle's functions ([SYS-05](SYS-System-Decisions.md)) is split into six applications:
 
 | Application | Does | Order |
@@ -1575,6 +1577,8 @@ topic and, once per file, its Protobuf definition.
 
 ## SW-34 · C++ for the vehicle gateway and the motion manager, Rust for the recorder and the remote gateway
 
+**Updated by SW-37** (2026-12-29): `gamepad-gateway` is in C++.
+
 **Decision (2026-12-27).** The Linux applications (SW-26) are written in two languages:
 
 | Application | Language | What decides it |
@@ -1706,3 +1710,55 @@ generated there, in `docs/mqtt-topics.md`, and is not repeated here. The choices
 
 - **The clean stop of the vehicle gateway.** The broker sends the last will only when the connection breaks, so a gateway that is stopped normally leaves its last mode on the broker. Open, part of the design of the startup and the shutdown.
 - The 0.2 s without an answer, on the bus.
+
+---
+
+## SW-37 · A Bluetooth gamepad is an optional second way to drive, through a gateway of its own
+
+**Decision (2026-12-29).** The operator can also drive with a **Bluetooth Low Energy gamepad**, paired with the vehicle. The radio is the IW610 on the
+FRDM board. A seventh application, `gamepad-gateway`, reads the gamepad and publishes the requests of the operator on the broker.
+
+- **Optional, and after the laptop.** SW-28 stands: the laptop drives over Zenoh and Wi-Fi, and Phase 2 is done without the gamepad.
+- **Wi-Fi keeps the rest**: telemetry, diagnostics and driving from the laptop.
+- **One operator source drives at a time**: the one whose request for the manual mode the RT-Node accepted. The other one takes over only through the
+  standby mode. The motion manager decides this, not the gateways. An emergency stop is taken from each of them at each time.
+- **A lost Bluetooth link is an emergency stop**, sent by the gateway. It does not just fall silent.
+- **Language: C++**, by the second question of SW-34: it is in the path of the drive commands, and no library asks for another language.
+
+**Why.**
+
+- **Driving without a laptop or a network**: switch on, take the gamepad, drive.
+- **A second path to learn**: BlueZ, HID over GATT and the Linux input system.
+- **A silent stick is not a lost link.** A gamepad may send nothing while the stick is held still, so the gateway repeats the last position each 50 ms, and
+  the age of a request says nothing about the link. Bluetooth itself has to report the loss: its supervision time-out is set to 0.2 s at most.
+- **Falling silent would be too slow.** 0.2 s to see the loss, 0.2 s in the motion manager and 0.2 s in the RT-Node are 0.6 s, above the 0.5 s of
+  `Nexus-Vehicle-R040`. With the emergency stop it is 0.2 s, 0.05 s in the gateway, 0.01 s in the vehicle gateway and 0.1 s in the RT-Node: 0.36 s.
+- **A change of the source must not make the vehicle jump.** The RT-Node checks the speed of zero on the requests of the source before. So the motion manager
+  passes on a new source only once that source has asked for a speed of zero. With a stick held from the start, no request reaches the RT-Node, and its
+  time-out brings the vehicle back to the standby mode. In the manual mode the RT-Node refuses each further request for the manual mode, so nobody takes over a moving vehicle.
+- **The run identifier already tells who asked.** A program puts the same one into its motion requests and its mode requests, and the answer to a mode
+  request returns it (SW-36). So no message changes.
+
+**Rejected.**
+
+- **Bluetooth instead of Wi-Fi for the commands.** Both radios are in one module, so a failure of the module takes both. It would also undo SW-28.
+- **One gateway for both links.** They share only the message they publish. A fault in Zenoh or TLS would take the gamepad with it, and the program that
+  faces the network would need access to the input devices.
+- **Bluetooth Classic.** The board has Low Energy only.
+- **The operator with the newest request wins.** Two operators who both hold a stick would move the vehicle in turns.
+
+**Consequences.**
+
+- A new element, `Nexus-Physical-02-12`, in the repository `Nexus-Gamepad-Gateway`.
+- `Nexus-Common` needs a topic for the motion requests of the gamepad, and `gamepad-gateway` as a second sender of the mode requests. That is work for a session there.
+- The Linux image needs the firmware of the IW610, its Bluetooth driver, BlueZ and the input devices.
+- A stop after a lost link is recorded with the reason "emergency stop". The log of the gateway tells the two apart.
+- With both sources connected, the first request for the manual mode can be refused, if the other source holds its stick. The motion manager then follows
+  the source that asked, and a second press works.
+- The operator with a gamepad alone gets no warning of a low pack, other than what the vehicle itself shows.
+
+**To confirm.**
+
+- **The gamepad.** None is chosen. It has to be a Low Energy one that Linux knows, and it has to accept a supervision time-out of 0.2 s. Test this before the code.
+- That a time-out of 0.2 s does not stop the vehicle for nothing, with the Wi-Fi in use beside it. Wi-Fi on 5 GHz should disturb it less.
+- How strong the pairing is. Many gamepads pair without a code, which encrypts the link but does not prove who is there. This is why pairing is started at the console only.

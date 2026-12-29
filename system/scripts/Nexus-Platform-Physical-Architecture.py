@@ -64,6 +64,7 @@ def build():
           '<g transform="translate(0,14)">']
 
     o += external(30, 118, 170, 90, 'Remote station', 'laptop over Wi-Fi')
+    o += external(30, 220, 170, 62, 'Gamepad', 'optional, Bluetooth')
     o += external(30, 300, 170, 230, 'PC + USB-CAN adapter', 'bench and debug (BOM 4.7)')
     o += external(30, 590, 170, 90, 'Operator', 'at the rear fascia')
     o += external(30, 760, 170, 80, 'Charger', 'off-board (BOM 3.2)')
@@ -74,7 +75,7 @@ def build():
     # --- row 1: compute above the bus, the perception sensors by the environment
     o += element('Nexus-Physical-02', 'Linux-Node: high-level compute', 1, 250, 118, 330, 160, [
         'FRDM-IMX91S (1.1)', 'On-board CAN transceiver, 2×5 header J7', 'microSD card, boot media (5.3)',
-        'Wi-Fi on board', 'UART console, USB-C J11'])
+        'Wi-Fi and Bluetooth LE on board', 'UART console, USB-C J11'])
     o += element('Nexus-Physical-03', 'Raspberry Pi 5 node', 4, 700, 118, 330, 160, [
         'Raspberry Pi 5, 8 GB (6.1)', 'CAN hardware (6.2, later)', 'Power, mounting, network: to decide'])
     o += element('Nexus-Physical-09', 'Perception sensors', 4, 1120, 118, 240, 160, [
@@ -133,6 +134,7 @@ def build():
     o += FL('M200,320 L225,320 L225,250 L248,250', 'i', start=True, size=8, anchor='end', labels=[(221, 290, 'console')])
     o += FL('M200,500 L248,500', 'i', start=True, size=8, labels=[(224, 492, 'SWD')])
     o += FL('M200,160 L248,160', 'i', start=True, dashed=True, size=8, labels=[(224, 152, 'Wi-Fi')])
+    o += FL('M200,232 L248,232', 'i', dashed=True, size=8, labels=[(224, 224, 'BLE')])
     o += FL('M200,640 L225,640 L225,720 L248,720', 'p', size=8, anchor='start', labels=[(206, 632, 'SW1, SW2')])
     # physical interaction with the environment
     o += FL('M1438,200 L1362,200', 'p', size=8, labels=[(1400, 192, 'light, range')])

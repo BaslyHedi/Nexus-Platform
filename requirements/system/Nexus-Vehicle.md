@@ -3,7 +3,7 @@
 System-of-interest, level 0. Its requirements are the system requirements, written as a black box. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
 - **Purpose and boundary.** The assembled vehicle, inside the system boundary of both [architecture](../../system/renders/Nexus-Platform-Logical-Architecture.svg) [views](../../system/renders/Nexus-Platform-Physical-Architecture.svg). It names no element of its own.
-- **Interfaces.** Operator, charger, environment, and a PC with the USB-CAN adapter at the diagnostic port (test equipment, part of the enabling system). The remote station, from Phase 2, over a wireless link.
+- **Interfaces.** Operator, charger, environment, and a PC with the USB-CAN adapter at the diagnostic port (test equipment, part of the enabling system). The remote station and, as an option, a gamepad, from Phase 2, each over a wireless link.
 - **Allocated functions.** All functions of the logical view; Phases 1 and 2 use those listed in the [allocation](../../system/physical-architecture.md).
 - **Modes.** Unpowered; computing only (logic switch on); drive and computing (both switches on). From Phase 2, with the computing on: standby, manual, fault. "Off" of the phase plan is the unpowered vehicle.
 
@@ -744,3 +744,51 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Phase: 2
 - Verification: Test A wheel is held and released, and the mode is observed before and after the request
 - Decisions: SYS-05
+
+### Nexus-Vehicle-R064
+
+**Statement.** The vehicle shall take motion requests from a gamepad over a wireless link.
+
+- Need: Phase 2 Gamepad
+- Function: Nexus-Logical-402-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Demo The vehicle is driven around a room with the gamepad, without a laptop
+- Decisions: SW-37
+
+### Nexus-Vehicle-R065
+
+**Statement.** If a gamepad is unknown to the vehicle, then the vehicle shall refuse the connection.
+
+- Need: Phase 2 Gamepad
+- Function: Nexus-Logical-402-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Test A second gamepad of the same type, never paired
+- Decisions: SW-37
+
+### Nexus-Vehicle-R066
+
+**Statement.** The vehicle shall encrypt each message exchanged with the gamepad.
+
+- Need: Phase 2 Gamepad
+- Function: Nexus-Logical-402-F03
+- Derived-from: -
+- Allocated-to: Nexus-Physical-02
+- Phase: 2
+- Verification: Test A capture of the wireless link shows no readable message
+- Decisions: SW-37
+
+### Nexus-Vehicle-R067
+
+**Statement.** The vehicle shall change between the remote station and the gamepad as the source of the motion requests in the standby mode only.
+
+- Need: Phase 2 Gamepad
+- Function: Nexus-Logical-203-F01
+- Derived-from: -
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
+- Phase: 2
+- Verification: Test The gamepad sends requests while the remote station drives, and the other way round
+- Decisions: SW-37, SYS-05

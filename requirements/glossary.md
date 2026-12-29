@@ -23,7 +23,8 @@ A term in a requirement means exactly what this file says.
 | **Motion request** | A request for a speed and a curvature of the vehicle. The sign of the speed gives the direction. The curvature is one over the turning radius: zero is straight ahead, positive is to the left. A speed of zero is a motion request too |
 | **On-board software** | All software the vehicle runs |
 | **On-board storage** | Storage inside the vehicle that holds software: the flash of the RT-Node and the SD card of the Linux-Node |
-| **Operator** | The person who uses the vehicle at its rear fascia; later also through the remote station |
+| **Gamepad** | A hand-held controller with sticks and buttons, paired with the vehicle, from which the operator can drive without the remote station (SW-37) |
+| **Operator** | The person who uses the vehicle at its rear fascia; later also through the remote station or a gamepad |
 | **Power switches** | SW1 (DRIVE) and SW2 (LOGIC) on the rear fascia (HW-08, MEC-06) |
 | **Program** | One piece of on-board software that runs on its own: the bootloader, the FBL-Updater, the application, each program on the Linux-Node |
 | **Remote station** | The laptop from which the operator drives the vehicle over the wireless link |
@@ -62,6 +63,7 @@ A term in a requirement means exactly what this file says.
 | **Motion state** | The message in which the RT-Node reports the measured speed, the commanded steering angle, the mode, the pack voltage, the low and the empty pack, and the reason of the last safe stop (SW-35) |
 | **Node** | The general term for whatever takes part in the CAN bus with its own node ID. NEXUS has four: the **RT-Node**, the **Linux-Node**, the **Linux-Flasher** and the **Tester**. In the file of a node, "the node" is that node. The node IDs are in the CAN matrix |
 | **Node info** | The Cyphal service through which a node reports its name and version (SW-01) |
+| **Operator source** | A program that brings the requests of the operator to the broker: the remote gateway or the gamepad gateway (SW-37) |
 | **Pack voltage** | The voltage of the 3S battery, 11.1 V nominal |
 | **Present fault**, **stored fault** | A fault or a minor fault that is there now; one that has been there since the stored faults were last cleared. A present fault is a stored fault too |
 | **RT-Node** | The node for real-time control, `Nexus-Physical-01`: the NUCLEO-H533RE on its carrier boards with its software. "STM32 node" in the decisions before SW-15 |

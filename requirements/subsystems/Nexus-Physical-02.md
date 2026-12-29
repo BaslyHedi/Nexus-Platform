@@ -2,8 +2,8 @@
 
 System element, level 1. Written to [../system/method.md](../../system/method.md) and [rules.md](../rules.md).
 
-- **Purpose and boundary.** The FRDM-IMX91S with its SD card and the Linux software. Its elements, defined in [the node's local view](../../system/physical-architecture.md): FRDM board [02-01](../components/Nexus-Physical-02/Nexus-Physical-02-01.md), SD card [02-02](../components/Nexus-Physical-02/Nexus-Physical-02-02.md), Linux image [02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md), vehicle gateway [02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md), flashing client [02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md), test applications [02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md); from Phase 2 motion manager [02-07](../components/Nexus-Physical-02/Nexus-Physical-02-07.md), recorder [02-08](../components/Nexus-Physical-02/Nexus-Physical-02-08.md), odometry [02-09](../components/Nexus-Physical-02/Nexus-Physical-02-09.md), supervisor [02-10](../components/Nexus-Physical-02/Nexus-Physical-02-10.md), remote gateway [02-11](../components/Nexus-Physical-02/Nexus-Physical-02-11.md).
-- **Interfaces.** The bus [Nexus-Physical-04](Nexus-Physical-04.md); 5 V by USB-C from [Nexus-Physical-05](Nexus-Physical-05.md); the UART console to the bench PC; from Phase 2 Wi-Fi to the remote station.
+- **Purpose and boundary.** The FRDM-IMX91S with its SD card and the Linux software. Its elements, defined in [the node's local view](../../system/physical-architecture.md): FRDM board [02-01](../components/Nexus-Physical-02/Nexus-Physical-02-01.md), SD card [02-02](../components/Nexus-Physical-02/Nexus-Physical-02-02.md), Linux image [02-03](../components/Nexus-Physical-02/Nexus-Physical-02-03.md), vehicle gateway [02-04](../components/Nexus-Physical-02/Nexus-Physical-02-04.md), flashing client [02-05](../components/Nexus-Physical-02/Nexus-Physical-02-05.md), test applications [02-06](../components/Nexus-Physical-02/Nexus-Physical-02-06.md); from Phase 2 motion manager [02-07](../components/Nexus-Physical-02/Nexus-Physical-02-07.md), recorder [02-08](../components/Nexus-Physical-02/Nexus-Physical-02-08.md), odometry [02-09](../components/Nexus-Physical-02/Nexus-Physical-02-09.md), supervisor [02-10](../components/Nexus-Physical-02/Nexus-Physical-02-10.md), remote gateway [02-11](../components/Nexus-Physical-02/Nexus-Physical-02-11.md), gamepad gateway [02-12](../components/Nexus-Physical-02/Nexus-Physical-02-12.md).
+- **Interfaces.** The bus [Nexus-Physical-04](Nexus-Physical-04.md); 5 V by USB-C from [Nexus-Physical-05](Nexus-Physical-05.md); the UART console to the bench PC; from Phase 2 Wi-Fi to the remote station and Bluetooth Low Energy to the gamepad.
 - **Allocated functions.** See the [allocation](../../system/physical-architecture.md): 401 F1, 501 F1, 503 F3 and F4, 504 F1. From Phase 2: 203 F1 and F5, 402 F2 to F5, 403 F1 to F3, 501 F2, F3 and F5, 503 F2.
 - **Modes.** Booting; running; off.
 
@@ -238,7 +238,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 - Function: Nexus-Logical-402-F04, Nexus-Logical-501-F01
 - Derived-from: Nexus-Vehicle-R037, Nexus-Vehicle-R058, Nexus-Vehicle-R063
-- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is), Nexus-Physical-02-12
 - Phase: 2
 - Verification: Test The request on the bus
 - Decisions: SYS-05
@@ -249,7 +249,7 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 
 - Function: Nexus-Logical-402-F04, Nexus-Logical-501-F02
 - Derived-from: Nexus-Vehicle-R042
-- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is)
+- Allocated-to: Nexus-Physical-02-04, Nexus-Physical-02-11 (as-is), Nexus-Physical-02-12
 - Phase: 2
 - Verification: Test The time from the message of the remote station to the frame on the bus
 - Decisions: SYS-05
@@ -482,3 +482,84 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 2
 - Verification: Test The RT-Node is switched off
 - Decisions: SYS-05, SW-33
+
+### Nexus-Physical-02-R044
+
+**Statement.** The node shall accept motion requests from a gamepad over Bluetooth Low Energy.
+
+- Function: Nexus-Logical-402-F03
+- Derived-from: Nexus-Vehicle-R064
+- Allocated-to: Nexus-Physical-02-03, Nexus-Physical-02-12
+- Phase: 2
+- Verification: Demo The vehicle is driven with the gamepad
+- Decisions: SW-37
+
+### Nexus-Physical-02-R045
+
+**Statement.** If a gamepad without a pairing asks for a connection, then the node shall refuse the connection.
+
+- Function: Nexus-Logical-402-F03
+- Derived-from: Nexus-Vehicle-R065
+- Allocated-to: Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Test A second gamepad of the same type, never paired
+- Realised-by: SW
+- Decisions: SW-37
+
+### Nexus-Physical-02-R046
+
+**Statement.** The node shall pair with a gamepad only on a command at the console.
+
+- Function: Nexus-Logical-402-F03
+- Derived-from: Nexus-Vehicle-R065
+- Allocated-to: Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Test A gamepad in pairing mode beside the running node
+- Realised-by: SW
+- Decisions: SW-37
+
+### Nexus-Physical-02-R047
+
+**Statement.** The node shall take the input of a gamepad over an encrypted link only.
+
+- Function: Nexus-Logical-402-F03
+- Derived-from: Nexus-Vehicle-R066
+- Allocated-to: Nexus-Physical-02-03 (as-is)
+- Phase: 2
+- Verification: Test A capture of the Bluetooth traffic
+- Realised-by: SW
+- Decisions: SW-37
+
+### Nexus-Physical-02-R048
+
+**Statement.** If the link to the gamepad is lost while the gamepad is the active source, then the node shall send the emergency stop request to the RT-Node within 0.3 s after the last packet of the gamepad.
+
+- Function: Nexus-Logical-501-F02, Nexus-Logical-501-F03
+- Derived-from: Nexus-Vehicle-R040
+- Allocated-to: Nexus-Physical-02-03, Nexus-Physical-02-12
+- Phase: 2
+- Verification: Test The battery of the gamepad is removed while the wheels turn on the stand
+- Decisions: SW-37, SYS-05
+
+### Nexus-Physical-02-R049
+
+**Statement.** While the vehicle is in the manual mode, the node shall pass on the motion requests of only the operator source whose request for the manual mode the RT-Node accepted.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Vehicle-R067
+- Allocated-to: Nexus-Physical-02-07, Nexus-Physical-02-12
+- Phase: 2
+- Verification: Test The gamepad and the remote station publish different requests
+- Decisions: SW-37, SYS-05
+
+### Nexus-Physical-02-R050
+
+**Statement.** When the active source changes, the node shall pass on the motion requests of the new source only after a motion request of the new source with a speed of zero.
+
+- Function: Nexus-Logical-203-F01, Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037
+- Allocated-to: Nexus-Physical-02-07 (as-is)
+- Phase: 2
+- Verification: Test The gamepad requests the manual mode with the stick held, while the remote station requests a speed of zero
+- Realised-by: SW
+- Decisions: SW-37, SYS-05

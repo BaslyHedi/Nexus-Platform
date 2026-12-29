@@ -823,3 +823,15 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Verification: Test Requests for the manual mode during each kind of safe stop
 - Realised-by: SW
 - Decisions: SYS-05, SW-35
+
+### Nexus-Physical-01-R072
+
+**Statement.** While the vehicle is in the manual mode, the node shall refuse each request for the manual mode.
+
+- Function: Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R067
+- Allocated-to: Nexus-Physical-01-06 (as-is)
+- Phase: 2
+- Verification: Test A second request for the manual mode while the wheels turn on the stand
+- Realised-by: SW
+- Decisions: SW-35, SW-37
