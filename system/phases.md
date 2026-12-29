@@ -156,6 +156,7 @@ containers, secure boot, signed images, OTA of the Linux side, the Pi 5, ROS 2, 
 | Diagnostics on the bus | fault codes and live data over the bus (Cyphal services or UDS, decided then); the data logger and replay on the Linux side |
 | Linux services | The applications of [SW-26](../decisions/SW-Software-Decisions.md) as proper C++/Rust services with a defined lifecycle, not scripts: vehicle gateway, motion manager and recorder first. The split between the two nodes is [SYS-05](../decisions/SYS-System-Decisions.md) |
 | Operator interface and link | Gamepad or keyboard teleop from a laptop over Wi-Fi, vehicle status on the fascia LEDs and in a telemetry stream |
+| Gamepad | Optional, after the laptop drives the vehicle, and not part of *done when*: a Bluetooth gamepad as a second way to drive ([SW-37](../decisions/SW-Software-Decisions.md)) |
 
 **Done when** the vehicle can be driven around a room from a laptop with a visible speed and steering response
 that matches the commanded values within stated limits, loses the link and stops by itself, and every stop and

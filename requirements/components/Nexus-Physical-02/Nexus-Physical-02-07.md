@@ -3,7 +3,7 @@
 Software element, level 2, handed over: the repository in the [configuration table](../../system/Nexus-Enabling.md) derives its own software requirements from these and cites their IDs. Written to [../system/method.md](../../../system/method.md) and [rules.md](../../rules.md).
 
 - **Purpose and boundary.** The Linux program that decides which source may move the vehicle, times out each source, and publishes one motion request (SW-26). It knows neither the bus nor the link to the remote station.
-- **Interfaces.** The broker, over MQTT with Protobuf messages (SW-27, SW-29); the vehicle gateway [02-04](Nexus-Physical-02-04.md) takes the request, the remote gateway [02-11](Nexus-Physical-02-11.md) brings the operator.
+- **Interfaces.** The broker, over MQTT with Protobuf messages (SW-27, SW-29); the vehicle gateway [02-04](Nexus-Physical-02-04.md) takes the request, the remote gateway [02-11](Nexus-Physical-02-11.md) and the gamepad gateway [02-12](Nexus-Physical-02-12.md) bring the operator.
 - **Allocated functions.** 203 F1, 501 F3.
 - **Modes.** Waiting for a request; publishing.
 
@@ -104,3 +104,27 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Verification: Test The operator falls silent while a second source publishes, with the mode manual and with the mode unknown
 - Realised-by: SW
 - Decisions: SYS-05
+
+### Nexus-Physical-02-07-R009
+
+**Statement.** While the vehicle is in the manual mode, the motion manager shall publish the requests of only the operator source whose request for the manual mode the RT-Node accepted.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R049
+- Allocated-to: -
+- Phase: 2
+- Verification: Test Two operator sources publish different requests, before and after a restart of one of them
+- Realised-by: SW
+- Decisions: SW-36, SW-37
+
+### Nexus-Physical-02-07-R010
+
+**Statement.** While the vehicle is in the standby mode and more than one operator source requests motion, the motion manager shall publish the requests of the operator source that requested a mode last.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R049
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The gamepad requests the manual mode while the remote station is connected
+- Realised-by: SW
+- Decisions: SW-37

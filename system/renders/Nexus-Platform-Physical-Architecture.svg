@@ -19,6 +19,9 @@
 <rect x="30" y="118" width="170" height="90" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="115.0" y="159.0" font-size="12" font-weight="700" fill="#374151" text-anchor="middle">Remote station</text>
 <text x="115.0" y="175.0" font-size="9.5" fill="#6b7280" text-anchor="middle">laptop over Wi-Fi</text>
+<rect x="30" y="220" width="170" height="62" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="115.0" y="247.0" font-size="12" font-weight="700" fill="#374151" text-anchor="middle">Gamepad</text>
+<text x="115.0" y="263.0" font-size="9.5" fill="#6b7280" text-anchor="middle">optional, Bluetooth</text>
 <rect x="30" y="300" width="170" height="230" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="115.0" y="411.0" font-size="12" font-weight="700" fill="#374151" text-anchor="middle">PC + USB-CAN adapter</text>
 <text x="115.0" y="427.0" font-size="9.5" fill="#6b7280" text-anchor="middle">bench and debug (BOM 4.7)</text>
@@ -48,7 +51,7 @@
 <circle cx="266.0" cy="208.5" r="1.8" fill="#7e22ce"/>
 <text x="273.0" y="212" font-size="10.5" fill="#374151">microSD card, boot media (5.3)</text>
 <circle cx="266.0" cy="224.5" r="1.8" fill="#7e22ce"/>
-<text x="273.0" y="228" font-size="10.5" fill="#374151">Wi-Fi on board</text>
+<text x="273.0" y="228" font-size="10.5" fill="#374151">Wi-Fi and Bluetooth LE on board</text>
 <circle cx="266.0" cy="240.5" r="1.8" fill="#7e22ce"/>
 <text x="273.0" y="244" font-size="10.5" fill="#374151">UART console, USB-C J11</text>
 </g>
@@ -215,6 +218,8 @@
 <text x="224" y="492" font-size="8" fill="#374151" text-anchor="middle">SWD</text>
 <path d="M200,160 L248,160" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="7 4" marker-start="url(#mis)" marker-end="url(#mi)"/>
 <text x="224" y="152" font-size="8" fill="#374151" text-anchor="middle">Wi-Fi</text>
+<path d="M200,232 L248,232" fill="none" stroke="#374151" stroke-width="1.4" stroke-dasharray="7 4" marker-end="url(#mi)"/>
+<text x="224" y="224" font-size="8" fill="#374151" text-anchor="middle">BLE</text>
 <path d="M200,640 L225,640 L225,720 L248,720" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="6 3" marker-end="url(#mp)"/>
 <text x="206" y="632" font-size="8" fill="#c2410c" text-anchor="start">SW1, SW2</text>
 <path d="M1438,200 L1362,200" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="6 3" marker-end="url(#mp)"/>

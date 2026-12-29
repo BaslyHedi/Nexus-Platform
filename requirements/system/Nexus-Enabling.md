@@ -31,6 +31,7 @@ when the repository gets its `docs/requirements.md`, `-` until then.
 | [Nexus-Physical-02-09](../components/Nexus-Physical-02/Nexus-Physical-02-09.md) Odometry | its own repository, named when created | the program | - |
 | [Nexus-Physical-02-10](../components/Nexus-Physical-02/Nexus-Physical-02-10.md) Supervisor | its own repository, named when created | the program | - |
 | [Nexus-Physical-02-11](../components/Nexus-Physical-02/Nexus-Physical-02-11.md) Remote gateway | its own repository, named when created | the program | - |
+| [Nexus-Physical-02-12](../components/Nexus-Physical-02/Nexus-Physical-02-12.md) Gamepad gateway | `Nexus-Gamepad-Gateway` | the program | `GPG` |
 | The CAN matrix, an interface definition and not an element | `Nexus-Common` | the matrix release and its generated bindings | - |
 | The Cyphal stack and the STM32 contract, shared parts and not elements (SW-22) | `Nexus-Common` | header-only, no target of their own | - |
 
