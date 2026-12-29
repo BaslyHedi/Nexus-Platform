@@ -788,7 +788,7 @@ System-of-interest, level 0. Its requirements are the system requirements, writt
 - Need: Phase 2 Gamepad
 - Function: Nexus-Logical-203-F01
 - Derived-from: -
-- Allocated-to: Nexus-Physical-02
+- Allocated-to: Nexus-Physical-01, Nexus-Physical-02
 - Phase: 2
 - Verification: Test The gamepad sends requests while the remote station drives, and the other way round
 - Decisions: SW-37, SYS-05

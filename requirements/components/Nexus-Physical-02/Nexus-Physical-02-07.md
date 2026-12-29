@@ -4,7 +4,7 @@ Software element, level 2, handed over: the repository in the [configuration tab
 
 - **Purpose and boundary.** The Linux program that decides which source may move the vehicle, times out each source, and publishes one motion request (SW-26). It knows neither the bus nor the link to the remote station.
 - **Interfaces.** The broker, over MQTT with Protobuf messages (SW-27, SW-29); the vehicle gateway [02-04](Nexus-Physical-02-04.md) takes the request, the remote gateway [02-11](Nexus-Physical-02-11.md) and the gamepad gateway [02-12](Nexus-Physical-02-12.md) bring the operator.
-- **Allocated functions.** 203 F1, 501 F3.
+- **Allocated functions.** 203 F1, 501 F1 and F3.
 - **Modes.** Waiting for a request; publishing.
 
 ## Requirements
@@ -126,5 +126,17 @@ Software element, level 2, handed over: the repository in the [configuration tab
 - Allocated-to: -
 - Phase: 2
 - Verification: Test The gamepad requests the manual mode while the remote station is connected
+- Realised-by: SW
+- Decisions: SW-37
+
+### Nexus-Physical-02-07-R011
+
+**Statement.** While the vehicle is in the standby mode and no operator source has requested a mode, the motion manager shall publish the requests of the operator source that requested motion first.
+
+- Function: Nexus-Logical-203-F01
+- Derived-from: Nexus-Physical-02-R049
+- Allocated-to: -
+- Phase: 2
+- Verification: Test The gamepad and the remote station are connected after a start, in each order
 - Realised-by: SW
 - Decisions: SW-37

@@ -1733,6 +1733,9 @@ FRDM board. A seventh application, `gamepad-gateway`, reads the gamepad and publ
   the age of a request says nothing about the link. Bluetooth itself has to report the loss: its supervision time-out is set to 0.2 s at most.
 - **Falling silent would be too slow.** 0.2 s to see the loss, 0.2 s in the motion manager and 0.2 s in the RT-Node are 0.6 s, above the 0.5 s of
   `Nexus-Vehicle-R040`. With the emergency stop it is 0.2 s, 0.05 s in the gateway, 0.01 s in the vehicle gateway and 0.1 s in the RT-Node: 0.36 s.
+- **A change of the source must not make the vehicle jump.** The RT-Node checks the speed of zero on the requests of the source before. So the motion manager
+  passes on a new source only once that source has asked for a speed of zero. With a stick held from the start, no request reaches the RT-Node, and its
+  time-out brings the vehicle back to the standby mode. In the manual mode the RT-Node refuses each further request for the manual mode, so nobody takes over a moving vehicle.
 - **The run identifier already tells who asked.** A program puts the same one into its motion requests and its mode requests, and the answer to a mode
   request returns it (SW-36). So no message changes.
 
@@ -1750,6 +1753,8 @@ FRDM board. A seventh application, `gamepad-gateway`, reads the gamepad and publ
 - `Nexus-Common` needs a topic for the motion requests of the gamepad, and `gamepad-gateway` as a second sender of the mode requests. That is work for a session there.
 - The Linux image needs the firmware of the IW610, its Bluetooth driver, BlueZ and the input devices.
 - A stop after a lost link is recorded with the reason "emergency stop". The log of the gateway tells the two apart.
+- With both sources connected, the first request for the manual mode can be refused, if the other source holds its stick. The motion manager then follows
+  the source that asked, and a second press works.
 - The operator with a gamepad alone gets no warning of a low pack, other than what the vehicle itself shows.
 
 **To confirm.**

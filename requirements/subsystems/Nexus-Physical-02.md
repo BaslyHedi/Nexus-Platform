@@ -551,3 +551,15 @@ System element, level 1. Written to [../system/method.md](../../system/method.md
 - Phase: 2
 - Verification: Test The gamepad and the remote station publish different requests
 - Decisions: SW-37, SYS-05
+
+### Nexus-Physical-02-R050
+
+**Statement.** When the active source changes, the node shall pass on the motion requests of the new source only after a motion request of the new source with a speed of zero.
+
+- Function: Nexus-Logical-203-F01, Nexus-Logical-501-F01
+- Derived-from: Nexus-Vehicle-R037
+- Allocated-to: Nexus-Physical-02-07 (as-is)
+- Phase: 2
+- Verification: Test The gamepad requests the manual mode with the stick held, while the remote station requests a speed of zero
+- Realised-by: SW
+- Decisions: SW-37, SYS-05

@@ -48,7 +48,7 @@ part are in brackets. The table agrees with the `Function` field of the [require
 | `Nexus-Logical-403-F01` Link to remote station | Phase 2: Zenoh over TLS on Wi-Fi | 02 (02-03, 02-11) |
 | `Nexus-Logical-403-F02` Carry remote sessions & teleop | Phase 2: motion requests | 02 (02-11) |
 | `Nexus-Logical-403-F03` Stream telemetry off-board | Phase 2: 5 Hz | 02 (02-11) |
-| `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage. Phase 2: the state machine on the RT-Node | 01 (01-06); 02 (02-01, 02-02, 02-03, 02-04, 02-11, 02-12) |
+| `Nexus-Logical-501-F01` Manage vehicle modes & transitions | Start-up of the Linux side from its own storage. Phase 2: the state machine on the RT-Node | 01 (01-06); 02 (02-01, 02-02, 02-03, 02-04, 02-07, 02-11, 02-12) |
 | `Nexus-Logical-501-F02` Emergency stop & safe stop | SW1 cuts the drive. Phase 2: also on request | 05, 06; 01 (01-06); 02 (02-04, 02-11, 02-12) |
 | `Nexus-Logical-501-F03` Watchdogs & command time-outs | Phase 2: the age of the motion request, checked in both nodes | 01 (01-06); 02 (02-03, 02-04, 02-07, 02-11, 02-12); 07 stops when the commands end |
 | `Nexus-Logical-501-F04` Detect faults, enter degraded mode | Phase 2: motor driver, held wheel, pack measurement | 01 (01-06) |
